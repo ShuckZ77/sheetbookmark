@@ -1,3 +1,5 @@
+import { pathToFileURL } from 'node:url';
+
 /**
  * A DOM and extension-API stand-in just rich enough to boot the real popup.js and
  * options.js. Not a browser — but it runs every line those entry points execute on load,
@@ -186,6 +188,6 @@ export function installGlobals(html, { status = {}, rows = [] } = {}) {
 }
 
 /** Cache-bust so each test re-runs the entry point's top-level init(). */
-export const freshImport = (module) => import(`${module}?t=${process.hrtime.bigint()}`);
+export const freshImport = (module) => import(`${pathToFileURL(module).href}?t=${process.hrtime.bigint()}`);
 
 export const settle = (ms = 30) => new Promise((r) => setTimeout(r, ms));

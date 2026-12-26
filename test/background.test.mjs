@@ -699,6 +699,7 @@ test('a 401 invalidates the token, re-authorizes, and retries the write', async 
 });
 
 test('deleting the whole sheet in Drive drops the connection but keeps the bookmark queued', async () => {
+  await chrome.storage.local.set({ account: 'me@example.com' }); // known owner: a 404 really means deleted
   nextStatus = (url, index) => (index <= 1 ? 404 : 200); // listTabs 404, then sheetExists 404
 
   const result = await send({ type: 'saveTab', tab: { title: 'A', url: 'https://alpha.example/' } });

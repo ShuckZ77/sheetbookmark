@@ -9,10 +9,9 @@
  * is stable during development. The Chrome Web Store, however, assigns the id itself on
  * first upload and REJECTS a new item whose manifest contains `key` — so the zip omits it.
  */
-import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { cp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
-import { spawnSync } from 'node:child_process';
-import { deflateSync } from 'node:zlib';
+import { deflateRawSync, deflateSync } from 'node:zlib';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -34,7 +33,7 @@ const forStore = process.argv.includes('--zip');
 /** Chrome wants a service worker; Firefox only supports an event page. Everything else is shared. */
 const TARGETS = {
   chrome: {
-    minimum_chrome_version: '106',
+    minimum_chrome_version: '113',
     background: { service_worker: 'background.js', type: 'module' },
     // The key ALWAYS ships in the dist folder so the unpacked extension keeps its pinned
     // id (and therefore its registered OAuth redirect URI) — even when --zip also runs.
@@ -121,6 +120,47 @@ function encodePng(size, rgba) {
     chunk('IDAT', deflateSync(raw, { level: 9 })),
     chunk('IEND', Buffer.alloc(0)),
   ]);
+}
+
+/** Minimal zip writer, so packaging works on Windows too, where there is no `zip` command. */
+async function zipFolder(folder) {
+  const entries = (await readdir(folder, { recursive: true, withFileTypes: true })).filter((entry) => entry.isFile());
+  const names = entries.map((entry) => path.relative(folder, path.join(entry.parentPath ?? entry.path, entry.name))).sort();
+  const files = [];
+  const directory = [];
+  let offset = 0;
+
+  for (const file of names) {
+    const data = await readFile(path.join(folder, file));
+    const packed = deflateRawSync(data, { level: 9 });
+    const name = Buffer.from(file.split(path.sep).join('/'), 'utf8'); // stores reject backslashes
+
+    const common = Buffer.alloc(26);
+    common.writeUInt16LE(20, 0); // version needed
+    common.writeUInt16LE(0x0800, 2); // UTF-8 names
+    common.writeUInt16LE(8, 4); // deflate
+    common.writeUInt16LE(0x21, 8); // fixed date (1980-01-01) keeps builds reproducible
+    common.writeUInt32LE(crc32(data), 10);
+    common.writeUInt32LE(packed.length, 14);
+    common.writeUInt32LE(data.length, 18);
+    common.writeUInt16LE(name.length, 22);
+
+    files.push(Buffer.from('PK\x03\x04', 'latin1'), common, name, packed);
+
+    const tail = Buffer.alloc(14);
+    tail.writeUInt32LE(offset, 10);
+    directory.push(Buffer.from('PK\x01\x02\x14\x00', 'latin1'), common, tail, name);
+    offset += 30 + name.length + packed.length;
+  }
+
+  const index = Buffer.concat(directory);
+  const end = Buffer.alloc(22);
+  end.write('PK\x05\x06', 0, 'latin1');
+  end.writeUInt16LE(names.length, 8);
+  end.writeUInt16LE(names.length, 10);
+  end.writeUInt32LE(index.length, 12);
+  end.writeUInt32LE(offset, 16);
+  return Buffer.concat([...files, index, end]);
 }
 
 const lerp = (a, b, t) => a.map((value, index) => value + (b[index] - value) * t);
@@ -248,9 +288,7 @@ for (const [target, overrides] of Object.entries(TARGETS)) {
   }
 
   const archive = path.join(dist, `${pkg.name}-${target}-${pkg.version}.zip`);
-  if (spawnSync('zip', ['-qr', archive, '.'], { cwd: zipSource, stdio: 'inherit' }).status !== 0) {
-    throw new Error(`zip failed for ${target}`);
-  }
+  await writeFile(archive, await zipFolder(zipSource));
   if (zipSource !== out) await rm(zipSource, { recursive: true, force: true });
   console.log(`Packed ${path.relative(root, archive)}`);
 }

@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.0.4 — stays signed in
+
+- **Several Google accounts no longer sign you out.** The account that owns the sheet is
+  remembered on this device and named in every silent renewal. Existing users sign in once more.
+- **Choosing the wrong account never forgets your sheet**; the message names the right account.
+- Connect always offers the account chooser when no account is known yet.
+- A dropped network is retried and no longer shown as "signed out".
+- Failed renewals record their reason in Copy diagnostics.
+- Connecting to a new, empty sheet imports your existing bookmarks again.
+- A sign-in that expires mid-upload no longer duplicates rows.
+- Minimum Chrome raised to 113.
+- Store packages can be built on Windows, without a `zip` command.
+
 ## 1.0.3 — hardening release
 
 A deep three-lens audit (sync engine, UI, security) after the first real-user report.

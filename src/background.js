@@ -1,5 +1,5 @@
 import { SHEET_NAME } from './config.js';
-import { AuthError, getToken, invalidateToken } from './lib/auth.js';
+import { AuthError, getToken, invalidateToken, rememberAccount } from './lib/auth.js';
 import { api, detectBrowser, detectOs, flattenTree, folderPathOf, isSyncable } from './lib/browser.js';
 import {
   appendRows,
@@ -21,6 +21,7 @@ const SYNC_ALARM = 'sync';
 const FLUSH_DEBOUNCE_MS = 1500;
 const CACHE_TTL_MS = 60_000;
 const IMPORT_FOLDER = 'SheetBookmark';
+const OFFLINE_MESSAGE = 'You appear to be offline — changes are queued and will sync automatically.';
 
 /** Interval modes run a standing alarm; instant mode schedules one only while the queue is non-empty. */
 const ALARM_MINUTES = { 15: 15, 60: 60, 480: 480, 1440: 1440 };
@@ -87,10 +88,12 @@ async function setNeedsAuth(needsAuth) {
  * revoked at myaccount.google.com) invalidates the token and surfaces as a sign-in-again
  * prompt instead of a dead-end error.
  */
-async function callSheets(operation, { interactive = false } = {}) {
-  const token = await getToken({ interactive });
+async function callSheets(operation, { interactive = false, choose = false } = {}) {
+  const token = await getToken({ interactive, choose });
   try {
-    return await operation(token);
+    const result = await operation(token);
+    if ((await store.getSettings()).sheetId) await rememberAccount(token);
+    return result;
   } catch (error) {
     if (error instanceof SheetsError && error.status === 403 && /insufficient|PERMISSION_DENIED/i.test(error.message)) {
       await invalidateToken();
@@ -103,8 +106,17 @@ async function callSheets(operation, { interactive = false } = {}) {
     if (error instanceof SheetsError && error.status === 404) {
       // A 404 on our own sheet usually means the user deleted it in Drive. Confirm,
       // then drop the connection (queue survives) instead of failing forever.
-      const { sheetId } = await store.getSettings();
+      const { sheetId, account } = await store.getSettings();
       if (sheetId && !(await sheetExists(token, sheetId).catch(() => true))) {
+        // Without a known account this may simply be the wrong one, which cannot see the
+        // sheet either. Never forget the sheet on that evidence.
+        if (!account) {
+          await invalidateToken();
+          throw new AuthError(
+            'This Google account cannot open your bookmark sheet. Sign in again and choose the account that owns it.',
+            { needsInteraction: true },
+          );
+        }
         await store.setSettings({ sheetId: '', tabId: null, importDone: false });
         await updateBadge();
         throw new SheetsError(
@@ -246,11 +258,13 @@ async function flush({ interactive = false } = {}) {
 
     // Append in chunks, removing each chunk from the queue AS IT LANDS. If a later
     // chunk fails, the retry re-appends only the rows that never made it — no dup (F2).
+    let landed = 0; // survives callSheets' 401 retry, so finished chunks are never re-sent
     await callSheets(async (token) => {
       const title = await ensureOwnTabLive(token);
-      for (let i = 0; i < pending.length; i += 500) {
+      for (let i = landed; i < pending.length; i += 500) {
         const chunk = pending.slice(i, i + 500);
         await appendRows(token, sheetId, title, chunk);
+        landed = i + chunk.length;
 
         // If a note was edited AFTER we snapshotted this chunk but before we drop it
         // from the queue, we just wrote the stale note — correct that one cell (F3).
@@ -283,6 +297,7 @@ async function flush({ interactive = false } = {}) {
       await setNeedsAuth(true);
       return { ok: false, needsAuth: true, error: error.message };
     }
+    if (error instanceof AuthError && error.transient) return { ok: false, error: OFFLINE_MESSAGE };
     throw error;
   } finally {
     flushing = false;
@@ -439,6 +454,7 @@ async function importExistingBookmarks() {
  * several (e.g. restored Drive trash) the user picks once.
  */
 async function handleConnect({ choice } = {}) {
+  const { sheetId: previousSheetId } = await store.getSettings();
   const result = await callSheets(async (token) => {
     const settings = await store.getSettings();
 
@@ -467,7 +483,7 @@ async function handleConnect({ choice } = {}) {
     await store.setSettings({ sheetId });
     const ownTitle = await ensureOwnTabLive(token);
     return { sheetId, ownTitle };
-  }, { interactive: true });
+  }, { interactive: true, choose: true });
 
   if (result.needsChoice || result.error) return { ok: !result.error, ...result };
 
@@ -475,10 +491,14 @@ async function handleConnect({ choice } = {}) {
   // hold the same URLs in their tabs, and that must not block this one from saving them.
   const ownRows = await callSheets((token) => readTabRows(token, result.sheetId, result.ownTitle));
   await withLock(async () => {
-    const seen = await store.getSeen();
-    for (const row of ownRows) if (row.url) seen.add(store.normalizeUrl(row.url));
-    await store.saveSeen(seen);
+    // Rebuilt, not extended: a leftover record from a previous sheet or account would make
+    // every existing bookmark look saved and leave a new sheet empty.
+    const known = [...ownRows, ...(await store.getQueue())].filter((row) => row.url);
+    await store.saveSeen(new Set(known.map((row) => store.normalizeUrl(row.url))));
   });
+
+  // A different sheet with nothing of ours in it still needs the one-time import.
+  if (!ownRows.length && result.sheetId !== previousSheetId) await store.setSettings({ importDone: false });
 
   await setNeedsAuth(false);
   let imported = 0;
@@ -616,7 +636,7 @@ async function handleSetNote({ tab, id, note }) {
 
 async function handleDisconnect() {
   await invalidateToken();
-  await store.setSettings({ sheetId: '', tabId: null, needsAuth: false });
+  await store.setSettings({ sheetId: '', tabId: null, needsAuth: false, account: '' });
   await api.alarms.clear(SYNC_ALARM);
   await api.action.setBadgeText({ text: '' });
   return { ok: true };
@@ -635,6 +655,8 @@ const HANDLERS = {
   importFromSheet: handleImportFromSheet,
   authorize: async () => {
     await getToken({ interactive: true });
+    // Signed in is not enough: prove this account can really open the sheet.
+    await refreshFromSheet();
     await setNeedsAuth(false);
     await flush();
     return { ok: true };
@@ -651,8 +673,8 @@ async function toErrorResponse(error) {
   let message = error.message;
   if (error instanceof SheetsError && error.status === 429) {
     message = 'Google’s rate limit was reached — everything is queued and will sync automatically.';
-  } else if (/fetch|network/i.test(String(error?.message))) {
-    message = 'You appear to be offline — changes are queued and will sync automatically.';
+  } else if (error?.transient || /fetch|network/i.test(String(error?.message))) {
+    message = OFFLINE_MESSAGE;
   }
   return { ok: false, error: message };
 }

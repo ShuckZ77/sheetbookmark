@@ -1,6 +1,6 @@
 # Privacy Policy — SheetBookmark
 
-_Last updated: 13 July 2026_
+_Last updated: 27 December 2026_
 
 SheetBookmark saves your browser bookmarks into a Google Sheet that lives in **your own
 Google Drive**, so you can reach them from any browser.
@@ -18,6 +18,7 @@ kind. Your bookmarks travel directly from your browser to your own Google accoun
 | The browser name, OS, and the profile label you type | Written into each row so you can tell which browser saved what | The same spreadsheet |
 | The note you write, pre-filled from your text selection or the page's meta description (read only when you open the popup on that page; the page's content is never read) | Saved into that bookmark's row | The same spreadsheet |
 | A Google OAuth access token | To authorize writing to that one spreadsheet | Held in your browser's **session memory only**. Never written to disk, never transmitted anywhere except to Google |
+| The email address of the Google account that owns your sheet | To renew access to that same account without asking you to choose again | Stored **locally in your browser**, and sent only to Google as part of sign-in. Cleared by Disconnect |
 | Your settings, an upload queue, and a list of already-synced URLs | To work offline and avoid duplicate rows | Stored **locally in your browser** (`storage.local`). Never transmitted |
 
 ## What the extension does *not* do

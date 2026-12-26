@@ -68,6 +68,12 @@ function showNotice(text, actionLabel, onAction) {
   $('notice').classList.remove('hidden');
 }
 
+function showSignIn() {
+  state.authNotice = true;
+  setPill('Sign in needed', 'warn');
+  showNotice('Your Google session expired.', 'Sign in', authorize);
+}
+
 function renderChips() {
   const browsers = [...new Set(state.rows.map((row) => row.browser).filter(Boolean))].sort();
   const chips = $('chips');
@@ -247,9 +253,14 @@ async function loadRows({ force = false } = {}) {
     if (result?.ok) {
       state.rows = result.rows.sort((a, b) => (Date.parse(b.timestamp) || 0) - (Date.parse(a.timestamp) || 0));
       render();
+      // Access evidently works, so a warning left over from an earlier failure is stale.
+      if (state.authNotice) {
+        state.authNotice = false;
+        $('notice').classList.add('hidden');
+        setPill('Synced', 'ok');
+      }
     } else if (result?.needsAuth) {
-      setPill('Sign in needed', 'warn');
-      showNotice('Your Google session expired.', 'Sign in', authorize);
+      showSignIn();
     } else if (result && !result.ok) {
       setPill('Offline', 'warn');
       $('empty').textContent = result.error || 'Could not load bookmarks.';
@@ -268,7 +279,10 @@ async function authorize() {
   busy(true);
   try {
     const result = await send({ type: 'authorize' });
-    if (!result?.ok) return;
+    if (!result?.ok) {
+      $('notice-text').textContent = result?.error ?? 'Sign-in did not complete.';
+      return;
+    }
     $('notice').classList.add('hidden');
     setPill('Synced', 'ok');
     await loadRows({ force: true });
@@ -338,8 +352,7 @@ async function saveActiveTab() {
       $('note').value = '';
     } else if (result?.needsAuth) {
       label.textContent = 'Sign in needed';
-      setPill('Sign in needed', 'warn');
-      showNotice('Your Google session expired.', 'Sign in', authorize);
+      showSignIn();
     } else {
       label.textContent = result?.error === 'unsupported' ? 'Not a savable page' : 'Could not save';
     }
@@ -411,8 +424,7 @@ async function init() {
   $('main').classList.remove('hidden');
 
   if (status.needsAuth) {
-    setPill('Sign in needed', 'warn');
-    showNotice('Your Google session expired.', 'Sign in', authorize);
+    showSignIn();
   } else {
     setPill(status.queued ? `${status.queued} pending` : 'Synced', status.queued ? '' : 'ok');
   }

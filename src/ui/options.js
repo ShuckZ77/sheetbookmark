@@ -264,6 +264,10 @@ async function init() {
   $('profile').onchange = (event) => setSettings({ profileLabel: event.target.value.trim() });
 
   await refresh();
+  // Another tab, the popup or the worker may change the connection; never show a stale one.
+  api.storage.onChanged?.addListener((changes) => {
+    if ('sheetId' in changes || 'needsAuth' in changes || 'tabName' in changes) refresh();
+  });
 }
 
 init();

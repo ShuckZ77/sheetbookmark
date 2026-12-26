@@ -21,6 +21,7 @@ const DEFAULTS = {
   lastSyncAt: 0,
   importDone: false,
   needsAuth: false,
+  account: '', // the Google account that owns the sheet; stays on this device
 };
 
 const SEEN_KEY = 'seenUrls';
