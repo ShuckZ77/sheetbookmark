@@ -3,8 +3,19 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>SheetBookmark — Every bookmark, from every browser, in one Google Sheet you own</title>
-<meta name="description" content="Sync bookmarks across Chrome, Firefox, Edge, Brave and Vivaldi into a Google Sheet in your own Drive. A tab per browser, searchable everywhere, no server, no tracking." />
+<meta name="color-scheme" content="light" />
+<title>SheetBookmark – Free Bookmark Manager in Google Sheets</title>
+<meta name="description" content="Never lose a good link. Save bookmarks from Chrome, Firefox and Edge as rows in a Google Sheet in your own Drive. Free, open source, no server." />
+<link rel="canonical" href="https://shuckz77.github.io/sheetbookmark/" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="SheetBookmark" />
+<meta property="og:title" content="SheetBookmark – Free Bookmark Manager in Google Sheets" />
+<meta property="og:description" content="Never lose a good link. Save bookmarks from Chrome, Firefox and Edge as rows in a Google Sheet in your own Drive. Free, open source, no server." />
+<meta property="og:url" content="https://shuckz77.github.io/sheetbookmark/" />
+<meta property="og:image" content="https://shuckz77.github.io/sheetbookmark/preview.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
 <link rel="icon" type="image/svg+xml" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><path fill="%23047857" d="M13 4h22a2.5 2.5 0 0 1 2.5 2.5V44l-13.5-9L10.5 44V6.5A2.5 2.5 0 0 1 13 4z"/><g fill="%23fdfcf9"><rect x="16.5" y="10" width="6.5" height="6.5" rx="1.2"/><rect x="25.5" y="10" width="6.5" height="6.5" rx="1.2"/><rect x="16.5" y="19" width="6.5" height="6.5" rx="1.2"/><rect x="25.5" y="19" width="6.5" height="6.5" rx="1.2"/></g></svg>' />
 <style>
 /* Spreadsheet paper: white, faint gridlines, navy ink, blue structure, green ONLY where
@@ -34,7 +45,7 @@ a:hover{text-decoration:underline}
 h1,h2{font-family:var(--serif);font-weight:600;letter-spacing:-.01em}
 
 nav{position:sticky;top:0;z-index:10;background:rgba(253,252,249,.9);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-.nav-inner{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:13px 0}
+.nav-inner{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:13px;padding-bottom:13px}
 .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;color:var(--ink)}
 .brand:hover{text-decoration:none}
 .brand svg{width:25px;height:25px;color:var(--green)}
@@ -128,16 +139,97 @@ footer{border-top:1px solid var(--line);padding:32px 0 46px;font-size:14px;color
 .foot-links{display:flex;flex-wrap:wrap;gap:20px}
 .foot a{color:var(--ink-soft)}
 .foot a:hover{color:var(--blue)}
+
+/* --- 2.0 design pass ------------------------------------------------------ */
+:root{--ink-faint:#5f6e88}                       /* was 3.07 : 1 on paper; now passes WCAG AA */
+.grid{grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:28px 40px}
+.card{background:none;border:0;box-shadow:none;padding:0;display:grid;grid-template-columns:30px 1fr;gap:4px 14px}
+.card .ico{width:26px;height:26px;margin:2px 0 0;grid-row:span 2}
+.card{align-content:start}
+.card h3,.card p{grid-column:2;margin:0}
+@media(max-width:420px){.gh span{display:none}}   /* icon only, so Compare still fits */
+.store{padding:10px 16px}
+.stores{gap:10px}
+@media(min-width:700px){.priv{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:680px){.nav-links a.keep{display:inline}}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .row-new td{animation:none}
+  .store{transition:none}
+  .store:hover{transform:none}
+}
+
+/* --- 2.0 site: what's new strip, live demo, specifications, motion ---------- */
+.new-strip{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-top:34px;padding:11px 16px;border:1px solid var(--line-strong);border-radius:8px;background:var(--card);color:var(--ink-soft);font-size:14.5px}
+.new-strip:hover{text-decoration:none;border-color:var(--green)}
+.new-strip b{color:var(--green);font-weight:650}
+.new-strip i{font-style:normal;color:var(--blue);margin-left:auto;white-space:nowrap}
+
+.demo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 28px;align-items:start}
+.demo-wide{grid-column:1 / -1}
+@media(max-width:760px){.demo{grid-template-columns:minmax(0,1fr)}}
+.demo-col{min-width:0}
+.demo-step{font-size:14.5px;font-weight:600;margin-bottom:10px;display:flex;align-items:center;gap:9px}
+.demo-step b{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--blue);color:#fff;font:600 12px/1 var(--serif)}
+.demo-pop{background:var(--card);border:1px solid var(--line-strong);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:8px;box-shadow:0 10px 28px rgba(26,45,79,.08)}
+.demo-save{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;gap:2px;width:100%;padding:9px 16px;border:0;border-radius:8px;background:var(--green);color:#fff;font:600 15px/1.4 inherit;font-family:inherit;cursor:pointer;transition:filter .12s}
+.demo-save:hover{filter:brightness(1.08)}
+.demo-save:focus-visible,.demo-field input:focus-visible,.demo-bar input:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.demo-save small{font-weight:400;font-size:12px;opacity:.92}
+.demo-save.shine::after{content:"";position:absolute;top:0;bottom:0;left:0;width:42%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.5),transparent);transform:translateX(-120%) skewX(-20deg);animation:sheen .9s ease-out .05s 1 both;pointer-events:none}
+@keyframes sheen{to{transform:translateX(360%) skewX(-20deg)}}
+.demo-field{display:flex;align-items:center;border:1px solid var(--line-strong);border-radius:8px;background:#f4f6fa;font-size:13.5px}
+.demo-field span{flex:none;width:46px;padding-left:11px;font-size:11.5px;font-weight:600;color:var(--ink-soft)}
+.demo-field input,.demo-bar input{flex:1;min-width:0;border:0;background:none;font:inherit;color:var(--ink);padding:7px 10px 7px 0;outline-offset:2px}
+.demo-bar{display:flex;align-items:center;gap:10px;border:1px solid var(--line-strong);border-radius:999px;background:var(--card);padding:4px 14px 4px 6px;font-size:15px;box-shadow:0 6px 18px rgba(26,45,79,.06)}
+.demo-bar .kw{flex:none;background:var(--blue-soft);color:var(--blue);font-weight:650;font-size:13px;padding:4px 11px;border-radius:999px}
+.demo-results{list-style:none;padding:0;margin-top:10px;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:14.5px}
+.demo-results li{display:flex;justify-content:space-between;gap:14px;padding:9px 14px;border-bottom:1px solid var(--line)}
+.demo-results li:last-child{border-bottom:0}
+.demo-results li.is-new{animation:landed 1.8s ease-out}
+.demo-results b{font-weight:550;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.demo-results span{color:var(--ink-faint);font-size:13px;white-space:nowrap}
+.demo-results .none{color:var(--ink-faint);justify-content:center}
+
+.specs{background:var(--card);border:1px solid var(--line-strong);border-radius:10px;overflow:hidden}
+.specs table{border-collapse:collapse;width:100%;font-size:15px}
+.specs th,.specs td{text-align:left;vertical-align:top;padding:12px 18px;border-bottom:1px solid var(--line)}
+.specs tr:last-child th,.specs tr:last-child td{border-bottom:0}
+.specs th{width:230px;font-weight:600;background:var(--paper);border-right:1px solid var(--line)}
+.specs td{color:var(--ink-soft)}
+@media(max-width:620px){.specs th,.specs td{display:block;width:auto;border-right:0}.specs th{border-bottom:0;padding-bottom:2px;background:none}.specs td{padding-top:0}}
+
+/* Sections are visible at rest and rise a little as they first scroll into view, like rows in the app. */
+.reveal.in{animation:rise .5s cubic-bezier(.22,1,.36,1) both}
+@keyframes rise{from{opacity:.35;transform:translateY(10px)}}
+
+/* Phone: the whole menu stays reachable in one row that scrolls sideways. */
+@media(max-width:680px){
+  .nav-links a:not(.gh){display:inline}
+  .nav-links{flex:1;min-width:0;justify-content:flex-start;gap:16px;overflow-x:auto;white-space:nowrap;scrollbar-width:none;font-size:13.5px}
+  .nav-links::-webkit-scrollbar{display:none}
+}
+@media(prefers-reduced-motion:reduce){.reveal.in,.demo-save.shine::after,.demo-results li.is-new{animation:none}}
 </style>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"SoftwareApplication","name":"SheetBookmark",
 "applicationCategory":"BrowserApplication","operatingSystem":"Chrome, Firefox, Edge (Windows, macOS, Linux)",
-"description":"Sync bookmarks from Chrome, Firefox and Edge into a Google Sheet in your own Drive — a tab per browser, searchable everywhere, no server, no account, no tracking.",
+"description":"SheetBookmark is a free, open-source bookmark manager that saves your links as rows in a Google Sheet in your own Google Drive, from Chrome, Firefox and Edge, with no server.",
 "offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},
 "url":"https://shuckz77.github.io/sheetbookmark/",
+"softwareVersion":"2.0.0",
+"releaseNotes":"https://shuckz77.github.io/sheetbookmark/changelog.html",
+"featureList":["Save a page with one click, a right-click, a keyboard shortcut or Ctrl/Cmd+D","Save every open tab at once","Find saved links from the address bar by typing sb","Notes and tags on every link","One Google Sheet in your own Drive, with a tab per browser","Works in Chrome, Edge and Firefox","No server and no tracking"],
+"isAccessibleForFree":true,
 "softwareHelp":"https://github.com/ShuckZ77/sheetbookmark",
 "license":"https://www.gnu.org/licenses/agpl-3.0.html"}
 </script>
+<!-- faq-ld:start -->
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I see the same bookmarks in Chrome and Firefox?","acceptedAnswer":{"@type":"Answer","text":"Install SheetBookmark in both, click Connect Google Sheets in each with the same Google account. Chrome finds the sheet Firefox created (or vice versa) and adds its own tab. The popup in either browser shows both collections; “Get bookmarks from other browsers” copies them into the local bookmark bar."}},{"@type":"Question","name":"How do I find a link I saved?","acceptedAnswer":{"@type":"Answer","text":"Click in the address bar, type sb, a space and a few words from the title, the address, the note or a tag. Or open the popup and use its search box. Both search the links saved from every browser."}},{"@type":"Question","name":"Is this bookmark sync?","acceptedAnswer":{"@type":"Answer","text":"Not in the mirroring sense. SheetBookmark saves each bookmark you create into your sheet, and every browser can search and copy them. It does not carry later edits or deletions from one browser to another. If you need an exact mirror of your bookmark folders, floccus does that well."}},{"@type":"Question","name":"Can I export my Chrome bookmarks to a spreadsheet?","acceptedAnswer":{"@type":"Answer","text":"Yes. When you connect, SheetBookmark copies the bookmarks already in your browser into your Google Sheet, with their folders and original dates. From there, Google Sheets can download the list as Excel or CSV (File → Download). The same works in Firefox and Edge."}},{"@type":"Question","name":"Why does it ask me to sign in again after I restart the browser?","acceptedAnswer":{"@type":"Answer","text":"It should not, as long as your browser stays signed in to Google. Some privacy-focused browsers, such as LibreWolf, delete cookies every time they close, so Google forgets you and the extension has to ask again. Allow accounts.google.com to keep its cookies and the question goes away. Links you save while signed out are kept and upload once you sign in."}},{"@type":"Question","name":"Does it work across computers?","acceptedAnswer":{"@type":"Answer","text":"Yes — the sheet lives in your Google Drive, so any install connected to the same Google account joins it, on any machine or OS."}},{"@type":"Question","name":"What happens if I delete a row, rename the sheet, or move it?","acceptedAnswer":{"@type":"Answer","text":"Rename and move anything — the extension follows the file itself, not its name or location. Deleting a row tells the extension that page is no longer saved, so bookmarking it again writes a fresh row."}},{"@type":"Question","name":"Can it read my passwords or browsing history?","acceptedAnswer":{"@type":"Answer","text":"Neither. Browsers expose no password API to extensions, and SheetBookmark requests no history access. When you open the popup on a page to save it, the extension reads only that page's meta description and any text you've selected, to pre-fill your note — never the page's content, and never in the background."}},{"@type":"Question","name":"Something broke — how do I report it?","acceptedAnswer":{"@type":"Answer","text":"Options page → Support → Report a problem. It opens a GitHub issue pre-filled with your version, browser and recent on-device error entries (URLs scrubbed) — you see and can edit everything before submitting. Nothing is ever sent automatically."}},{"@type":"Question","name":"How does it compare to Raindrop, Pocket, or browser sync?","acceptedAnswer":{"@type":"Answer","text":"See the full honest feature matrix — data ownership, cross-browser support, price, open source — on the comparison page."}},{"@type":"Question","name":"Is it really free?","acceptedAnswer":{"@type":"Answer","text":"Yes — for everyone, forever. It's open source under AGPL-3.0: anyone may build on it, and anyone who redistributes it must share their improvements just as openly. No server costs, nothing to upsell."}}]}
+</script>
+<!-- faq-ld:end -->
+<link rel="alternate" type="text/plain" href="llms.txt" title="Summary for AI assistants" />
 </head>
 <body>
 
@@ -147,11 +239,11 @@ footer{border-top:1px solid var(--line);padding:32px 0 46px;font-size:14px;color
     SheetBookmark
   </a>
   <div class="nav-links">
+    <a href="#try">Try it</a>
     <a href="#features">Features</a>
-    <a href="#how">How it works</a>
-    <a href="#sheet">Your sheet</a>
-    <a href="#privacy">Privacy</a>
+    <a href="#specs">Specs</a>
     <a href="#faq">FAQ</a>
+    <a href="changelog.html">What’s new</a>
     <a href="compare.html">Compare</a>
     <a class="gh" href="https://github.com/ShuckZ77/sheetbookmark" title="Source on GitHub" aria-label="GitHub repository">
       <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
@@ -162,19 +254,16 @@ footer{border-top:1px solid var(--line);padding:32px 0 46px;font-size:14px;color
 
 <header class="hero"><div class="wrap hero-grid">
   <div>
-    <h1>Every bookmark, from every browser, in one Google Sheet <span class="save">you own</span></h1>
-    <p class="sub">Star a page in Chrome — it lands in your spreadsheet within seconds. Firefox and Edge write to their own tabs of the same sheet. Search everything, from anywhere. No server. No account. No tracking.</p>
+    <h1>Never lose a good link.<br /><span class="save">Your bookmarks in a Google Sheet you own.</span></h1>
+    <p class="sub">SheetBookmark is a free, open-source bookmark manager. One click saves a page as a row in your own Google Sheet, with a note. Find it again from any browser by typing a few words. It works in Chrome, Firefox and Edge. No server. No tracking.</p>
     <div class="stores" id="get">
       <a class="store" href="https://chromewebstore.google.com/detail/fcbldfnjpjfapdpoejhfecaghgjaninh?utm_source=sheetbookmark-site&utm_medium=website&utm_campaign=get">
-        <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="9" fill="#fff"/><path fill="#4285F4" d="M24 4a20 20 0 0 1 17.3 10H24a10 10 0 0 0-8.7 5L7.6 15.7A20 20 0 0 1 24 4z"/><path fill="#EA4335" d="M4 24a20 20 0 0 1 3.6-11.4L15.3 26A10 10 0 0 0 24 34l-3.6 9.6A20 20 0 0 1 4 24z"/><path fill="#FBBC05" d="M44 24a20 20 0 0 1-20 20l7.7-14a10 10 0 0 0 0-12H44a20 20 0 0 1 0 6z" opacity=".95"/><path fill="#34A853" d="M24 44a20 20 0 0 1-3.6-.4L28 30a10 10 0 0 0 6-6h10A20 20 0 0 1 24 44z" opacity=".9"/></svg>
         <span><small>Available in the</small>Chrome Web Store</span>
       </a>
       <a class="store" href="https://microsoftedge.microsoft.com/addons/detail/sheetbookmark/fjadhifmdkopfimmeedolddpaihkfhdc?utm_source=sheetbookmark-site&utm_medium=website&utm_campaign=get">
-        <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#0C88DA" d="M42 30c-2 8-9 14-18 14a18 18 0 0 1-16-9c3 4 8 5 13 3 6-2 8-7 9-11 1-5-2-9-7-9-6 0-10 5-10 11 0-11 8-20 19-20 6 0 11 4 12 10 1 5-1 9-6 10-3 1-5 0-6-2 3 3 8 3 10-1 1-2 0-5-2-6z"/></svg>
         <span><small>Available in the</small>Edge Add-ons</span>
       </a>
       <a class="store" href="https://addons.mozilla.org/en-US/firefox/addon/sheetbookmark/?utm_source=sheetbookmark-site&utm_medium=website&utm_campaign=get">
-        <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="25" r="18" fill="#FF7139"/><path fill="#fff" d="M24 9c6 0 9 4 10 7-2-2-5-3-8-2 4 0 7 3 8 7 1 5-2 11-8 12-7 1-13-4-13-11 0-3 1-5 3-7-1 3 0 6 3 7-2-3-1-7 2-9 2-1 5-1 8 0-2-2-5-3-7-2 3-2 6-2 9 0-2-5-6-9-12-9z"/></svg>
         <span><small>Get the</small>Firefox Add-on</span>
       </a>
     </div>
@@ -189,72 +278,129 @@ footer{border-top:1px solid var(--line);padding:32px 0 46px;font-size:14px;color
     <div class="ms-tabs"><span class="on">Chrome — MacBook</span><span>Firefox — Home</span><span>Edge — Office</span></div>
     <table>
       <tr><th>title</th><th>note</th><th>saved</th></tr>
-      <tr class="row-new"><td class="t">MCP documentation</td><td>“resources expose data…”</td><td>just now</td></tr>
+      <tr class="row-new"><td class="t">Lisbon flights</td><td>compare prices #travel</td><td>just now</td></tr>
       <tr><td class="t">The Verge — AI newsletter</td><td></td><td>2 h ago</td></tr>
       <tr><td class="t">Perfect dal tadka</td><td>double the ghee</td><td>yesterday</td></tr>
-      <tr><td class="t">Bugzilla #1635344</td><td>the Firefox OAuth saga</td><td>Jul 20</td></tr>
+      <tr><td class="t">Birthday gift idea</td><td>for mum</td><td>Jul 20</td></tr>
     </table>
   </div>
+  <a class="new-strip" href="changelog.html"><b>New in 2.0</b><span>Find links from the address bar, tags, right-click save, and save all open tabs.</span><i>See what’s new →</i></a>
 </div></header>
 
-<section id="features"><div class="wrap">
-  <p class="kicker">Features</p>
+<section id="try" class="reveal"><div class="wrap">
+  <h2>Try it here</h2>
+  <p class="lede">This is how it feels in your browser. Save a page, watch it become a row, then find it again from the address bar.</p>
+  <div class="demo">
+    <div class="demo-col">
+      <p class="demo-step"><b>1</b> Save the page you are on</p>
+      <div class="demo-pop">
+        <button class="demo-save" id="demo-save" type="button"><span id="demo-save-label">Save this tab</span><small id="demo-page">Lisbon flights</small></button>
+        <label class="demo-field"><span>Note</span><input id="demo-note" type="text" value="check again Friday" autocomplete="off" /></label>
+        <label class="demo-field"><span>Tags</span><input id="demo-tags" type="text" value="travel" autocomplete="off" spellcheck="false" /></label>
+      </div>
+    </div>
+    <div class="demo-col">
+      <p class="demo-step"><b>2</b> It is a row in your own sheet</p>
+      <div class="mini-sheet"><table id="demo-sheet">
+        <tr><th>title</th><th>note</th><th>saved</th></tr>
+        <tr><td class="t">Invoice template</td><td>#work</td><td>2 h ago</td></tr>
+        <tr><td class="t">Perfect dal tadka</td><td>double the ghee #food</td><td>yesterday</td></tr>
+        <tr><td class="t">Birthday gift idea</td><td>for mum</td><td>Jul 20</td></tr>
+      </table></div>
+    </div>
+    <div class="demo-col demo-wide">
+      <p class="demo-step"><b>3</b> Find it from the address bar</p>
+      <label class="demo-bar"><span class="kw">sb</span><input id="demo-q" type="text" placeholder="type a word, or #food" autocomplete="off" spellcheck="false" aria-label="Search saved links" /></label>
+      <ul class="demo-results" id="demo-results">
+        <li><b>Invoice template</b><span>docs.example</span></li>
+        <li><b>Perfect dal tadka</b><span>recipes.example</span></li>
+        <li><b>Birthday gift idea</b><span>shop.example</span></li>
+      </ul>
+    </div>
+  </div>
+  <p class="note">A demonstration with sample links. Nothing you type here is saved or sent anywhere.</p>
+</div></section>
+
+<section id="features" class="reveal"><div class="wrap">
   <h2>Built for people who live in more than one browser</h2>
-  <p class="lede">Browser sync only syncs a browser with itself. SheetBookmark syncs your <em>bookmarking</em> — across engines, machines and profiles — into a file you can open, sort, filter and keep forever.</p>
+  <p class="lede">Your browser keeps its bookmarks to itself. SheetBookmark saves them, from every browser you use, into one file you can open, sort, filter and keep.</p>
   <div class="grid">
-    <div class="card"><div class="ico"><svg viewBox="0 0 24 24"><path d="M3 8h18M3 5.5A1.5 1.5 0 0 1 4.5 4h15A1.5 1.5 0 0 1 21 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5zM9 8v12M15 8v12"/></svg></div><h3>A tab per browser</h3><p>Chrome, Firefox and Edge each write to their own tab in the same spreadsheet — nothing ever overlaps or overwrites. Rename tabs or the sheet freely; sync follows the file, not the name.</p></div>
-    <div class="card"><div class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2.5"/></svg></div><h3>Your cadence</h3><p>Instant by default — a starred page appears in the sheet within seconds. Prefer batches? Every 15 minutes, hourly, daily, or manual-only with a pending-count badge.</p></div>
-    <div class="card"><div class="ico"><svg viewBox="0 0 24 24"><path d="M7 4 3.5 7.5 7 11M3.5 7.5H17M17 13l3.5 3.5L17 20M20.5 16.5H7"/></svg></div><h3>Both directions</h3><p>Read and search every browser's bookmarks from the popup. One click pulls what your other browsers saved into this one — additive only, nothing is ever deleted.</p></div>
-    <div class="card"><div class="ico"><svg viewBox="0 0 24 24"><path d="M4 20h16M4 20v-3L14.5 6.5a2.1 2.1 0 0 1 3 3L7 20zM12.5 8.5l3 3"/></svg></div><h3>Notes that follow you</h3><p>Every bookmark in the popup has a ✎ — add or edit its note any time, from any browser. The extension rewrites exactly one cell in your sheet, nothing else.</p></div>
-    <div class="card"><div class="ico"><svg viewBox="0 0 24 24"><path d="M20 5c-6 0-11 3-13.5 8.5L4 20M6.5 14.5C8 15 11 15 13 13M9 9.5c1.5.5 4 .5 5.5-.5M4.5 17.5c3.5 1 8.5.5 11.5-2.5 3-3 4-7 4-10-2.5 0-5 .5-7.5 2"/></svg></div><h3>Feather-light by design</h3><p>No content scripts, no background polling, zero idle wakeups — the extension does nothing at all until you bookmark something. Your browser won't notice it exists.</p></div>
-    <div class="card"><div class="ico"><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="9" rx="1.5"/><path d="M8 10V7.5a4 4 0 0 1 8 0V10M12 14v2"/></svg></div><h3>Radically private</h3><p>No server, no telemetry, no account. Google's <code>drive.file</code> scope means the extension can only touch the one spreadsheet it created — enforced by Google, not promised by us.</p></div>
+    <div class="card"><div class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2.5"/></svg></div><h3>Saved in seconds</h3><p>Click the button to save the page you are on. Right-click a link to save it without opening it, press a shortcut, or save every open tab at once. Ctrl/Cmd&nbsp;+&nbsp;D works too.</p></div>
+    <div class="card"><div class="ico"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 20 20"/></svg></div><h3>Find it from the address bar</h3><p>Type <b>sb</b>, a space and a few words. Your saved links appear, from every browser, even offline. The popup searches them too.</p></div>
+    <div class="card"><div class="ico"><svg viewBox="0 0 24 24"><path d="M4 20h16M4 20v-3L14.5 6.5a2.1 2.1 0 0 1 3 3L7 20zM12.5 8.5l3 3"/></svg></div><h3>Notes and tags</h3><p>Add a note and tags to any link. The note fills itself with the text you highlighted, and the popup suggests tags you already use on that site. No AI, nothing sent anywhere.</p></div>
+    <div class="card"><div class="ico"><svg viewBox="0 0 24 24"><path d="M3 8h18M3 5.5A1.5 1.5 0 0 1 4.5 4h15A1.5 1.5 0 0 1 21 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5zM9 8v12M15 8v12"/></svg></div><h3>One sheet for every browser</h3><p>Chrome, Firefox and Edge each write to their own tab in the same spreadsheet, so nothing overlaps. Rename or move anything; saving follows the file, not the name.</p></div>
+    <div class="card"><div class="ico"><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="9" rx="1.5"/><path d="M8 10V7.5a4 4 0 0 1 8 0V10M12 14v2"/></svg></div><h3>Private by design</h3><p>No server, no tracking, no account with us. The extension can open only the one sheet it made. Google enforces this.</p></div>
+    <div class="card"><div class="ico"><svg viewBox="0 0 24 24"><path d="M20 5c-6 0-11 3-13.5 8.5L4 20M6.5 14.5C8 15 11 15 13 13M9 9.5c1.5.5 4 .5 5.5-.5M4.5 17.5c3.5 1 8.5.5 11.5-2.5 3-3 4-7 4-10-2.5 0-5 .5-7.5 2"/></svg></div><h3>Light on your browser</h3><p>It does nothing until you save a link. It will not slow your browser.</p></div>
   </div>
 </div></section>
 
-<section id="how"><div class="wrap">
-  <p class="kicker">How it works</p>
+<section id="how" class="reveal"><div class="wrap">
   <h2>Three steps, then forget it exists</h2>
   <div class="steps" style="margin-top:26px">
-    <div class="step"><h3>Install</h3><p>Add SheetBookmark to any browser you use — each install is a first-class citizen.</p></div>
-    <div class="step"><h3>Connect Google Sheets</h3><p>One click, one consent screen. The extension creates <b>“My SheetBookmark Collection”</b> in your Drive — or finds the one your other browser already made — and imports your existing bookmarks.</p></div>
-    <div class="step"><h3>Bookmark as you always did</h3><p>Ctrl/Cmd&nbsp;+&nbsp;D, the star icon, or the toolbar button. Rows appear in that browser's tab; the popup shows the union of all of them.</p></div>
+    <div class="step"><h3>Install</h3><p>Add SheetBookmark to every browser you use. Each one works on its own.</p></div>
+    <div class="step"><h3>Connect Google Sheets</h3><p>One click and one Google screen. The extension creates your sheet, or finds the one another browser made, and copies in the bookmarks you already have.</p></div>
+    <div class="step"><h3>Bookmark as you always did</h3><p>Ctrl/Cmd&nbsp;+&nbsp;D, the star icon, or the toolbar button. Rows appear in that browser's tab, and you can search all of them in one place.</p></div>
   </div>
 </div></section>
 
-<section id="sheet"><div class="wrap">
-  <p class="kicker">Your data</p>
+<section id="sheet" class="reveal"><div class="wrap">
   <h2>What the sheet actually looks like</h2>
-  <p class="lede">A stable core of columns (A–I) that never changes, then optional extras appended at the tail. Sort it, filter it, add your own columns after the last one — it's a normal spreadsheet, because it is one.</p>
+  <p class="lede">A normal spreadsheet, because it is one. Sort it, filter it, move the columns or add your own. The extension follows the header row, so your changes do not confuse it.</p>
   <div class="sheet-demo">
     <div class="table-scroll"><table>
       <tr><th>timestamp</th><th>id</th><th>folder</th><th>browser</th><th>profile</th><th>os</th><th>source</th><th>title</th><th>url</th><th>note</th></tr>
-      <tr><td>2026-07-22T14:41:07+05:30</td><td>a1f4…</td><td>Bookmarks Bar</td><td>Chrome</td><td>Chrome — MacBook</td><td>macOS</td><td>toolbar</td><td class="t">Model Context Protocol docs</td><td>modelcontextprotocol.io</td><td>“resources are how servers expose data…”</td></tr>
+      <tr><td>2026-07-22T14:41:07+05:30</td><td>a1f4…</td><td>Bookmarks Bar</td><td>Chrome</td><td>Chrome — MacBook</td><td>macOS</td><td>toolbar</td><td class="t">Lisbon flights</td><td>flights.example/lisbon</td><td>compare prices #travel</td></tr>
       <tr><td>2026-07-22T11:03:52+05:30</td><td>b7c2…</td><td>Reading</td><td>Chrome</td><td>Chrome — MacBook</td><td>macOS</td><td>native</td><td class="t">The Verge — AI newsletter</td><td>theverge.com/ai</td><td></td></tr>
       <tr><td>2026-07-20T19:22:10+05:30</td><td>c9d8…</td><td>Recipes</td><td>Chrome</td><td>Chrome — MacBook</td><td>macOS</td><td>toolbar</td><td class="t">Perfect dal tadka</td><td>ranveerbrar.com/dal</td><td>Soak 30 min, double the ghee.</td></tr>
     </table></div>
   </div>
-  <p class="note"><b>source</b> tells you how each row arrived: <code>toolbar</code> (button — carries your note), <code>native</code> (Ctrl/Cmd+D), or <code>import</code> (initial upload, keeping original dates). The <b>note</b> is yours — pre-filled at save time, editable in the popup or the sheet, never overwritten by sync. Deleting a row makes that page saveable again — the sheet is the source of truth.</p>
+  <p class="note"><b>source</b> tells you how each row arrived: <code>toolbar</code> (the button), <code>native</code> (Ctrl/Cmd+D), <code>menu</code> (right-click), <code>shortcut</code>, <code>tabs</code> (save all open tabs), or <code>import</code> (the bookmarks you already had, with their original dates). The <b>note</b> is yours — pre-filled at save time, editable in the popup or the sheet, never overwritten by the extension. Deleting a row makes that page saveable again — the sheet is the source of truth.</p>
 </div></section>
 
-<section id="privacy"><div class="wrap">
-  <p class="kicker">Privacy</p>
+<section id="privacy" class="reveal"><div class="wrap">
   <h2>The whole model is “there is nothing to trust”</h2>
   <div class="priv">
     <div><span class="tick">✓</span><span><b>No server.</b> Your browser talks to Google's Sheets &amp; Drive APIs. Nothing passes through us — there is no “us” to pass through.</span></div>
     <div><span class="tick">✓</span><span><b>No telemetry.</b> Zero analytics, zero tracking. Even error logs stay on your device — you choose if and when to share them.</span></div>
     <div><span class="tick">✓</span><span><b>Minimum scope.</b> <code>drive.file</code> — the extension can only access the spreadsheet it created. The rest of your Drive is invisible to it.</span></div>
-    <div><span class="tick">✓</span><span><b>Token hygiene.</b> A ~1-hour access token in session memory, never written to disk. No client secret exists anywhere.</span></div>
+    <div><span class="tick">✓</span><span><b>Short-lived sign-in.</b> Google's access key lasts about an hour and is kept in memory only, never written to disk.</span></div>
   </div>
   <p class="note">Full policy: <a href="PRIVACY.html">Privacy policy</a> · Verify every claim yourself — <a href="https://github.com/ShuckZ77/sheetbookmark">the code is open</a>.</p>
 </div></section>
 
-<section id="faq"><div class="wrap">
-  <p class="kicker">FAQ</p>
+<section id="specs" class="reveal"><div class="wrap">
+  <h2>Specifications</h2>
+  <p class="lede">Everything you would want to know before you rely on it every day.</p>
+  <div class="specs"><table>
+    <tr><th>Works in</th><td>Chrome, Microsoft Edge and Firefox. Also Brave and Vivaldi, installed from the Chrome Web Store.</td></tr>
+    <tr><th>Price</th><td>Free. There is no paid plan.</td></tr>
+    <tr><th>Licence</th><td>Open source, AGPL-3.0.</td></tr>
+    <tr><th>Where your links live</th><td>One Google Sheet in your own Google Drive. You can download it as Excel or CSV at any time.</td></tr>
+    <tr><th>Account</th><td>Your Google account. There is no account with us, and no server of ours.</td></tr>
+    <tr><th>Ways to save</th><td>The toolbar button, Ctrl/Cmd&nbsp;+&nbsp;D, a right-click on any link, Alt&nbsp;+&nbsp;Shift&nbsp;+&nbsp;S, or every open tab in the window at once.</td></tr>
+    <tr><th>Ways to find</th><td>The address bar (type <b>sb</b>), the popup’s search box, tags, or the sheet itself.</td></tr>
+    <tr><th>Offline</th><td>Links you save wait and upload when you are back online. Address-bar search works offline.</td></tr>
+    <tr><th>What each row holds</th><td>Time, title, address, folder, your note and tags, browser, profile label, operating system, and how it was saved.</td></tr>
+    <tr><th>Your sheet, your layout</th><td>Move columns, add your own, rename the sheet or its tabs. The extension follows the header row.</td></tr>
+    <tr><th>Access to Google</th><td>Only the one sheet it creates (Google’s <code>drive.file</code> permission). It cannot see the rest of your Drive.</td></tr>
+    <tr><th>Browser permissions</th><td>Bookmarks, storage, the current tab when you save, and the right-click menu. Reading all open tabs is asked for only if you use “Save all open tabs”.</td></tr>
+    <tr><th>Tracking</th><td>None. No analytics and no telemetry.</td></tr>
+    <tr><th>Phone and tablet</th><td>Open and search your sheet in the Google Sheets app. Saving from a phone is not supported.</td></tr>
+    <tr><th>What it does not do</th><td>It does not mirror edits and deletions between browsers, and it does not archive pages.</td></tr>
+    <tr><th>Current version</th><td>2.0.0. <a href="changelog.html">See the release notes</a>.</td></tr>
+  </table></div>
+</div></section>
+
+<section id="faq" class="reveal"><div class="wrap">
   <h2>Questions people actually ask</h2>
   <div style="margin-top:24px">
-  <details><summary>How do I sync bookmarks between Chrome and Firefox?</summary><p>Install SheetBookmark in both, click <em>Connect Google Sheets</em> in each with the same Google account. Chrome finds the sheet Firefox created (or vice versa) and adds its own tab. The popup in either browser shows both collections; “Get bookmarks from other browsers” copies them into the local bookmark bar.</p></details>
+  <details><summary>How do I see the same bookmarks in Chrome and Firefox?</summary><p>Install SheetBookmark in both, click <em>Connect Google Sheets</em> in each with the same Google account. Chrome finds the sheet Firefox created (or vice versa) and adds its own tab. The popup in either browser shows both collections; “Get bookmarks from other browsers” copies them into the local bookmark bar.</p></details>
+  <details><summary>How do I find a link I saved?</summary><p>Click in the address bar, type <b>sb</b>, a space and a few words from the title, the address, the note or a tag. Or open the popup and use its search box. Both search the links saved from every browser.</p></details>
+  <details><summary>Is this bookmark sync?</summary><p>Not in the mirroring sense. SheetBookmark saves each bookmark you create into your sheet, and every browser can search and copy them. It does not carry later edits or deletions from one browser to another. If you need an exact mirror of your bookmark folders, floccus does that well.</p></details>
+  <details><summary>Can I export my Chrome bookmarks to a spreadsheet?</summary><p>Yes. When you connect, SheetBookmark copies the bookmarks already in your browser into your Google Sheet, with their folders and original dates. From there, Google Sheets can download the list as Excel or CSV (File → Download). The same works in Firefox and Edge.</p></details>
+  <details><summary>Why does it ask me to sign in again after I restart the browser?</summary><p>It should not, as long as your browser stays signed in to Google. Some privacy-focused browsers, such as LibreWolf, delete cookies every time they close, so Google forgets you and the extension has to ask again. Allow <code>accounts.google.com</code> to keep its cookies and the question goes away. Links you save while signed out are kept and upload once you sign in.</p></details>
   <details><summary>Does it work across computers?</summary><p>Yes — the sheet lives in your Google Drive, so any install connected to the same Google account joins it, on any machine or OS.</p></details>
-  <details><summary>What happens if I delete a row, rename the sheet, or move it?</summary><p>Rename and move anything — sync follows the file's identity, not its name or location. Deleting a row tells the extension that page is no longer saved, so bookmarking it again writes a fresh row.</p></details>
+  <details><summary>What happens if I delete a row, rename the sheet, or move it?</summary><p>Rename and move anything — the extension follows the file itself, not its name or location. Deleting a row tells the extension that page is no longer saved, so bookmarking it again writes a fresh row.</p></details>
   <details><summary>Can it read my passwords or browsing history?</summary><p>Neither. Browsers expose no password API to extensions, and SheetBookmark requests no history access. When you open the popup on a page to save it, the extension reads only that page's meta description and any text you've selected, to pre-fill your note — never the page's content, and never in the background.</p></details>
   <details><summary>Something broke — how do I report it?</summary><p>Options page → Support → <em>Report a problem</em>. It opens a GitHub issue pre-filled with your version, browser and recent on-device error entries (URLs scrubbed) — you see and can edit everything before submitting. Nothing is ever sent automatically.</p></details>
   <details><summary>How does it compare to Raindrop, Pocket, or browser sync?</summary><p>See the full honest feature matrix — data ownership, cross-browser support, price, open source — on the <a href="compare.html">comparison page</a>.</p></details>
@@ -265,11 +411,98 @@ footer{border-top:1px solid var(--line);padding:32px 0 46px;font-size:14px;color
 <footer><div class="wrap foot">
   <span>SheetBookmark — no server, no tracking, your sheet.</span>
   <div class="foot-links">
-    <a href="https://github.com/ShuckZ77/sheetbookmark">GitHub</a>
-    <a href="https://github.com/ShuckZ77/sheetbookmark/issues/new">Report an issue</a>
+    <a href="changelog.html">What’s new</a>
+    <a href="compare.html">Compare</a>
     <a href="PRIVACY.html">Privacy</a>
+    <a href="https://github.com/ShuckZ77/sheetbookmark">GitHub</a>
+    <a href="https://github.com/ShuckZ77/sheetbookmark/issues/new">Report a problem</a>
   </div>
 </div></footer>
+
+<script>
+// The live demo. Sample data only; nothing is stored or sent.
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const queue = [
+    ['Lisbon flights', 'flights.example', 'check again Friday', 'travel'],
+    ['Standing desk review', 'desks.example', 'the 140 cm one', 'home'],
+    ['Tax form checklist', 'tax.example', 'due in March', 'money'],
+    ['Trail map: north ridge', 'hike.example', '', 'travel'],
+    ['Lentil soup', 'recipes.example', 'double the garlic', 'food'],
+  ];
+  const saved = [
+    { title: 'Invoice template', host: 'docs.example', note: '#work' },
+    { title: 'Perfect dal tadka', host: 'recipes.example', note: 'double the ghee #food' },
+    { title: 'Birthday gift idea', host: 'shop.example', note: 'for mum' },
+  ];
+  let next = 0;
+  const button = $('demo-save');
+  if (!button) return;
+
+  const cell = (text, cls) => { const td = document.createElement('td'); td.textContent = text; if (cls) td.className = cls; return td; };
+  const tagsOf = (text) => (text.match(/(?:^|\s)#([\p{L}\p{N}][\p{L}\p{N}_-]*)/gu) || []).map((t) => t.trim().slice(1).toLowerCase());
+
+  function showPage() {
+    const [title, , note, tag] = queue[next % queue.length];
+    $('demo-page').textContent = title;
+    $('demo-note').value = note;
+    $('demo-tags').value = tag;
+    $('demo-save-label').textContent = 'Save this tab';
+    button.disabled = false;
+  }
+
+  function results(newest) {
+    const words = $('demo-q').value.toLowerCase().split(/\s+/).filter(Boolean);
+    const hits = saved.filter((row) => {
+      const all = (row.title + ' ' + row.host + ' ' + row.note).toLowerCase();
+      return words.every((w) => (w.length > 1 && w[0] === '#' ? tagsOf(row.note).includes(w.slice(1)) : all.includes(w)));
+    }).slice(0, 5);
+    const items = hits.map((row) => {
+      const li = document.createElement('li');
+      const b = document.createElement('b'); b.textContent = row.title;
+      const span = document.createElement('span'); span.textContent = row.host;
+      li.append(b, span);
+      if (row === newest) li.className = 'is-new';
+      return li;
+    });
+    if (!items.length) { const li = document.createElement('li'); li.className = 'none'; li.textContent = 'Nothing matches. Try a shorter word.'; items.push(li); }
+    $('demo-results').replaceChildren(...items);
+  }
+
+  button.onclick = () => {
+    const [title, host] = queue[next % queue.length];
+    const tags = $('demo-tags').value.split(/[\s,]+/).map((t) => t.replace(/^#+/, '').toLowerCase()).filter(Boolean);
+    const note = [$('demo-note').value.trim(), ...tags.map((t) => '#' + t)].filter(Boolean).join(' ');
+    const row = { title, host, note };
+    saved.unshift(row);
+
+    const tr = document.createElement('tr');
+    tr.className = 'row-new';
+    tr.append(cell(title, 't'), cell(note), cell('just now'));
+    const table = $('demo-sheet');
+    table.querySelectorAll('.row-new').forEach((old) => old.classList.remove('row-new'));
+    table.rows[0].after(tr);
+    while (table.rows.length > 6) table.deleteRow(-1);
+
+    button.disabled = true;
+    button.classList.remove('shine'); void button.offsetWidth; button.classList.add('shine');
+    $('demo-save-label').textContent = 'Saved ✓';
+    results(row);
+    next += 1;
+    setTimeout(showPage, 1400);
+  };
+  $('demo-q').oninput = () => results();
+  results();
+})();
+
+// Sections rise once as they first scroll into view.
+if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  const seen = new IntersectionObserver((entries) => {
+    for (const entry of entries) if (entry.isIntersecting) { entry.target.classList.add('in'); seen.unobserve(entry.target); }
+  }, { threshold: 0.08 });
+  document.querySelectorAll('.reveal').forEach((section) => seen.observe(section));
+}
+</script>
 
 </body>
 </html>

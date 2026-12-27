@@ -34,7 +34,7 @@ test('the dist folder keeps the pinned key even when --zip runs, and the archive
   const collection = firefox.browser_specific_settings?.gecko?.data_collection_permissions;
   assert.deepEqual(
     collection,
-    { required: ['bookmarksInfo', 'websiteContent'] },
+    { required: ['bookmarksInfo', 'websiteContent'], optional: ['browsingActivity'] },
     'AMO rejects new submissions without an honest data_collection_permissions declaration',
   );
 });

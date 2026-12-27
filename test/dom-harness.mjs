@@ -1,3 +1,5 @@
+import { pathToFileURL } from 'node:url';
+
 /**
  * A DOM and extension-API stand-in just rich enough to boot the real popup.js and
  * options.js. Not a browser — but it runs every line those entry points execute on load,
@@ -102,6 +104,9 @@ class Doc {
   createElement(tag) {
     return new El(tag);
   }
+  createElementNS(_namespace, tag) {
+    return new El(tag);
+  }
   addEventListener() {}
 }
 
@@ -117,8 +122,12 @@ const stableChrome = {
     sendMessage: async (msg) => {
       ctx.messages.push(msg);
       if (msg.type === 'status') return ctx.status;
-      if (msg.type === 'listRows') return { ok: true, rows: ctx.rows };
-      if (msg.type === 'connect') return ctx.connectResult;
+      if (msg.type === 'listRows') return { ok: true, rows: ctx.rows, sheetTrashed: Boolean(ctx.sheetTrashed) };
+      if (msg.type === 'connect') return typeof ctx.connectResult === 'function' ? ctx.connectResult(msg) : ctx.connectResult;
+      if (msg.type === 'disconnect') return ctx.disconnectResult ?? { ok: true };
+      if (msg.type === 'setLabel') return ctx.labelResult ?? { ok: true, tabName: String(msg.label).trim(), renamed: true };
+      if (msg.type === 'saveTabs') return ctx.saveTabsResult ?? { ok: true, added: 0, skipped: 0, rows: [] };
+      if (msg.type === 'exportBookmarks') return ctx.exportResult ?? { ok: true, exported: 0, queued: 0 };
       if (msg.type === 'isSaved') return { ok: true, saved: ctx.savedState ?? false };
       if (msg.type === 'saveTab') return { ok: true, row: { ...msg.tab, tab: 'Test', id: 'new-id', timestamp: '2026-07-23T10:00:00+05:30', browser: 'Chrome' } };
       if (msg.type === 'setNote') return { ok: true, note: String(msg.note ?? '').trim() };
@@ -145,7 +154,14 @@ const stableChrome = {
       clear: async () => ctx.store.clear(),
     },
   },
-  permissions: { contains: async () => true, request: async () => true, remove: async () => true },
+  permissions: {
+    contains: async (wanted) => (wanted.permissions ? Boolean(ctx.tabsAllowed) : true),
+    request: async (wanted) => {
+      ctx.requested = wanted;
+      return ctx.grant ?? true;
+    },
+    remove: async () => true,
+  },
   scripting: {
     executeScript: async () => [
       { result: { description: 'A sample description', selection: '', site: 'Sample Site', words: 440 } },
@@ -165,6 +181,8 @@ export function installGlobals(html, { status = {}, rows = [] } = {}) {
   ctx.status = status;
   ctx.rows = rows;
   ctx.messages = [];
+  for (const key of ['requested', 'grant', 'tabsAllowed', 'saveTabsResult', 'exportResult', 'disconnectResult', 'savedState', 'sheetTrashed']) delete ctx[key];
+  ctx.connectResult = { ok: true };
   ctx.store = new Map();
   globalThis.document = new Doc(html);
 
@@ -186,6 +204,6 @@ export function installGlobals(html, { status = {}, rows = [] } = {}) {
 }
 
 /** Cache-bust so each test re-runs the entry point's top-level init(). */
-export const freshImport = (module) => import(`${module}?t=${process.hrtime.bigint()}`);
+export const freshImport = (module) => import(`${pathToFileURL(module).href}?t=${process.hrtime.bigint()}`);
 
 export const settle = (ms = 30) => new Promise((r) => setTimeout(r, ms));

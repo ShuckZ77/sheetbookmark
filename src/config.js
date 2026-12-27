@@ -29,3 +29,9 @@ export const SCOPES = ['https://www.googleapis.com/auth/drive.file'];
  * it freely. Each install writes to its own tab, named after its profile label.
  */
 export const SHEET_NAME = 'My SheetBookmark Collection';
+
+/**
+ * Opened by the browser when the extension is removed, to ask why. Empty = nothing opens.
+ * Nothing about the user is added to this address.
+ */
+export const UNINSTALL_FORM_URL = '';

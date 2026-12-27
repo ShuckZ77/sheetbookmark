@@ -21,6 +21,13 @@ const DEFAULTS = {
   lastSyncAt: 0,
   importDone: false,
   needsAuth: false,
+  account: '', // the Google account that owns the sheet; stays on this device
+  saveCount: 0, // bookmarks this install saved by hand; only gates the one-time review prompt
+  firstUsedAt: 0,
+  reviewDismissed: false,
+  lastTab: null, // { sheetId, tabId } of the tab this install wrote to before Disconnect
+  sheetTrashed: false,
+  starInBrowser: false, // also add a browser bookmark when saving with the button
 };
 
 const SEEN_KEY = 'seenUrls';
@@ -66,23 +73,21 @@ export function normalizeUrl(raw) {
 }
 
 /**
- * Timestamps are written as IST (UTC+5:30) wall-clock time with an explicit offset —
- * readable in the sheet, still machine-parseable, and it sorts lexicographically because
- * the offset never changes. Currently fixed to IST by product decision; a timezone
- * setting can replace the constant later without touching the format.
+ * Timestamps are written as the browser's own local wall-clock time with an explicit
+ * UTC offset (2026-12-27T14:05:00+01:00) — readable in the sheet and still an exact,
+ * machine-parseable instant. Rows written before 1.0.5 carry +05:30 and stay valid.
  */
-const IST_FORMAT = new Intl.DateTimeFormat('sv-SE', {
-  timeZone: 'Asia/Kolkata',
-  year: 'numeric',
-  month: '2-digit',
-  day: '2-digit',
-  hour: '2-digit',
-  minute: '2-digit',
-  second: '2-digit',
-  hour12: false,
-});
-
-export const toISTStamp = (when = Date.now()) => `${IST_FORMAT.format(new Date(when)).replace(' ', 'T')}+05:30`;
+export function toStamp(when = Date.now()) {
+  const date = new Date(when);
+  const pad = (number) => String(number).padStart(2, '0');
+  const offset = -date.getTimezoneOffset(); // minutes east of UTC
+  const size = Math.abs(offset);
+  return (
+    `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}` +
+    `T${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}` +
+    `${offset < 0 ? '-' : '+'}${pad(Math.floor(size / 60))}:${pad(size % 60)}`
+  );
+}
 
 export async function getSettings() {
   const stored = await api.storage.local.get(Object.keys(DEFAULTS));
@@ -118,6 +123,14 @@ export async function setQueue(queue) {
   await api.storage.local.set({ [QUEUE_KEY]: queue });
 }
 
+/**
+ * One write for both, so they cannot disagree: if the browser refuses it (storage full),
+ * nothing is marked as saved that is not also waiting to upload.
+ */
+export async function saveQueueAndSeen(queue, seen) {
+  await api.storage.local.set({ [QUEUE_KEY]: queue, [SEEN_KEY]: [...seen].slice(-SEEN_CAP) });
+}
+
 export async function getCache() {
   const { [CACHE_KEY]: cache = null } = await api.storage.local.get(CACHE_KEY);
   return cache;
@@ -125,11 +138,35 @@ export async function getCache() {
 
 const CACHE_CAP = 5000;
 
+// Bounded: a collaborator bloating a shared tab must not blow storage.local or the
+// worker's memory. Kept by date, not by position: tabs arrive in sheet order, so a
+// positional cut could drop the bookmark saved a minute ago from the first tab.
+function capRows(rows) {
+  const newestFirst = (a, b) => (Date.parse(b.timestamp) || 0) - (Date.parse(a.timestamp) || 0);
+  return rows.length > CACHE_CAP ? [...rows].sort(newestFirst).slice(0, CACHE_CAP) : rows;
+}
+
 export async function setCache(rows) {
-  // Bounded: a collaborator bloating a shared tab must not blow storage.local or the
-  // worker's memory. Newest rows are the ones the popup shows first.
-  const capped = rows.length > CACHE_CAP ? rows.slice(-CACHE_CAP) : rows;
-  await api.storage.local.set({ [CACHE_KEY]: { rows: capped, at: Date.now() } });
+  await api.storage.local.set({ [CACHE_KEY]: { rows: capRows(rows), at: Date.now() } });
+}
+
+/**
+ * Adds rows that were just written to the sheet, so address-bar search finds them at once.
+ * A cache that already held the real list stays as fresh as it was (we added exactly what
+ * we wrote); an empty one is marked stale, so the popup still reloads the full list.
+ */
+export async function addToCache(rows) {
+  const cache = await getCache();
+  const had = Boolean(cache?.rows?.length);
+  const ids = new Set(rows.map((row) => row.id));
+  const merged = [...rows, ...(cache?.rows ?? []).filter((row) => !ids.has(row.id))];
+  await api.storage.local.set({ [CACHE_KEY]: { rows: capRows(merged), at: had ? cache.at : 0 } });
+}
+
+/** Counts bookmarks saved by hand; the count never leaves the device. */
+export async function countSaves(howMany) {
+  const { saveCount, firstUsedAt } = await getSettings();
+  await setSettings({ saveCount: saveCount + howMany, firstUsedAt: firstUsedAt || Date.now() });
 }
 
 const ECHO_KEY = 'echoSuppress';
@@ -156,6 +193,19 @@ export async function consumeEcho(key) {
   return Boolean(hit);
 }
 
+/**
+ * Disconnect: forget what this browser knows about the sheet's contents — the cached
+ * rows and the already-saved record — but KEEP bookmarks still waiting to upload, so a
+ * disconnect can never lose a link. Returns how many are waiting.
+ */
+export async function clearSyncRecord() {
+  const queue = await getQueue();
+  await saveSeen(new Set(queue.map((row) => normalizeUrl(row.url))));
+  await api.storage.local.remove(CACHE_KEY);
+  await api.storage.local.remove(ECHO_KEY);
+  return queue.length;
+}
+
 export async function resetAll() {
   await api.storage.local.clear();
 }
@@ -178,7 +228,7 @@ export async function logError(context, error) {
     .replace(/[`\r\n]+/g, ' ') // no markdown-fence or newline breakout into a copied issue
     .slice(0, 300);
   const { [LOG_KEY]: list = [] } = await api.storage.local.get(LOG_KEY);
-  list.push({ at: toISTStamp(), context, message });
+  list.push({ at: toStamp(), context, message });
   await api.storage.local.set({ [LOG_KEY]: list.slice(-LOG_CAP) });
 }
 

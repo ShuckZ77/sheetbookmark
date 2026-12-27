@@ -17,10 +17,10 @@ function setStatus(id, text, tone = '') {
 function agoText(when) {
   if (!when) return '';
   const minutes = Math.round((Date.now() - when) / 60000);
-  if (minutes < 1) return 'Synced just now';
-  if (minutes < 60) return `Synced ${minutes} min ago`;
+  if (minutes < 1) return 'Uploaded just now';
+  if (minutes < 60) return `Uploaded ${minutes} min ago`;
   const hours = Math.round(minutes / 60);
-  return hours < 24 ? `Synced ${hours} h ago` : `Synced ${Math.round(hours / 24)} d ago`;
+  return hours < 24 ? `Uploaded ${hours} h ago` : `Uploaded ${Math.round(hours / 24)} d ago`;
 }
 
 /**
@@ -42,6 +42,7 @@ function showConnected(connected, tabName = '', { needsAuth = false, lastSyncAt 
   $('sync-card').classList.toggle('waiting', !connected);
   $('sync-now').disabled = !connected;
   $('import-others').disabled = !connected;
+  $('export-mine').disabled = !connected;
 }
 
 async function refresh() {
@@ -74,7 +75,7 @@ function offerSheetChoices(choices) {
   $('sheet-choices').classList.remove('hidden');
 }
 
-async function connect(choice) {
+async function connect(choice, tabChoice) {
   const button = $('connect');
   const label = $('connect-label');
   button.disabled = true;
@@ -92,10 +93,21 @@ async function connect(choice) {
     label.textContent = 'Waiting for Google…';
     setStatus('status', 'A Google window will ask you to authorize access.');
 
-    const result = await send({ type: 'connect', choice });
+    const result = await send({ type: 'connect', choice, tabChoice });
     if (result?.needsChoice) {
       setStatus('status', '');
       offerSheetChoices(result.choices);
+      return;
+    }
+    if (result?.needsTabChoice) {
+      // Two computers with the same browser share a default name; mixing their rows in
+      // one tab would hide each one's links from the other. Only the user knows which it is.
+      setStatus('status', '');
+      $('sheet-choices').classList.add('hidden');
+      $('tab-choice-name').textContent = result.tabName;
+      $('tab-mine').onclick = () => connect(result.choice, 'mine');
+      $('tab-new').onclick = () => connect(result.choice, 'new');
+      $('tab-choice').classList.remove('hidden');
       return;
     }
     if (!result?.ok) {
@@ -104,9 +116,11 @@ async function connect(choice) {
     }
 
     $('sheet-choices').classList.add('hidden');
+    $('tab-choice').classList.add('hidden');
+    if (tabChoice === 'new') $('profile').value = result.tabName; // this computer's new name
     showConnected(true, result.tabName, { lastSyncAt: Date.now() });
     const imported = result.imported
-      ? ` Imported ${result.imported} existing bookmark${result.imported === 1 ? '' : 's'} into your tab.`
+      ? ` Exported ${result.imported} existing bookmark${result.imported === 1 ? '' : 's'} to your sheet.`
       : '';
     setStatus('status', `Connected.${imported}`, 'ok');
   } catch (error) {
@@ -121,12 +135,32 @@ async function syncNow() {
   const button = $('sync-now');
   button.disabled = true;
   try {
-    setStatus('sync-status', 'Syncing…');
+    setStatus('sync-status', 'Uploading…');
     const result = await send({ type: 'syncNow' });
-    if (!result?.ok) return setStatus('sync-status', result?.error ?? 'Sync failed.', 'err');
+    if (!result?.ok) return setStatus('sync-status', result?.error ?? 'Upload failed.', 'err');
     setStatus(
       'sync-status',
-      result.written ? `Synced ${result.written} bookmark${result.written === 1 ? '' : 's'}.` : 'Already up to date.',
+      result.written ? `Uploaded ${result.written} bookmark${result.written === 1 ? '' : 's'}.` : 'Already up to date.',
+      'ok',
+    );
+  } finally {
+    button.disabled = false;
+  }
+}
+
+async function exportMine() {
+  const button = $('export-mine');
+  button.disabled = true;
+  try {
+    setStatus('sync-status', 'Reading this browser’s bookmarks…');
+    const result = await send({ type: 'exportBookmarks' });
+    if (!result?.ok) return setStatus('sync-status', result?.error ?? 'Export failed.', 'err');
+    const waiting = result.queued ? ` ${result.queued} waiting to upload.` : '';
+    setStatus(
+      'sync-status',
+      result.exported
+        ? `Exported ${result.exported} bookmark${result.exported === 1 ? '' : 's'} to your sheet.${waiting}`
+        : `Nothing new — every bookmark here is already in your sheet.${waiting}`,
       'ok',
     );
   } finally {
@@ -153,13 +187,21 @@ async function importFromSheet() {
   }
 }
 
+/** A new label names this browser in new rows and, once connected, renames its tab in the sheet. */
+async function renameInstall(label) {
+  const result = await send({ type: 'setLabel', label });
+  if (!result?.ok) return setStatus('status', result?.error ?? 'Could not rename the tab.', 'err');
+  if (result.tabName) $('tab-name').textContent = result.tabName;
+  if (result.renamed) setStatus('status', `This browser’s tab is now named “${result.tabName}”.`, 'ok');
+}
+
 async function reauth() {
   const button = $('reauth');
   button.disabled = true;
   try {
     const result = await send({ type: 'authorize' });
     if (result?.ok) {
-      setStatus('status', 'Signed in — syncing resumed.', 'ok');
+      setStatus('status', 'Signed in — uploading resumed.', 'ok');
       await refresh();
     } else {
       setStatus('status', result?.error ?? 'Sign-in did not complete.', 'err');
@@ -170,10 +212,13 @@ async function reauth() {
 }
 
 async function disconnect() {
-  await send({ type: 'disconnect' });
+  const result = await send({ type: 'disconnect' });
   showConnected(false);
   $('connect-label').textContent = 'Reconnect Google Sheets';
-  setStatus('status', 'Signed out on this browser. Your sheet is untouched.');
+  const waiting = result?.queued
+    ? ` ${result.queued} bookmark${result.queued === 1 ? ' is' : 's are'} waiting and will upload when you reconnect.`
+    : '';
+  setStatus('status', `Signed out on this browser. Your sheet is untouched.${waiting}`);
 }
 
 async function openSheet() {
@@ -188,7 +233,7 @@ async function buildDiagnostics() {
   const recent = log.slice(-8).map((entry) => `- ${entry.at} [${entry.context}] ${entry.message}`);
   return [
     `SheetBookmark v${manifest.version} — ${browser} · ${os}`,
-    `connected: ${Boolean(settings.sheetId)} · sync: ${settings.syncMode} · capture ⌘D: ${settings.captureNative}`,
+    `connected: ${Boolean(settings.sheetId)} · upload: ${settings.syncMode} · capture ⌘D: ${settings.captureNative}`,
     recent.length ? `recent errors:\n${recent.join('\n')}` : 'recent errors: none',
   ].join('\n');
 }
@@ -205,7 +250,9 @@ async function copyDiagnostics() {
 }
 
 async function reset() {
-  if (!confirm('Sign this browser out and clear its local sync record? Your sheet in Drive is not touched.')) return;
+  const { queued = 0 } = (await send({ type: 'status' })) ?? {};
+  const loss = queued ? ` ${queued} bookmark${queued === 1 ? '' : 's'} not yet uploaded will be deleted.` : '';
+  if (!confirm(`Sign this browser out and clear what it stored on this device? Your sheet in Drive is not touched.${loss}`)) return;
   await send({ type: 'disconnect' });
   await api.storage.local.clear();
   location.reload();
@@ -246,6 +293,7 @@ async function init() {
   $('profile').placeholder = `${browser} — ${os}`;
   $('profile').value = settings.profileLabel;
   $('capture-native').checked = settings.captureNative;
+  $('star-in-browser').checked = settings.starInBrowser;
   $('sync-mode').value = settings.syncMode;
 
   $('connect').onclick = () => connect();
@@ -256,14 +304,20 @@ async function init() {
   $('open-sheet').onclick = openSheet;
   $('sync-now').onclick = syncNow;
   $('import-others').onclick = importFromSheet;
+  $('export-mine').onclick = exportMine;
   $('reset').onclick = reset;
   $('report-issue').onclick = reportIssue;
   $('copy-diag').onclick = copyDiagnostics;
   $('capture-native').onchange = (event) => setSettings({ captureNative: event.target.checked });
+  $('star-in-browser').onchange = (event) => setSettings({ starInBrowser: event.target.checked });
   $('sync-mode').onchange = (event) => send({ type: 'setSync', syncMode: event.target.value });
-  $('profile').onchange = (event) => setSettings({ profileLabel: event.target.value.trim() });
+  $('profile').onchange = (event) => renameInstall(event.target.value);
 
   await refresh();
+  // Another tab, the popup or the worker may change the connection; never show a stale one.
+  api.storage.onChanged?.addListener((changes) => {
+    if ('sheetId' in changes || 'needsAuth' in changes || 'tabName' in changes) refresh();
+  });
 }
 
 init();
