@@ -170,6 +170,9 @@ Short, step-by-step answers to the things people search for.
 Q: How do I see the same bookmarks in Chrome and Firefox?
 A: Install SheetBookmark in both, click Connect Google Sheets in each with the same Google account. Chrome finds the sheet Firefox created (or vice versa) and adds its own tab. The popup in either browser shows both collections; “Get bookmarks from other browsers” copies them into the local bookmark bar.
 
+Q: Does it work in Brave, Vivaldi, Opera or LibreWolf?
+A: Brave and Vivaldi install it from the Chrome Web Store, and LibreWolf from Firefox Add-ons. All three are tested. LibreWolf needs one cookie exception for accounts.google.com, or it asks you to connect after every restart. Opera, Arc and other Chromium-based browsers, and Waterfox, Zen and other Firefox-based browsers, should work but are not tested yet. There is no Safari or phone version. See how to install in each browser.
+
 Q: How do I find a link I saved?
 A: Click in the address bar, type sb, a space and a few words from the title, the address, the note or a tag. Or open the popup and use its search box. Both search the links saved from every browser.
 
@@ -580,7 +583,7 @@ Feature | SheetBookmark | floccus | Raindrop.io | Pocket † | Browser sync
 
 Your data lives in | Your own Google Drive (A normal Google Sheet in the user’s Drive. No SheetBookmark server exists.) | Backend you pick (Nextcloud, WebDAV, Google Drive, Dropbox or Git — you configure it.) | Their cloud (Raindrop’s servers, accessed through its apps.) | — (Service discontinued in July 2025.) | Vendor cloud (Google/Mozilla/Microsoft sync infrastructure, tied to the browser account.)
 
-Chrome ⇄ Firefox ⇄ Edge | ✔ (One sheet; each browser writes its own tab.) | ✔ (Extensions for Chrome, Firefox and Edge.) | ✔ (Via its apps and extensions.) | — | ✖ (Only syncs a browser brand with itself.)
+Chrome ⇄ Firefox ⇄ Edge | ✔ (One sheet; each browser writes its own tab. Also Brave, Vivaldi and LibreWolf.) | ✔ (Extensions for Chrome, Firefox and Edge.) | ✔ (Via its apps and extensions.) | — | ✖ (Only syncs a browser brand with itself.)
 
 Data is a usable file | ✔ a spreadsheet (Sort, filter, formulas, export — the storage IS the interface.) | ✖ (Sync-format file/backend, not meant to be opened by humans.) | Export only (Backup/export features from their apps.) | — | ✖ (Manual HTML export at best.)
 
