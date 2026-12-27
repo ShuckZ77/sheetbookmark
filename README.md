@@ -24,7 +24,7 @@
 </p>
 
 <p align="center">
-  <img src="assets/sheet.png" width="820" alt="A Google Sheet with saved bookmarks as rows: timestamp, title, url, note and browser, with one tab each for Chrome, Firefox and Edge" />
+  <img src="assets/save.png" width="860" alt="The SheetBookmark popup open over a web page: a Save this tab button, a note filled from the highlighted sentence, a tag, and the list of saved links" />
 </p>
 
 ## What it does
@@ -38,15 +38,16 @@
 | **Export what you already have** | On first connection it copies your existing browser bookmarks into the sheet, with folders and dates. Google Sheets then downloads them as Excel or CSV. |
 | **Private by design** | No server, no analytics, no account with us. Google’s `drive.file` permission limits the extension to the one sheet it created. |
 
-<p align="center">
-  <img src="assets/popup.png" width="330" alt="The SheetBookmark popup: a Save this tab button, note and tags boxes, a search box, tag filters and the list of saved links" />
-  &nbsp;&nbsp;
-  <img src="assets/popup-tags.png" width="330" alt="The popup filtered by the #work tag, showing two of three saved links" />
-</p>
-
-<p align="center">
-  <img src="assets/address-bar.png" width="820" alt="Typing sb and a word in the address bar shows matching saved links" />
-</p>
+<table>
+  <tr>
+    <td width="50%"><img src="assets/sheet.png" alt="Chrome, Firefox and Edge each feed their own tab in one Google Sheet of saved links" /></td>
+    <td width="50%"><img src="assets/address-bar.png" alt="Typing sb and a word in the address bar shows matching saved links" /></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="assets/tabs.png" alt="Before and after: 23 open tabs become rows in the sheet, tagged with the date" /></td>
+    <td width="50%"><img src="assets/tags.png" alt="The popup with a note and a tag, and the same list filtered by the #travel tag" /></td>
+  </tr>
+</table>
 
 > Version 2.0 adds address-bar search, tags, right-click save, save all open tabs and a fix for repeated sign-in. It reaches each store as soon as that store approves it. [Release notes](https://shuckz77.github.io/sheetbookmark/changelog.html).
 
