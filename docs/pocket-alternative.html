@@ -16,7 +16,7 @@
 <meta name="twitter:card" content="summary_large_image" />
 <link rel="icon" type="image/svg+xml" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><path fill="%23047857" d="M13 4h22a2.5 2.5 0 0 1 2.5 2.5V44l-13.5-9L10.5 44V6.5A2.5 2.5 0 0 1 13 4z"/></svg>' />
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"Article","headline":"A free Pocket alternative that keeps links in your own Drive","description":"Pocket shut down in July 2025. SheetBookmark is a free, open-source way to save links with notes and tags into a Google Sheet you own, so the list cannot be shut down.","dateModified":"2026-12-27","datePublished":"2026-12-27","mainEntityOfPage":"https://shuckz77.github.io/sheetbookmark/pocket-alternative.html","image":"https://shuckz77.github.io/sheetbookmark/preview.png","author":{"@type":"Person","name":"ShuckZ77","url":"https://github.com/ShuckZ77"}}
+{"@context":"https://schema.org","@type":"Article","headline":"A free Pocket alternative that keeps links in your own Drive","description":"Pocket shut down in July 2025. SheetBookmark is a free, open-source way to save links with notes and tags into a Google Sheet you own, so the list cannot be shut down.","dateModified":"2026-12-27","datePublished":"2026-12-27","mainEntityOfPage":"https://shuckz77.github.io/sheetbookmark/pocket-alternative.html","image":"https://shuckz77.github.io/sheetbookmark/img/save.png","author":{"@type":"Person","name":"ShuckZ77","url":"https://github.com/ShuckZ77"}}
 </script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is Pocket really gone?","acceptedAnswer":{"@type":"Answer","text":"Yes. Mozilla shut Pocket down on 8 July 2025 and removed the option to export saved items in October 2025."}},{"@type":"Question","name":"Is SheetBookmark a read-later app?","acceptedAnswer":{"@type":"Answer","text":"It is a bookmark manager. It keeps the link, a note and tags. It does not download the article text or offer a reader view."}},{"@type":"Question","name":"What does it cost?","acceptedAnswer":{"@type":"Answer","text":"Nothing. There is no paid plan and no server to pay for. The code is open source under AGPL-3.0."}},{"@type":"Question","name":"How does it compare with Raindrop.io?","acceptedAnswer":{"@type":"Answer","text":"Raindrop.io is a polished hosted service with apps for every device and a paid plan. SheetBookmark has fewer features and no phone app, but your links stay in your own Google Drive. See the full comparison table on the comparison page."}},{"@type":"Question","name":"Can I use it without a Google account?","acceptedAnswer":{"@type":"Answer","text":"No. The sheet lives in Google Drive, so a Google account is needed."}}]}
@@ -61,6 +61,7 @@ h1{font-size:clamp(28px,4.2vw,40px);line-height:1.15}
 .lead{color:var(--ink-soft);font-size:17.5px;margin:16px 0 0}
 .answer{margin:26px 0 0;padding:16px 20px;background:var(--green-soft);border-left:3px solid var(--green);border-radius:0 9px 9px 0;font-size:15.5px}
 .answer b{color:var(--green)}
+.shot{display:block;width:100%;max-width:560px;height:auto;margin:30px auto 0;border-radius:14px;box-shadow:0 16px 40px rgba(4,60,45,.2)}
 h2{font-size:25px;line-height:1.25;margin:46px 0 14px}
 main p,main ul,main ol{margin:0 0 14px}
 main ul,main ol{padding-left:22px}
@@ -112,6 +113,8 @@ footer div div{margin-top:8px}
   <p class="lead">Pocket closed in July 2025 and its export closed that October. The lesson many people took from it: a list of saved links should live somewhere you control. This page explains what SheetBookmark replaces, what it does not, and how to bring an old Pocket export along.</p>
   <p class="answer"><b>Short answer:</b> SheetBookmark is a free, open-source browser extension that saves links with notes and tags as rows in a Google Sheet in your own Google Drive. There is no service behind it that could close. It does not have Pocket’s reader view or phone app.</p>
 </header>
+
+<div class="wrap"><img class="shot" src="img/save.png" width="810" height="800" alt="The SheetBookmark popup open over a web page, with a Save this tab button, a note and a tag" /></div>
 
 <main class="wrap">
   <h2>What you keep, and what you lose</h2>

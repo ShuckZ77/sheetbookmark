@@ -21,6 +21,7 @@ const STORES = {
 export const GUIDES = [
   {
     slug: 'export-chrome-bookmarks-to-google-sheets',
+    image: ['sheet', 'Chrome, Firefox and Edge each write to their own tab in one Google Sheet of saved bookmarks'],
     nav: 'Export browser bookmarks to a spreadsheet',
     title: 'How to export Chrome bookmarks to Google Sheets, Excel or CSV',
     description:
@@ -68,6 +69,7 @@ export const GUIDES = [
   },
   {
     slug: 'save-bookmarks-to-google-sheets',
+    image: ['save', 'The SheetBookmark popup open over a web page, with a Save this tab button, a note and a tag'],
     nav: 'Save bookmarks to a Google Sheet',
     title: 'How to save bookmarks to a Google Sheet',
     description:
@@ -107,6 +109,7 @@ export const GUIDES = [
   },
   {
     slug: 'save-open-tabs-to-google-sheets',
+    image: ['tabs', 'Before and after: 23 open tabs become rows in a Google Sheet, tagged with the date'],
     nav: 'Save all open tabs to a spreadsheet',
     title: 'How to save all open tabs to a Google Sheet',
     description:
@@ -136,6 +139,7 @@ export const GUIDES = [
   },
   {
     slug: 'pocket-alternative',
+    image: ['save', 'The SheetBookmark popup open over a web page, with a Save this tab button, a note and a tag'],
     nav: 'A Pocket alternative you own',
     article: true,
     title: 'A free Pocket alternative that keeps links in your own Drive',
@@ -220,6 +224,7 @@ h1{font-size:clamp(28px,4.2vw,40px);line-height:1.15}
 .lead{color:var(--ink-soft);font-size:17.5px;margin:16px 0 0}
 .answer{margin:26px 0 0;padding:16px 20px;background:var(--green-soft);border-left:3px solid var(--green);border-radius:0 9px 9px 0;font-size:15.5px}
 .answer b{color:var(--green)}
+.shot{display:block;width:100%;max-width:560px;height:auto;margin:30px auto 0;border-radius:14px;box-shadow:0 16px 40px rgba(4,60,45,.2)}
 h2{font-size:25px;line-height:1.25;margin:46px 0 14px}
 main p,main ul,main ol{margin:0 0 14px}
 main ul,main ol{padding-left:22px}
@@ -262,8 +267,8 @@ function page(guide) {
   const url = `${SITE}${guide.slug}.html`;
   const ld = [
     guide.article
-      ? { '@context': 'https://schema.org', '@type': 'Article', headline: guide.title, description: guide.description, dateModified: UPDATED, datePublished: UPDATED, mainEntityOfPage: url, image: `${SITE}preview.png`, author: { '@type': 'Person', name: 'ShuckZ77', url: 'https://github.com/ShuckZ77' } }
-      : { '@context': 'https://schema.org', '@type': 'HowTo', name: guide.howTo, description: guide.description, totalTime: 'PT2M', tool: [{ '@type': 'HowToTool', name: 'SheetBookmark browser extension (free)' }, { '@type': 'HowToTool', name: 'A Google account' }], step: guide.steps.map(([name, body], i) => ({ '@type': 'HowToStep', position: i + 1, name, text: text(body), url: `${url}#step-${i + 1}` })) },
+      ? { '@context': 'https://schema.org', '@type': 'Article', headline: guide.title, description: guide.description, dateModified: UPDATED, datePublished: UPDATED, mainEntityOfPage: url, image: `${SITE}img/${guide.image[0]}.png`, author: { '@type': 'Person', name: 'ShuckZ77', url: 'https://github.com/ShuckZ77' } }
+      : { '@context': 'https://schema.org', '@type': 'HowTo', name: guide.howTo, description: guide.description, image: `${SITE}img/${guide.image[0]}.png`, totalTime: 'PT2M', tool: [{ '@type': 'HowToTool', name: 'SheetBookmark browser extension (free)' }, { '@type': 'HowToTool', name: 'A Google account' }], step: guide.steps.map(([name, body], i) => ({ '@type': 'HowToStep', position: i + 1, name, text: text(body), url: `${url}#step-${i + 1}` })) },
     { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: guide.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: text(a) } })) },
     { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'SheetBookmark', item: SITE }, { '@type': 'ListItem', position: 2, name: guide.nav, item: url }] },
   ];
@@ -301,6 +306,8 @@ ${ld.map((item) => `<script type="application/ld+json">\n${JSON.stringify(item)}
   <p class="lead">${guide.lead}</p>
   <p class="answer"><b>Short answer:</b> ${guide.answer}</p>
 </header>
+
+<div class="wrap"><img class="shot" src="img/${guide.image[0]}.png" width="810" height="800" alt="${attr(guide.image[1])}" /></div>
 
 <main class="wrap">
 ${guide.steps ? `  <h2 id="steps">Step by step</h2>

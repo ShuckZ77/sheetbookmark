@@ -217,6 +217,20 @@ footer{border-top:1px solid var(--line);padding:32px 0 46px;font-size:14px;color
 .guide-list a:hover{text-decoration:none;border-color:var(--blue);transform:translateY(-1px)}
 .guide-list b{display:block;font-size:15.5px;font-weight:650}
 .guide-list span{display:block;margin-top:4px;font-size:14px;color:var(--ink-soft)}
+
+/* --- product pictures ----------------------------------------------------- */
+.hero-shot{display:block;width:100%;height:auto;border-radius:16px;box-shadow:0 24px 60px rgba(4,60,45,.28)}
+@media(min-width:841px){.hero-grid{grid-template-columns:1fr 1fr;gap:40px}.hero h1{font-size:clamp(32px,3.5vw,43px)}.hero .store{padding-left:14px;padding-right:14px}}
+.hero-grid .new-strip{grid-column:1/-1}
+.tour{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;margin-top:28px}
+.tour figure{margin:0}
+.tour img{display:block;width:100%;height:auto;border-radius:14px;box-shadow:0 16px 40px rgba(4,60,45,.2);transition:transform .25s ease}
+.tour figure:hover img{transform:translateY(-3px)}
+.tour figcaption{margin-top:14px;font-size:15px;color:var(--ink-soft)}
+.tour figcaption b{display:block;font-size:17px;color:var(--ink);font-weight:650;margin-bottom:2px}
+.tour kbd{font:600 13px ui-monospace,Consolas,monospace;background:var(--blue-soft);color:var(--blue);padding:1px 6px;border-radius:5px}
+@media(max-width:700px){.tour{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.tour img{transition:none}.tour figure:hover img{transform:none}}
 </style>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"SoftwareApplication","name":"SheetBookmark",
@@ -224,6 +238,8 @@ footer{border-top:1px solid var(--line);padding:32px 0 46px;font-size:14px;color
 "description":"SheetBookmark is a free, open-source bookmark manager that saves your links as rows in a Google Sheet in your own Google Drive, from Chrome, Firefox and Edge, with no server.",
 "offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},
 "url":"https://shuckz77.github.io/sheetbookmark/",
+"image":"https://shuckz77.github.io/sheetbookmark/preview.png",
+"screenshot":["https://shuckz77.github.io/sheetbookmark/img/save.png","https://shuckz77.github.io/sheetbookmark/img/sheet.png","https://shuckz77.github.io/sheetbookmark/img/search.png","https://shuckz77.github.io/sheetbookmark/img/tabs.png","https://shuckz77.github.io/sheetbookmark/img/tags.png"],
 "softwareVersion":"2.0.0",
 "releaseNotes":"https://shuckz77.github.io/sheetbookmark/changelog.html",
 "featureList":["Save a page with one click, a right-click, a keyboard shortcut or Ctrl/Cmd+D","Save every open tab at once","Find saved links from the address bar by typing sb","Notes and tags on every link","One Google Sheet in your own Drive, with a tab per browser","Works in Chrome, Edge and Firefox","No server and no tracking"],
@@ -246,6 +262,7 @@ footer{border-top:1px solid var(--line);padding:32px 0 46px;font-size:14px;color
     SheetBookmark
   </a>
   <div class="nav-links">
+    <a href="#tour">Tour</a>
     <a href="#try">Try it</a>
     <a href="#features">Features</a>
     <a href="#specs">Specs</a>
@@ -277,22 +294,20 @@ footer{border-top:1px solid var(--line);padding:32px 0 46px;font-size:14px;color
     <p class="soon">Free &amp; open source · works on Brave &amp; Vivaldi too · <a href="https://github.com/ShuckZ77/sheetbookmark">source on GitHub</a></p>
   </div>
 
-  <div class="mini-sheet" role="img" aria-label="A Google Sheet with one tab per browser receiving a new bookmark">
-    <div class="ms-bar">
-      <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="currentColor" d="M13 4h22a2.5 2.5 0 0 1 2.5 2.5V44l-13.5-9L10.5 44V6.5A2.5 2.5 0 0 1 13 4z"/></svg>
-      My SheetBookmark Collection
-    </div>
-    <div class="ms-tabs"><span class="on">Chrome — MacBook</span><span>Firefox — Home</span><span>Edge — Office</span></div>
-    <table>
-      <tr><th>title</th><th>note</th><th>saved</th></tr>
-      <tr class="row-new"><td class="t">Lisbon flights</td><td>compare prices #travel</td><td>just now</td></tr>
-      <tr><td class="t">The Verge — AI newsletter</td><td></td><td>2 h ago</td></tr>
-      <tr><td class="t">Perfect dal tadka</td><td>double the ghee</td><td>yesterday</td></tr>
-      <tr><td class="t">Birthday gift idea</td><td>for mum</td><td>Jul 20</td></tr>
-    </table>
-  </div>
+  <img class="hero-shot" src="img/save.png" width="810" height="800" alt="The SheetBookmark popup open over a web page in a browser: a Save this tab button, a note filled from the highlighted sentence, a tag, and the list of saved links" />
   <a class="new-strip" href="changelog.html"><b>New in 2.0</b><span>Find links from the address bar, tags, right-click save, and save all open tabs.</span><i>See what’s new →</i></a>
 </div></header>
+
+<section id="tour" class="reveal"><div class="wrap">
+  <h2>See what it does</h2>
+  <p class="lede">Four things you will use every day. The popup in these pictures is the real one.</p>
+  <div class="tour">
+    <figure><img src="img/sheet.png" width="810" height="800" loading="lazy" decoding="async" alt="Chrome, Firefox and Edge each write to their own tab in one Google Sheet of saved links" /><figcaption><b>One Google Sheet for every browser</b>Chrome, Firefox and Edge each write to their own tab. The file is yours: sort it, share it, download it.</figcaption></figure>
+    <figure><img src="img/search.png" width="810" height="800" loading="lazy" decoding="async" alt="Typing sb and a word in the address bar lists matching saved links" /><figcaption><b>Find any link from the address bar</b>Type <kbd>sb</kbd>, a space and a few words. It searches titles, notes and tags, even offline.</figcaption></figure>
+    <figure><img src="img/tabs.png" width="810" height="800" loading="lazy" decoding="async" alt="Before and after: 23 open tabs become rows in the sheet, tagged with the date" /><figcaption><b>Too many tabs? Save them all</b>One click turns the whole window into rows, tagged with today’s date. Then close them.</figcaption></figure>
+    <figure><img src="img/tags.png" width="810" height="800" loading="lazy" decoding="async" alt="The popup with a note and a tag, and the same list filtered by the #travel tag" /><figcaption><b>Notes and tags, so you find it again</b>The note fills itself from the text you highlighted. Tags are suggested from the ones you already use.</figcaption></figure>
+  </div>
+</div></section>
 
 <section id="try" class="reveal"><div class="wrap">
   <h2>Try it here</h2>
