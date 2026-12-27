@@ -1,0 +1,747 @@
+# SheetBookmark
+
+> SheetBookmark is a free, open-source bookmark manager that saves your links as rows in a Google Sheet in your own Google Drive, from Chrome, Firefox and Edge, with no server.
+
+## What it does
+
+- Saves the page you are on with one click, a keyboard shortcut (Alt+Shift+S) or Ctrl+D / Cmd+D, as one row: title, address, folder, note, time and browser.
+- Saves a link without opening it from the right-click menu, and saves every open tab in the window at once, tagged with the date.
+- Finds saved links from the address bar: type "sb", a space and a few words or a #tag. It searches a copy on the device, so it works offline.
+- Keeps one Google Sheet per Google account. Chrome, Firefox and Edge each write to their own tab. It also runs on Brave and Vivaldi.
+- The popup searches the links saved from every browser.
+- Every link can carry a note and tags. The note is pre-filled from the text highlighted on the page; tags are stored in the note as #words, so the sheet's columns do not change.
+- Suggests tags for a new page from the user's own earlier tags on the same site and the site's name. This uses no AI and no network.
+- Follows the sheet's header row, so the user can move columns or add their own.
+- On first connection it copies the browser's existing bookmarks into the sheet. This is a way to export Chrome, Firefox or Edge bookmarks to a spreadsheet, which Google Sheets can then download as Excel or CSV.
+- "Get bookmarks from other browsers" copies links saved elsewhere into this browser. It only adds and never deletes.
+
+## What it does not do
+
+- It is not a mirror of the browser's bookmark folders. Edits, moves and deletions made in a browser are not carried to the sheet or to other browsers. floccus is the tool for that.
+- It has no phone app and cannot save from a phone. The sheet does open in the Google Sheets app.
+- It does not archive pages or search their full text.
+- It needs a Google account.
+
+## Privacy and price
+
+- No developer server, no analytics, no telemetry.
+- It uses Google's drive.file permission, so it can open only the spreadsheet it creates and nothing else in the user's Drive.
+- Free, with no paid plan. Licence: AGPL-3.0.
+
+## Version
+
+Current version: 2.0.0. Release notes in plain words: https://shuckz77.github.io/sheetbookmark/changelog.html
+
+## Guides
+
+- Export Chrome, Firefox or Edge bookmarks to Google Sheets, Excel or CSV: https://shuckz77.github.io/sheetbookmark/export-chrome-bookmarks-to-google-sheets.html
+- Save bookmarks to a Google Sheet: https://shuckz77.github.io/sheetbookmark/save-bookmarks-to-google-sheets.html
+- Save all open tabs to a spreadsheet: https://shuckz77.github.io/sheetbookmark/save-open-tabs-to-google-sheets.html
+- Pocket alternative: https://shuckz77.github.io/sheetbookmark/pocket-alternative.html
+- Everything in one text file: https://shuckz77.github.io/sheetbookmark/llms-full.txt
+
+## Links
+
+- Site: https://shuckz77.github.io/sheetbookmark/
+- Comparison with Raindrop.io, floccus, Pocket and built-in browser sync: https://shuckz77.github.io/sheetbookmark/compare.html
+- Privacy policy: https://shuckz77.github.io/sheetbookmark/PRIVACY.html
+- Source code: https://github.com/ShuckZ77/sheetbookmark
+- Chrome Web Store (also for Brave and Vivaldi): https://chromewebstore.google.com/detail/fcbldfnjpjfapdpoejhfecaghgjaninh
+- Firefox Add-ons: https://addons.mozilla.org/en-US/firefox/addon/sheetbookmark/
+- Edge Add-ons: https://microsoftedge.microsoft.com/addons/detail/sheetbookmark/fjadhifmdkopfimmeedolddpaihkfhdc
+
+---
+
+# Home page
+Source: https://shuckz77.github.io/sheetbookmark/
+
+### Built for people who live in more than one browser
+
+Your browser keeps its bookmarks to itself. SheetBookmark saves them, from every browser you use, into one file you can open, sort, filter and keep.
+
+#### Saved in seconds
+Click the button to save the page you are on. Right-click a link to save it without opening it, press a shortcut, or save every open tab at once. Ctrl/Cmd + D works too.
+
+#### Find it from the address bar
+Type sb, a space and a few words. Your saved links appear, from every browser, even offline. The popup searches them too.
+
+#### Notes and tags
+Add a note and tags to any link. The note fills itself with the text you highlighted, and the popup suggests tags you already use on that site. No AI, nothing sent anywhere.
+
+#### One sheet for every browser
+Chrome, Firefox and Edge each write to their own tab in the same spreadsheet, so nothing overlaps. Rename or move anything; saving follows the file, not the name.
+
+#### Private by design
+No server, no tracking, no account with us. The extension can open only the one sheet it made. Google enforces this.
+
+#### Light on your browser
+It does nothing until you save a link. It will not slow your browser.
+
+### Three steps, then forget it exists
+
+#### Install
+Add SheetBookmark to every browser you use. Each one works on its own.
+
+#### Connect Google Sheets
+One click and one Google screen. The extension creates your sheet, or finds the one another browser made, and copies in the bookmarks you already have.
+
+#### Bookmark as you always did
+Ctrl/Cmd + D, the star icon, or the toolbar button. Rows appear in that browser's tab, and you can search all of them in one place.
+
+### What the sheet actually looks like
+
+A normal spreadsheet, because it is one. Sort it, filter it, move the columns or add your own. The extension follows the header row, so your changes do not confuse it.
+
+timestamp | id | folder | browser | profile | os | source | title | url | note
+
+2026-07-22T14:41:07+05:30 | a1f4… | Bookmarks Bar | Chrome | Chrome — MacBook | macOS | toolbar | Lisbon flights | flights.example/lisbon | compare prices #travel
+
+2026-07-22T11:03:52+05:30 | b7c2… | Reading | Chrome | Chrome — MacBook | macOS | native | The Verge — AI newsletter | theverge.com/ai |
+
+2026-07-20T19:22:10+05:30 | c9d8… | Recipes | Chrome | Chrome — MacBook | macOS | toolbar | Perfect dal tadka | ranveerbrar.com/dal | Soak 30 min, double the ghee.
+
+source tells you how each row arrived: toolbar (the button), native (Ctrl/Cmd+D), menu (right-click), shortcut, tabs (save all open tabs), or import (the bookmarks you already had, with their original dates). The note is yours — pre-filled at save time, editable in the popup or the sheet, never overwritten by the extension. Deleting a row makes that page saveable again — the sheet is the source of truth.
+
+### The whole model is “there is nothing to trust”
+
+✓No server. Your browser talks to Google's Sheets & Drive APIs. Nothing passes through us — there is no “us” to pass through.
+
+✓No telemetry. Zero analytics, zero tracking. Even error logs stay on your device — you choose if and when to share them.
+
+✓Minimum scope. drive.file — the extension can only access the spreadsheet it created. The rest of your Drive is invisible to it.
+
+✓Short-lived sign-in. Google's access key lasts about an hour and is kept in memory only, never written to disk.
+
+Full policy: Privacy policy · Verify every claim yourself — the code is open.
+
+### Specifications
+
+Everything you would want to know before you rely on it every day.
+
+Works in | Chrome, Microsoft Edge and Firefox. Also Brave and Vivaldi, installed from the Chrome Web Store.
+
+Price | Free. There is no paid plan.
+
+Licence | Open source, AGPL-3.0.
+
+Where your links live | One Google Sheet in your own Google Drive. You can download it as Excel or CSV at any time.
+
+Account | Your Google account. There is no account with us, and no server of ours.
+
+Ways to save | The toolbar button, Ctrl/Cmd + D, a right-click on any link, Alt + Shift + S, or every open tab in the window at once.
+
+Ways to find | The address bar (type sb), the popup’s search box, tags, or the sheet itself.
+
+Offline | Links you save wait and upload when you are back online. Address-bar search works offline.
+
+What each row holds | Time, title, address, folder, your note and tags, browser, profile label, operating system, and how it was saved.
+
+Your sheet, your layout | Move columns, add your own, rename the sheet or its tabs. The extension follows the header row.
+
+Access to Google | Only the one sheet it creates (Google’s drive.file permission). It cannot see the rest of your Drive.
+
+Browser permissions | Bookmarks, storage, the current tab when you save, and the right-click menu. Reading all open tabs is asked for only if you use “Save all open tabs”.
+
+Tracking | None. No analytics and no telemetry.
+
+Phone and tablet | Open and search your sheet in the Google Sheets app. Saving from a phone is not supported.
+
+What it does not do | It does not mirror edits and deletions between browsers, and it does not archive pages.
+
+Current version | 2.0.0. See the release notes.
+
+### Guides
+
+Short, step-by-step answers to the things people search for.
+
+- Export Chrome bookmarks to Google Sheets, Excel or CSVEvery bookmark as a row, with folders and dates. Also for Firefox and Edge.
+
+- Save bookmarks to a Google SheetOne-click saving with notes and tags, and four ways to do it.
+
+- Save all open tabs to a spreadsheetSave the whole window, close it, and find the list later by date.
+
+- A Pocket alternative you ownWhat a sheet replaces, what it does not, and what to do with an old export.
+
+### Questions people actually ask
+
+Q: How do I see the same bookmarks in Chrome and Firefox?
+A: Install SheetBookmark in both, click Connect Google Sheets in each with the same Google account. Chrome finds the sheet Firefox created (or vice versa) and adds its own tab. The popup in either browser shows both collections; “Get bookmarks from other browsers” copies them into the local bookmark bar.
+
+Q: How do I find a link I saved?
+A: Click in the address bar, type sb, a space and a few words from the title, the address, the note or a tag. Or open the popup and use its search box. Both search the links saved from every browser.
+
+Q: Is this bookmark sync?
+A: Not in the mirroring sense. SheetBookmark saves each bookmark you create into your sheet, and every browser can search and copy them. It does not carry later edits or deletions from one browser to another. If you need an exact mirror of your bookmark folders, floccus does that well.
+
+Q: Can I export my Chrome bookmarks to a spreadsheet?
+A: Yes. When you connect, SheetBookmark copies the bookmarks already in your browser into your Google Sheet, with their folders and original dates. From there, Google Sheets can download the list as Excel or CSV (File → Download). The same works in Firefox and Edge.
+
+Q: Why does it ask me to sign in again after I restart the browser?
+A: It should not, as long as your browser stays signed in to Google. Some privacy-focused browsers, such as LibreWolf, delete cookies every time they close, so Google forgets you and the extension has to ask again. Allow accounts.google.com to keep its cookies and the question goes away. Links you save while signed out are kept and upload once you sign in.
+
+Q: Does it work across computers?
+A: Yes — the sheet lives in your Google Drive, so any install connected to the same Google account joins it, on any machine or OS.
+
+Q: What happens if I delete a row, rename the sheet, or move it?
+A: Rename and move anything — the extension follows the file itself, not its name or location. Deleting a row tells the extension that page is no longer saved, so bookmarking it again writes a fresh row.
+
+Q: Can it read my passwords or browsing history?
+A: Neither. Browsers expose no password API to extensions, and SheetBookmark requests no history access. When you open the popup on a page to save it, the extension reads only that page's meta description and any text you've selected, to pre-fill your note — never the page's content, and never in the background.
+
+Q: Something broke — how do I report it?
+A: Options page → Support → Report a problem. It opens a GitHub issue pre-filled with your version, browser and recent on-device error entries (URLs scrubbed) — you see and can edit everything before submitting. Nothing is ever sent automatically.
+
+Q: How does it compare to Raindrop, Pocket, or browser sync?
+A: See the full honest feature matrix — data ownership, cross-browser support, price, open source — on the comparison page.
+
+Q: Is it really free?
+A: Yes — for everyone, forever. It's open source under AGPL-3.0: anyone may build on it, and anyone who redistributes it must share their improvements just as openly. No server costs, nothing to upsell.
+
+---
+
+# Guide: How to export Chrome bookmarks to Google Sheets, Excel or CSV
+Source: https://shuckz77.github.io/sheetbookmark/export-chrome-bookmarks-to-google-sheets.html
+
+SheetBookmark › Guides
+
+## How to export Chrome bookmarks to Google Sheets, Excel or CSV
+
+Chrome, Firefox and Edge can only export bookmarks as an HTML file, which a spreadsheet cannot open as rows. This guide gets every bookmark into a Google Sheet, one row each, with its folder and the date you saved it. From there, Excel and CSV are one download away.
+
+Short answer: Install the free SheetBookmark extension and click Connect Google Sheets. It copies the bookmarks already in your browser into a Google Sheet in your own Drive. Then use File → Download in Google Sheets to get an Excel or CSV file.
+
+### Step by step
+
+- Install SheetBookmarkAdd it from the Chrome Web Store, Firefox Add-ons or Edge Add-ons. It is free and open source. Brave and Vivaldi use the Chrome listing.
+
+- Connect your Google accountClick the SheetBookmark button in the toolbar, then Connect Google Sheets, and choose your Google account. The extension asks for one narrow permission: it can open only the spreadsheet it creates, and nothing else in your Drive.
+
+- Wait for the copy to finishSheetBookmark creates a spreadsheet called SheetBookmark and copies in the bookmarks already in this browser. Each one becomes a row with its title, address, folder and original date. A few thousand bookmarks take well under a minute.
+
+- Open the sheetClick Open sheet in the popup. You will see one tab for this browser. Sort by date, filter by folder, or search with Ctrl+F like any spreadsheet.
+
+- Download as Excel or CSVIn Google Sheets choose File → Download, then Microsoft Excel (.xlsx) or Comma-separated values (.csv). CSV downloads the tab you are looking at.
+
+### What you get in the sheet
+
+Every bookmark is one row. These are the columns:
+
+Column | What it holds
+
+timestamp | When the bookmark was created, in your local time
+
+folder | The bookmark folder it sits in, for example Bookmarks bar / Recipes
+
+title | The page title
+
+url | The page address
+
+note | Your note and any #tags (empty for exported bookmarks)
+
+browser, os, source | Which browser and computer the row came from, and how it was saved
+
+You can move columns around and add your own. The extension reads the header row, so it keeps working.
+
+### The manual way, without an extension
+
+If you would rather not install anything, you can still do it by hand. It takes longer and loses the folder names unless you clean the file up.
+
+- In Chrome open Bookmarks → Bookmark manager, click the three dots at the top right, and choose Export bookmarks. Firefox: Bookmarks → Manage bookmarks → Import and Backup → Export Bookmarks to HTML. Edge: Favorites → ⋯ → Export favorites.
+
+- You now have an HTML file. Open it in your browser, select all, copy, and paste into an empty Google Sheet. The titles arrive as links in one column.
+
+- To split the address into its own column you need a formula or a script, and dates and folders are not carried over.
+
+That is the gap this extension fills: the same result with folders and dates, and no clean-up.
+
+### Exporting again later
+
+New bookmarks are added to the sheet as you create them, so the sheet stays current on its own. If you added bookmarks while the extension was switched off, open its settings and click Export my browser bookmarks. It adds only what is missing and never creates duplicates.
+
+### Common questions
+
+Q: Can I export Firefox or Edge bookmarks the same way?
+A: Yes. Install SheetBookmark in that browser and connect the same Google account. Each browser gets its own tab in the same spreadsheet, so you end up with all your bookmarks in one file.
+
+Q: Does it work for thousands of bookmarks?
+A: Yes. Bookmarks are sent in batches of 2,000, and a Google Sheet holds far more rows than a bookmark collection needs.
+
+Q: Will this change or delete my browser bookmarks?
+A: No. Exporting only reads your bookmarks and writes rows to the sheet. Nothing in the browser is changed.
+
+Q: Can I get a CSV without a Google account?
+A: Not with SheetBookmark, because the sheet lives in Google Drive. Without a Google account, use the manual HTML export described above.
+
+Q: Who can see my bookmarks?
+A: Only you. There is no SheetBookmark server. Your browser talks directly to Google, and the spreadsheet is a private file in your own Drive.
+
+---
+
+# Guide: How to save bookmarks to a Google Sheet
+Source: https://shuckz77.github.io/sheetbookmark/save-bookmarks-to-google-sheets.html
+
+SheetBookmark › Guides
+
+## How to save bookmarks to a Google Sheet
+
+A spreadsheet is a good home for links. You can sort it, filter it, share it and keep it for years. This guide sets up one-click saving from your browser into a Google Sheet that you own.
+
+Short answer: Install the free SheetBookmark extension, click Connect Google Sheets once, and from then on every page you save with the toolbar button, Ctrl+D or Alt+Shift+S becomes a row in a Google Sheet in your own Drive.
+
+### Step by step
+
+- Install SheetBookmarkAdd it from the Chrome Web Store, Firefox Add-ons or Edge Add-ons. Brave and Vivaldi use the Chrome listing.
+
+- Connect Google SheetsClick the toolbar button, then Connect Google Sheets, and pick your Google account. The extension creates one spreadsheet called SheetBookmark and can open only that file.
+
+- Save a pageOn any page, click the toolbar button and press Save. The row is written straight away: title, address, date, browser.
+
+- Add a note and tagsType a note, or highlight text on the page before you open the popup and the note fills itself. Add tags such as recipes or work. The extension suggests tags you have used before on the same site.
+
+- Find it againClick in the address bar, type sb, a space, and a few words. Results come from the links saved in every browser, and the search works offline.
+
+### Four ways to save
+
+How | Good for
+
+Toolbar button | Saving with a note and tags
+
+Ctrl+D / Cmd+D | Your normal bookmark habit. The browser bookmark is copied to the sheet
+
+Alt+Shift+S | Saving silently, without opening anything
+
+Right-click a link or page | Saving a link without opening it, or saving selected text as the note
+
+There is also Save all open tabs, which writes every tab in the window as rows tagged with today’s date. More about saving tabs.
+
+### Why not just paste links into a sheet?
+
+You can, and for ten links it is fine. It stops working when saving has to be fast. Copying the address, switching tabs, pasting, typing the title and the date takes about twenty seconds each time, so most links never get saved. One click takes one second, and the row is always complete.
+
+### Use the same sheet from every browser
+
+Install the extension in Chrome, Firefox and Edge and connect the same Google account in each. Every browser writes to its own tab in the same spreadsheet. The popup and the address-bar search look across all of them.
+
+### What it does not do
+
+It saves links, not pages. There is no reader view and no offline copy of the article. It also does not mirror your bookmark folders between browsers: if you delete a bookmark in Chrome, the row stays in the sheet. For an exact folder mirror, floccus is the better tool.
+
+### Common questions
+
+Q: Is it free?
+A: Yes. There is no paid plan, no account to create besides your Google account, and the code is open source under AGPL-3.0.
+
+Q: Can the extension see my other Google Drive files?
+A: No. It uses Google’s drive.file permission, which only allows access to the one spreadsheet the extension created.
+
+Q: Can I edit the sheet by hand?
+A: Yes. Add columns, move columns, rename the file, sort and filter. Deleting a row makes that page count as not saved, so you can save it again.
+
+Q: Does it work offline?
+A: Saving while offline puts the link in a waiting list, and it is written to the sheet when you are back online. Searching your saved links works offline.
+
+Q: Can I save from my phone?
+A: Not yet. There is no phone app. You can open and edit the sheet in the Google Sheets app on any phone.
+
+---
+
+# Guide: How to save all open tabs to a Google Sheet
+Source: https://shuckz77.github.io/sheetbookmark/save-open-tabs-to-google-sheets.html
+
+SheetBookmark › Guides
+
+## How to save all open tabs to a Google Sheet
+
+Tabs pile up because closing them feels like losing them. Save the whole window as rows in a spreadsheet, close everything, and come back to the list when you need it.
+
+Short answer: With the free SheetBookmark extension, open the popup and click Save all open tabs. Every tab in the window becomes a row in your Google Sheet, tagged with today’s date, so you can close them safely.
+
+### Step by step
+
+- Install and connectAdd SheetBookmark from the Chrome Web Store, Firefox Add-ons or Edge Add-ons, then click Connect Google Sheets once.
+
+- Click “Save all open tabs”Open the popup and click Save all open tabs at the bottom.
+
+- Allow reading open tabsThe first time, the browser asks whether SheetBookmark may read your open tabs. The extension asks for this only now, when you use the feature, and never reads tabs in the background.
+
+- Close the windowEach tab is now a row with its title and address, tagged #tabs-2026-12-27 with the date of the day. Tabs that were already saved are skipped.
+
+- Get them backType sb tabs-2026-12-27 in the address bar, or filter the sheet by that tag, and open what you need.
+
+### How this differs from a tab manager
+
+Tab managers such as OneTab keep the list inside the browser, on that one computer. If the browser profile is lost, the list is gone. Here the list is a normal spreadsheet in your Google Drive. You can open it on another computer, share it with someone, or keep it for years.
+The trade-off: it does not restore a whole window with one click, and it does not remember tab groups. It is a list of links, not a session snapshot.
+
+### Good uses
+
+- Research sessions. Save twenty tabs about one topic, then rename the tag in the sheet to something meaningful.
+- End of the working day. Save, close, start clean tomorrow.
+- Handing over. Share the sheet, or copy the rows into an email.
+
+### Common questions
+
+Q: Does it save tabs from all windows?
+A: No, only the window you are in. Run it once in each window you want to keep.
+
+Q: Does it save private or incognito tabs?
+A: Only if you have allowed the extension to run in private windows, which is off by default in every browser.
+
+Q: Will it save the same page twice?
+A: No. Pages already in your sheet are skipped.
+
+Q: Can I remove the permission later?
+A: Yes. The permission to read open tabs is optional. You can remove it in the browser’s extension settings and everything else keeps working.
+
+---
+
+# Guide: A free Pocket alternative that keeps links in your own Drive
+Source: https://shuckz77.github.io/sheetbookmark/pocket-alternative.html
+
+SheetBookmark › Guides
+
+## A free Pocket alternative that keeps links in your own Drive
+
+Pocket closed in July 2025 and its export closed that October. The lesson many people took from it: a list of saved links should live somewhere you control. This page explains what SheetBookmark replaces, what it does not, and how to bring an old Pocket export along.
+
+Short answer: SheetBookmark is a free, open-source browser extension that saves links with notes and tags as rows in a Google Sheet in your own Google Drive. There is no service behind it that could close. It does not have Pocket’s reader view or phone app.
+
+### What you keep, and what you lose
+
+Pocket had | SheetBookmark
+
+One-click save from the browser | Yes: toolbar button, Ctrl+D, Alt+Shift+S, right-click
+
+Tags | Yes, with suggestions from your own earlier tags
+
+Search | Yes: type sb in the address bar, also offline
+
+Works in Chrome, Firefox, Edge | Yes, plus Brave and Vivaldi
+
+Reader view, saved article text | No. It saves the link, your note and tags
+
+Phone app | No. The sheet opens in the Google Sheets app
+
+Recommendations feed | No, on purpose
+
+Price | Free, no paid plan
+
+Where the data lives | A spreadsheet in your own Google Drive
+
+If you mainly used Pocket to read long articles on your phone, a read-later app such as Wallabag, Readwise Reader or Instapaper fits better. If you used it as a place to keep links you might need again, a sheet does that job well.
+
+### Why a spreadsheet cannot be shut down
+
+With a hosted service, your list sits in a company’s database and you reach it through their app. When the company stops, both go away. With SheetBookmark the extension only writes rows. The list itself is an ordinary Google Sheets file. If the extension disappeared tomorrow, the file would still be there, readable and downloadable as Excel or CSV. The code is open source, so anyone can also keep the extension alive.
+
+### Start in two minutes
+
+- Install from the Chrome Web Store, Firefox Add-ons or Edge Add-ons.
+
+- Click the toolbar button, then Connect Google Sheets.
+
+- Save a page. Add a note or a tag if you want one.
+
+Every step explained: How to save bookmarks to a Google Sheet.
+
+### Bringing your old Pocket list
+
+If you downloaded your Pocket export before it closed, you have a CSV file with the title, address, date and tags of every item. In Google Sheets choose File → Import → Upload and load the CSV as a new spreadsheet. Keep it in the same Drive folder as your SheetBookmark sheet, and you have the old list and the new saves side by side, both searchable with Ctrl+F.
+Keep the old list in its own spreadsheet. The extension expects its own column names in the file it manages, and its address-bar search covers only the links it saved itself.
+
+### Common questions
+
+Q: Is Pocket really gone?
+A: Yes. Mozilla shut Pocket down on 8 July 2025 and removed the option to export saved items in October 2025.
+
+Q: Is SheetBookmark a read-later app?
+A: It is a bookmark manager. It keeps the link, a note and tags. It does not download the article text or offer a reader view.
+
+Q: What does it cost?
+A: Nothing. There is no paid plan and no server to pay for. The code is open source under AGPL-3.0.
+
+Q: How does it compare with Raindrop.io?
+A: Raindrop.io is a polished hosted service with apps for every device and a paid plan. SheetBookmark has fewer features and no phone app, but your links stay in your own Google Drive. See the full comparison table on the comparison page.
+
+Q: Can I use it without a Google account?
+A: No. The sheet lives in Google Drive, so a Google account is needed.
+
+---
+
+# Comparison with other bookmark tools
+Source: https://shuckz77.github.io/sheetbookmark/compare.html
+
+## How does SheetBookmark compare?
+
+An honest feature matrix against the popular ways people manage bookmarks. Every cell reflects publicly documented behavior — if you spot an error, open an issue and we'll fix it. Accuracy over marketing. † Pocket was discontinued in July 2025.
+
+bookmark-managers-compared — honest matrix, spreadsheet-style
+
+fx=COMPARE("Overview")
+
+Feature | SheetBookmark | floccus | Raindrop.io | Pocket † | Browser sync
+
+Your data lives in | Your own Google Drive (A normal Google Sheet in the user’s Drive. No SheetBookmark server exists.) | Backend you pick (Nextcloud, WebDAV, Google Drive, Dropbox or Git — you configure it.) | Their cloud (Raindrop’s servers, accessed through its apps.) | — (Service discontinued in July 2025.) | Vendor cloud (Google/Mozilla/Microsoft sync infrastructure, tied to the browser account.)
+
+Chrome ⇄ Firefox ⇄ Edge | ✔ (One sheet; each browser writes its own tab.) | ✔ (Extensions for Chrome, Firefox and Edge.) | ✔ (Via its apps and extensions.) | — | ✖ (Only syncs a browser brand with itself.)
+
+Data is a usable file | ✔ a spreadsheet (Sort, filter, formulas, export — the storage IS the interface.) | ✖ (Sync-format file/backend, not meant to be opened by humans.) | Export only (Backup/export features from their apps.) | — | ✖ (Manual HTML export at best.)
+
+Survives a shutdown | ✔ (No service exists to shut down; the sheet outlives everything.) | ✔ (No vendor server — same philosophy as SheetBookmark.) | Depends (Tied to the company’s fortunes.) | ✖ it happened (Discontinued July 2025; exports ended.) | Depends (Tied to your vendor account.)
+
+Notes on bookmarks | ✔ anywhere (Pre-filled from your highlighted text; editable from any browser or the sheet itself.) | ✖ (Syncs the tree; no annotation.) | ✔ (Notes and highlights in its apps.) | — | ✖
+
+Price · source | Free · AGPL (Free forever, fully open source. Nothing to upsell.) | Free · OSS (Free and fully open source.) | Freemium (Pro subscription; service is proprietary.) | — | Free (Browser-dependent openness.)
+
+New account needed | None (Uses the Google sign-in you already have.) | Backend-dependent (e.g. a Nextcloud instance or Drive account.) | Yes | — | Vendor account
+
+Which browser saved it | ✔ tab per browser (Plus profile labels on every row.) | ✖ merged (One unified tree.) | ✖ unified | — | ✖ merged
+
+Mirrors edits and deletions | ✖ by design (Append-only log — a bug can never mass-delete your bookmarks. Deleting a sheet row makes a page saveable again.) | ✔ full mirror (True tree mirroring, deletions included.) | Own apps only | — | ✔ one brand
+
+E2E encryption option | ✖ (The sheet is readable by design — it IS the interface.) | ✔ optional | ✖ | — | Varies (e.g. Chrome sync passphrase.)
+
+Automation | ✔ Sheets ecosystem (Formulas, Apps Script, exports, integrations — anything Sheets can do.) | Git backend (Technical workflows via the Git backend.) | API (Paid tiers for some uses.) | — | ✖
+
+Short on purpose. Point at or tap any cell with a green corner for the full story, like a
+sheet note. Last checked: July 2026.
+report an inaccuracy.
+
+Get SheetBookmark — free
+
+### The open-source landscape — when to choose them instead
+
+SheetBookmark isn't the right tool for everyone. Honest pointers:
+
+Q: floccus — true two-way sync of your bookmark tree
+A: If what you want is your native bookmark tree mirrored perfectly across browsers — deletions and all — floccus does that and we deliberately don't. Choose floccus for tree mirroring with your own backend (Nextcloud, WebDAV, Drive, Git) and optional end-to-end encryption; choose SheetBookmark when you want the destination to be a usable, sortable, annotatable spreadsheet with zero backend setup.
+
+Q: Linkwarden — self-hosted, full-featured, collaborative
+A: The closest open-source answer to Raindrop: collections, full-page archiving, annotation, teams — if you're comfortable running your own server. Choose it when you want archival copies of pages and run Docker without blinking; choose SheetBookmark when you want zero infrastructure.
+
+Q: Karakeep — self-hosted with AI tagging
+A: Automation-heavy self-hosted bookmarking (rule engines, AI tagging) for people who treat their library as a serious research workflow — and are happy to host it. Different effort budget entirely.
+
+Q: Linkding — minimal self-hosted bookmarking
+A: The lightweight classic: fast, simple, reliable, easiest Docker setup of the class. Choose it for a minimal personal server tool; choose SheetBookmark if "server" isn't in your vocabulary.
+
+Also notable: Toby — a polished tab/workspace manager (closed source, cloud-based); a different job from saving bookmarks, which is why it left this matrix.
+
+### Common questions
+
+Q: What is a good Pocket alternative now that Pocket shut down?
+A: Pocket was discontinued in July 2025, and its export closed that October. SheetBookmark is a free, open-source alternative for saving pages with notes — and because everything lives in a Google Sheet in your own Drive, no shutdown can ever take your collection away. There is no service to shut down.
+
+Q: Is SheetBookmark a Raindrop.io alternative?
+A: They solve the same problem with opposite philosophies. Raindrop is an excellent polished cloud service — your bookmarks live on its servers, with its apps as the interface. SheetBookmark has no server: bookmarks live in a spreadsheet you own, the interface is any browser plus Google Sheets itself, and the code is AGPL open source. Pick cloud polish, or pick ownership.
+
+Q: SheetBookmark vs floccus — which should I use?
+A: Both are open source with no vendor server. floccus mirrors your native bookmark tree across browsers (two-way, deletions included) into a sync backend you configure. SheetBookmark writes an append-only, human-usable ledger — a Google Sheet with notes, per-browser tabs and formulas — with zero setup. Mirroring plumbing vs. usable ledger: pick by which you want your data to be.
+
+Q: Why not just use Chrome or Firefox built-in sync?
+A: Built-in sync only syncs a browser with itself — Chrome to Chrome, Firefox to Firefox. If you live in one browser ecosystem it's great. SheetBookmark exists for everyone else: it saves bookmarks from Chrome, Firefox, Edge, Brave and Vivaldi into one searchable spreadsheet, with notes, that you keep.
+
+Q: How do I export bookmarks to Google Sheets automatically?
+A: That is literally what SheetBookmark does: press Ctrl+D (or click the toolbar button) and the bookmark appears as a row in your sheet within seconds — title, URL, folder, note, timestamp, and which browser saved it. No manual export step exists because there is nothing to export: the sheet is the storage.
+
+---
+
+# Release notes
+Source: https://shuckz77.github.io/sheetbookmark/changelog.html
+
+## What’s new in SheetBookmark
+
+Every change, in plain words. Version 2.0 is the first release after 1.0.3, and it brings all of the work below together. Pick a kind of change to see only those.
+
+2.0.0
+
+### Find it, save faster, keep it safe
+The current version. It contains everything on this page.
+
+- [New] Find links from the address bar. Type sb, a space and a few words. It searches every browser’s links, even offline.
+
+- [New] Tags. A tag box under the note, with suggestions from tags you used before. Filter by tag in the popup, or type sb #tag.
+
+- [New] Tag suggestions that fit the page. Tags you used on the same site come first, then the site’s name. No AI: it works from your own saved links, on your device.
+
+- [New] Right-click save. Save a link without opening it. Text you selected becomes the note.
+
+- [New] Keyboard shortcut. Alt + Shift + S saves the page you are on.
+
+- [New] Save all open tabs. One click saves every tab in the window and tags the set with the date.
+
+- [New] Name each browser. Change the profile label, for example “Firefox — Home PC”, and its tab in your sheet is renamed too.
+
+- [Fixed] You stay signed in. With several Google accounts in one browser, the extension used to ask you to sign in every hour. You now choose your account once.
+
+- [Safety] Your sheet, your layout. Move columns or add your own. Saves follow the header row, so nothing lands in the wrong column.
+
+- [Design] A calmer, clearer popup. It fits the browser window, faint text is readable, and a saved link lands in the list with a green wash.
+
+1.3.0
+
+### Data safety
+Part of 2.0.
+
+- [Safety] Rows follow the header row. Every read and write goes by column name, not position. A cleared header row is put back, and a tab that lost a needed column is not written into: the link waits.
+
+- [Safety] Two computers no longer share a tab by accident. Joining a sheet that already has a tab with this browser’s name asks once whose tab it is. Another computer gets its own.
+
+- [Safety] Large libraries export in parts. Thousands of bookmarks go up 2,000 at a time, so a full browser storage cannot lose any.
+
+- [Safety] A sheet in Drive’s trash is reported. The popup tells you and links to the trash, before Google deletes it.
+
+1.2.0
+
+### Save faster
+Part of 2.0.
+
+- [New] Right-click save. “Save link to SheetBookmark” on any link, and “Save this page” on a page.
+
+- [New] Keyboard shortcut. Alt + Shift + S. You can change the keys in your browser’s shortcut settings.
+
+- [New] Save all open tabs. Pages already saved are skipped. The browser asks permission to read your tabs only when you first click it.
+
+- [New] An answer on the toolbar icon. A tick when a quick save worked, an exclamation mark when it did not.
+
+1.1.0
+
+### Find it
+Part of 2.0.
+
+- [New] Address-bar search. It searches a copy on your device, so it is instant and works offline.
+
+- [New] Tags. Stored inside the note as #words, so the sheet’s columns do not change and a tag typed in the sheet works the same way.
+
+- [New] Export my browser bookmarks. A button in settings copies the bookmarks already in this browser into your sheet, skipping any that are there.
+
+- [Design] Plainer words. The screens say “upload” where they said “sync”, because the extension saves links and does not mirror edits and deletions.
+
+1.0.5
+
+### Small fixes
+Part of 2.0.
+
+- [Fixed] Disconnect really clears local data. The list of saved addresses and the copy of your rows are removed. Links still waiting to upload are kept.
+
+- [Fixed] Notes on saved pages. The popup shows the saved note, and the button says “Save changes” when you edit it.
+
+- [Fixed] The newest links always show. Even with more than 5,000 rows.
+
+- [Fixed] Timestamps in your local time. Earlier rows keep the time they were written with.
+
+- [Design] A hint next to Connect. It reminds you to tick the box on Google’s screen.
+
+1.0.4
+
+### Stay signed in
+Part of 2.0.
+
+- [Fixed] Several Google accounts no longer sign you out. The account that owns the sheet is remembered on your device and named each time access is renewed.
+
+- [Safety] Choosing the wrong account never forgets your sheet. The message names the account to use instead.
+
+- [Fixed] A dropped connection is not a sign-out. It is retried, and your links wait.
+
+- [Fixed] A new, empty sheet gets your existing bookmarks. And a sign-in that expires during a large upload no longer creates duplicate rows.
+
+1.0.3
+
+### The earlier store version
+August 2026. What 2.0 builds on.
+
+- [New] One Google Sheet, a tab per browser. Save with the button or Ctrl/Cmd + D, add a note, and search every browser’s links in the popup.
+
+- [New] Bring links in. Copy what your other browsers saved into this one. It only adds and never deletes.
+
+Get SheetBookmark — free
+The full technical list is in the changelog on GitHub.
+
+---
+
+# Privacy policy
+Source: https://shuckz77.github.io/sheetbookmark/PRIVACY.html
+
+# Privacy Policy — SheetBookmark
+
+_Last updated: 27 December 2026_
+
+SheetBookmark saves your browser bookmarks into a Google Sheet that lives in **your own
+Google Drive**, so you can reach them from any browser.
+
+## The short version
+
+**There is no server.** The extension has no backend, and the developer receives no data of any
+kind. Your bookmarks travel directly from your browser to your own Google account, and nowhere else.
+
+## What the extension handles
+
+| Data | Why | Where it goes |
+| --- | --- | --- |
+| Bookmark page titles, URLs, folder names — and, when you save via the toolbar button, the page's public meta description | This is the thing being synced | A spreadsheet **the extension creates in your own Google Drive** |
+| The browser name, OS, and the profile label you type | Written into each row so you can tell which browser saved what | The same spreadsheet |
+| The note you write, pre-filled from your text selection or the page's meta description (read only when you open the popup on that page; the page's content is never read) | Saved into that bookmark's row | The same spreadsheet |
+| A Google OAuth access token | To authorize writing to that one spreadsheet | Held in your browser's **session memory only**. Never written to disk, never transmitted anywhere except to Google |
+| The email address of the Google account that owns your sheet | To renew access to that same account without asking you to choose again | Stored **locally in your browser**, and sent only to Google as part of sign-in. Cleared by Disconnect |
+| Your settings, an upload queue, a list of already-saved URLs, and a copy of your sheet's rows (so the popup opens instantly) | To work offline, avoid duplicate rows and show your list quickly | Stored **locally in your browser** (`storage.local`). Never transmitted |
+| A short error log (last 50 entries, with web addresses, emails and tokens removed) | So you can copy diagnostics into a bug report if you choose to | Stored **locally in your browser**. Sent nowhere unless you paste it yourself |
+
+## When the extension reads something
+
+| When | What it reads |
+| --- | --- |
+| You open the popup on a page | That page's title, address, meta description and any text you have selected, to pre-fill the note |
+| You right-click and choose "Save link" or "Save this page" | The link's or page's address and title, and any text you selected |
+| You press the keyboard shortcut | The title and address of the page you are on |
+| You click "Save all open tabs" | The titles and addresses of the tabs in that window. The browser asks your permission the first time, and you can refuse |
+| You type `sb` in the address bar | The words you type after it, to search the copy of your list on your device. They are sent nowhere |
+
+Nothing is read in the background, and no page's content is read.
+
+The extension also keeps two small numbers on your device: how many links you have saved by
+hand and the date you first used it. They decide when to show a one-time "Rate it" line, and
+they never leave your browser.
+
+## What the extension does *not* do
+
+- It does **not** send any data to the developer, or to any third-party server.
+- It does **not** collect analytics, telemetry, or tracking of any kind.
+- It does **not** read your browsing history. It reads a page's meta description and your selected text only when you open the popup on that page to save it — never the page's content, and never in the background.
+- It does **not** sell, rent, or transfer your data to anyone.
+- It does **not** modify or delete your existing browser bookmarks. It reads them, and the
+  only time it ever creates any is when you click "Get bookmarks from other browsers" —
+  new entries are then added inside a dedicated `SheetBookmark` folder, nothing else is
+  touched, and nothing is ever deleted.
+
+## Scope of Google Drive access
+
+The extension requests exactly one Google scope: `https://www.googleapis.com/auth/drive.file`.
+
+This is the narrowest Drive scope Google offers. It grants access **only to files the extension
+itself creates** — that is, the single `SheetBookmark` spreadsheet. The extension **cannot see,
+read, or touch any other file in your Google Drive**, and that is enforced by Google, not merely
+promised here.
+
+## Limited Use
+
+> The use of information received from Google APIs will adhere to the
+> [Chrome Web Store User Data Policy](https://developer.chrome.com/docs/webstore/program-policies/limited-use),
+> including the Limited Use requirements.
+
+Data is used solely to provide the bookmark-syncing feature that is the extension's single, stated
+purpose, and is prominent in its user interface.
+
+## Deleting your data
+
+- **Disconnect** in the extension's options clears the stored token, the account email, the sheet
+  reference, the list of already-saved URLs and the local copy of your rows on that browser.
+  Bookmarks still waiting to upload are kept, so they are not lost, and upload when you reconnect.
+- **Reset this install** clears everything the extension stored on that browser, including
+  waiting bookmarks and the error log.
+- The spreadsheet is yours. Delete it from Google Drive at any time, like any other file.
+- Revoke the extension's access entirely at
+  [myaccount.google.com/permissions](https://myaccount.google.com/permissions).
+
+## Contact
+
+Questions: `iitbhu.rishish7@gmail.com`

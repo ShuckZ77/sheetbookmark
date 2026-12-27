@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="color-scheme" content="light" />
+<title>How to save all open tabs to a Google Sheet</title>
+<meta name="description" content="Too many tabs open? Save every tab in the window to a Google Sheet in one click, tagged with today’s date, then close them. Free and open source." />
+<link rel="canonical" href="https://shuckz77.github.io/sheetbookmark/save-open-tabs-to-google-sheets.html" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="SheetBookmark" />
+<meta property="og:title" content="How to save all open tabs to a Google Sheet" />
+<meta property="og:description" content="Too many tabs open? Save every tab in the window to a Google Sheet in one click, tagged with today’s date, then close them. Free and open source." />
+<meta property="og:url" content="https://shuckz77.github.io/sheetbookmark/save-open-tabs-to-google-sheets.html" />
+<meta property="og:image" content="https://shuckz77.github.io/sheetbookmark/preview.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" type="image/svg+xml" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><path fill="%23047857" d="M13 4h22a2.5 2.5 0 0 1 2.5 2.5V44l-13.5-9L10.5 44V6.5A2.5 2.5 0 0 1 13 4z"/></svg>' />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"HowTo","name":"Save all open tabs to a Google Sheet","description":"Too many tabs open? Save every tab in the window to a Google Sheet in one click, tagged with today’s date, then close them. Free and open source.","totalTime":"PT2M","tool":[{"@type":"HowToTool","name":"SheetBookmark browser extension (free)"},{"@type":"HowToTool","name":"A Google account"}],"step":[{"@type":"HowToStep","position":1,"name":"Install and connect","text":"Add SheetBookmark from the Chrome Web Store, Firefox Add-ons or Edge Add-ons, then click Connect Google Sheets once.","url":"https://shuckz77.github.io/sheetbookmark/save-open-tabs-to-google-sheets.html#step-1"},{"@type":"HowToStep","position":2,"name":"Click “Save all open tabs”","text":"Open the popup and click Save all open tabs at the bottom.","url":"https://shuckz77.github.io/sheetbookmark/save-open-tabs-to-google-sheets.html#step-2"},{"@type":"HowToStep","position":3,"name":"Allow reading open tabs","text":"The first time, the browser asks whether SheetBookmark may read your open tabs. The extension asks for this only now, when you use the feature, and never reads tabs in the background.","url":"https://shuckz77.github.io/sheetbookmark/save-open-tabs-to-google-sheets.html#step-3"},{"@type":"HowToStep","position":4,"name":"Close the window","text":"Each tab is now a row with its title and address, tagged #tabs-2026-12-27 with the date of the day. Tabs that were already saved are skipped.","url":"https://shuckz77.github.io/sheetbookmark/save-open-tabs-to-google-sheets.html#step-4"},{"@type":"HowToStep","position":5,"name":"Get them back","text":"Type sb tabs-2026-12-27 in the address bar, or filter the sheet by that tag, and open what you need.","url":"https://shuckz77.github.io/sheetbookmark/save-open-tabs-to-google-sheets.html#step-5"}]}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Does it save tabs from all windows?","acceptedAnswer":{"@type":"Answer","text":"No, only the window you are in. Run it once in each window you want to keep."}},{"@type":"Question","name":"Does it save private or incognito tabs?","acceptedAnswer":{"@type":"Answer","text":"Only if you have allowed the extension to run in private windows, which is off by default in every browser."}},{"@type":"Question","name":"Will it save the same page twice?","acceptedAnswer":{"@type":"Answer","text":"No. Pages already in your sheet are skipped."}},{"@type":"Question","name":"Can I remove the permission later?","acceptedAnswer":{"@type":"Answer","text":"Yes. The permission to read open tabs is optional. You can remove it in the browser’s extension settings and everything else keeps working."}}]}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"SheetBookmark","item":"https://shuckz77.github.io/sheetbookmark/"},{"@type":"ListItem","position":2,"name":"Save all open tabs to a spreadsheet","item":"https://shuckz77.github.io/sheetbookmark/save-open-tabs-to-google-sheets.html"}]}
+</script>
+<style>
+:root{
+  --paper:#fdfcf9; --card:#ffffff;
+  --ink:#1a2d4f; --ink-soft:#51617d; --ink-faint:#5f6e88;
+  --blue:#1d4ed8; --blue-soft:#eaf0fd;
+  --green:#047857; --green-soft:#e8f5ef;
+  --line:rgba(26,45,79,.09); --line-strong:rgba(26,45,79,.18);
+  --grid:rgba(26,45,79,.05);
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{
+  font:16px/1.68 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);
+  background:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px),var(--paper);
+  background-size:32px 32px,32px 32px,auto;
+}
+.wrap{max-width:760px;margin:0 auto;padding:0 24px}
+a{color:var(--blue);text-decoration:none}
+a:hover{text-decoration:underline}
+h1,h2{font-family:var(--serif);font-weight:600;letter-spacing:-.01em}
+nav{position:sticky;top:0;z-index:10;background:rgba(253,252,249,.9);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.nav-inner{max-width:1020px;display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:13px;padding-bottom:13px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;color:var(--ink)}
+.brand:hover{text-decoration:none}
+.brand svg{width:25px;height:25px;color:var(--green)}
+.nav-links{display:flex;align-items:center;gap:22px;font-size:14.5px;font-weight:500}
+.nav-links a{color:var(--ink-soft)}
+.nav-links a:hover{color:var(--blue);text-decoration:none}
+@media(max-width:680px){.nav-links{flex:1;min-width:0;gap:16px;overflow-x:auto;white-space:nowrap;scrollbar-width:none;font-size:13.5px}.nav-links::-webkit-scrollbar{display:none}}
+header{padding:48px 0 0}
+.crumb{font-size:13.5px;color:var(--ink-faint);margin-bottom:14px}
+.crumb a{color:var(--ink-faint)}
+h1{font-size:clamp(28px,4.2vw,40px);line-height:1.15}
+.lead{color:var(--ink-soft);font-size:17.5px;margin:16px 0 0}
+.answer{margin:26px 0 0;padding:16px 20px;background:var(--green-soft);border-left:3px solid var(--green);border-radius:0 9px 9px 0;font-size:15.5px}
+.answer b{color:var(--green)}
+h2{font-size:25px;line-height:1.25;margin:46px 0 14px}
+main p,main ul,main ol{margin:0 0 14px}
+main ul,main ol{padding-left:22px}
+main li{margin-bottom:7px}
+code{font:13.5px ui-monospace,Consolas,monospace;background:var(--blue-soft);padding:2px 6px;border-radius:5px}
+.steps{list-style:none;padding:0;counter-reset:step}
+.steps li{counter-increment:step;position:relative;background:var(--card);border:1px solid var(--line-strong);border-radius:10px;padding:15px 20px 15px 62px;margin-bottom:10px}
+.steps li::before{content:counter(step);position:absolute;left:18px;top:15px;width:28px;height:28px;border-radius:50%;background:var(--green);color:#fff;font-weight:700;font-size:14px;display:grid;place-items:center}
+.steps b.t{display:block;font-size:16px}
+.steps span{color:var(--ink-soft);font-size:15px}
+.table-wrap{overflow-x:auto;margin:0 0 14px;border:1px solid var(--line-strong);border-radius:10px;background:var(--card)}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{text-align:left;padding:10px 16px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+th{font-size:12.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-faint)}
+details{background:var(--card);border:1px solid var(--line);border-radius:9px;padding:15px 20px;margin-bottom:9px}
+summary{cursor:pointer;font-weight:600;font-size:15.5px;list-style:none;display:flex;justify-content:space-between;gap:12px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";color:var(--blue);font-weight:700}
+details[open] summary::after{content:"–"}
+details p{margin:10px 0 0;font-size:14.5px;color:var(--ink-soft)}
+summary:focus-visible,a:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.get{margin:44px 0 0;padding:24px;background:var(--card);border:1px solid var(--green);border-radius:12px;box-shadow:0 12px 30px rgba(4,120,87,.1)}
+.get h2{margin:0 0 6px;font-size:22px}
+.get p{color:var(--ink-soft);margin:0 0 16px}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.btn{display:inline-block;background:var(--green);color:#fff;font-weight:650;font-size:15px;padding:11px 18px;border-radius:9px}
+.btn:hover{text-decoration:none;background:#036249}
+.btn.alt{background:none;color:var(--ink);border:1px solid var(--line-strong)}
+.btn.alt:hover{background:none;border-color:var(--blue);color:var(--blue)}
+.more{list-style:none;padding:0}
+.more li{margin-bottom:6px}
+footer{border-top:1px solid var(--line);margin-top:56px;padding:26px 0 38px;font-size:14px;color:var(--ink-faint)}
+footer a{margin-right:16px;white-space:nowrap}
+footer div div{margin-top:8px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<nav><div class="wrap nav-inner">
+  <a class="brand" href="./"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="currentColor" d="M13 4h22a2.5 2.5 0 0 1 2.5 2.5V44l-13.5-9L10.5 44V6.5A2.5 2.5 0 0 1 13 4z"/><g fill="#fdfcf9"><rect x="16.5" y="10" width="6.5" height="6.5" rx="1.2"/><rect x="25.5" y="10" width="6.5" height="6.5" rx="1.2"/><rect x="16.5" y="19" width="6.5" height="6.5" rx="1.2"/><rect x="25.5" y="19" width="6.5" height="6.5" rx="1.2"/></g></svg>SheetBookmark</a>
+  <div class="nav-links"><a href="./">Home</a><a href="./#try">Try it</a><a href="./#guides">Guides</a><a href="changelog.html">What’s new</a><a href="compare.html">Compare</a><a href="https://github.com/ShuckZ77/sheetbookmark">GitHub</a></div>
+</div></nav>
+
+<header class="wrap">
+  <p class="crumb"><a href="./">SheetBookmark</a> › Guides</p>
+  <h1>How to save all open tabs to a Google Sheet</h1>
+  <p class="lead">Tabs pile up because closing them feels like losing them. Save the whole window as rows in a spreadsheet, close everything, and come back to the list when you need it.</p>
+  <p class="answer"><b>Short answer:</b> With the free SheetBookmark extension, open the popup and click Save all open tabs. Every tab in the window becomes a row in your Google Sheet, tagged with today’s date, so you can close them safely.</p>
+</header>
+
+<main class="wrap">
+  <h2 id="steps">Step by step</h2>
+  <ol class="steps">
+    <li id="step-1"><b class="t">Install and connect</b><span>Add SheetBookmark from the <a href="https://chromewebstore.google.com/detail/fcbldfnjpjfapdpoejhfecaghgjaninh">Chrome Web Store</a>, <a href="https://addons.mozilla.org/en-US/firefox/addon/sheetbookmark/">Firefox Add-ons</a> or <a href="https://microsoftedge.microsoft.com/addons/detail/sheetbookmark/fjadhifmdkopfimmeedolddpaihkfhdc">Edge Add-ons</a>, then click <b>Connect Google Sheets</b> once.</span></li>
+    <li id="step-2"><b class="t">Click “Save all open tabs”</b><span>Open the popup and click <b>Save all open tabs</b> at the bottom.</span></li>
+    <li id="step-3"><b class="t">Allow reading open tabs</b><span>The first time, the browser asks whether SheetBookmark may read your open tabs. The extension asks for this only now, when you use the feature, and never reads tabs in the background.</span></li>
+    <li id="step-4"><b class="t">Close the window</b><span>Each tab is now a row with its title and address, tagged <code>#tabs-2026-12-27</code> with the date of the day. Tabs that were already saved are skipped.</span></li>
+    <li id="step-5"><b class="t">Get them back</b><span>Type <b>sb tabs-2026-12-27</b> in the address bar, or filter the sheet by that tag, and open what you need.</span></li>
+  </ol>
+  <h2>How this differs from a tab manager</h2>
+  <p>Tab managers such as OneTab keep the list inside the browser, on that one computer. If the browser profile is lost, the list is gone. Here the list is a normal spreadsheet in your Google Drive. You can open it on another computer, share it with someone, or keep it for years.</p><p>The trade-off: it does not restore a whole window with one click, and it does not remember tab groups. It is a list of links, not a session snapshot.</p>
+  <h2>Good uses</h2>
+  <ul><li><b>Research sessions.</b> Save twenty tabs about one topic, then rename the tag in the sheet to something meaningful.</li><li><b>End of the working day.</b> Save, close, start clean tomorrow.</li><li><b>Handing over.</b> Share the sheet, or copy the rows into an email.</li></ul>
+
+  <section id="faq">
+  <h2>Common questions</h2>
+  <details><summary>Does it save tabs from all windows?</summary><p>No, only the window you are in. Run it once in each window you want to keep.</p></details>
+  <details><summary>Does it save private or incognito tabs?</summary><p>Only if you have allowed the extension to run in private windows, which is off by default in every browser.</p></details>
+  <details><summary>Will it save the same page twice?</summary><p>No. Pages already in your sheet are skipped.</p></details>
+  <details><summary>Can I remove the permission later?</summary><p>Yes. The permission to read open tabs is optional. You can remove it in the browser’s extension settings and everything else keeps working.</p></details>
+  </section>
+
+  <div class="get">
+    <h2>Get SheetBookmark</h2>
+    <p>Free and open source. No account besides your Google account, no server, no tracking.</p>
+    <div class="btns">
+      <a class="btn" href="https://chromewebstore.google.com/detail/fcbldfnjpjfapdpoejhfecaghgjaninh">Add to Chrome</a>
+      <a class="btn" href="https://addons.mozilla.org/en-US/firefox/addon/sheetbookmark/">Add to Firefox</a>
+      <a class="btn" href="https://microsoftedge.microsoft.com/addons/detail/sheetbookmark/fjadhifmdkopfimmeedolddpaihkfhdc">Add to Edge</a>
+      <a class="btn alt" href="./#try">Try the demo first</a>
+    </div>
+  </div>
+
+  <h2>More guides</h2>
+  <ul class="more">
+    <li><a href="export-chrome-bookmarks-to-google-sheets.html">How to export Chrome bookmarks to Google Sheets, Excel or CSV</a></li>
+    <li><a href="save-bookmarks-to-google-sheets.html">How to save bookmarks to a Google Sheet</a></li>
+    <li><a href="pocket-alternative.html">A free Pocket alternative that keeps links in your own Drive</a></li>
+    <li><a href="compare.html">SheetBookmark compared with Raindrop.io, floccus, Pocket and browser sync</a></li>
+  </ul>
+</main>
+
+<footer><div class="wrap">
+  <span>SheetBookmark — no server, no tracking, your sheet. Updated 2026-12-27.</span>
+  <div>
+    <a href="./">Home</a><a href="changelog.html">What’s new</a><a href="compare.html">Compare</a><a href="PRIVACY.html">Privacy</a><a href="https://github.com/ShuckZ77/sheetbookmark">GitHub</a>
+  </div>
+</div></footer>
+
+</body>
+</html>
