@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.2.0 — save faster
+
+- **Right-click save.** "Save link to SheetBookmark" on any link, and "Save this page" on a
+  page. Text you selected first becomes the note. (Chrome and Edge do not report a link's
+  text, so there the address is used as the title.)
+- **Keyboard shortcut.** Alt+Shift+S saves the page you are on. Change the keys in your
+  browser's extension shortcut settings.
+- **Save all open tabs.** One click in the popup saves every tab in the window, skips pages
+  already saved, and tags the set (for example `#tabs-2026-12-27`) so you can find it again.
+  The permission to read tab addresses is asked for on that first click, never at install.
+- Quick saves answer on the toolbar icon: ✓ saved, ! not saved.
+- The `source` column gains the values `menu`, `shortcut` and `tabs`.
+
 ## 1.1.0 — find it
 
 - **Address-bar search.** Type `sb`, a space and a few words to find any saved link, from

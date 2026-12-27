@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "SheetBookmark: Bookmark Manager in Sheets",
   "short_name": "SheetBookmark",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Never lose a good link. Save links from any browser to a Google Sheet in your own Drive. Free, open source, no server.",
   "permissions": [
     "identity",
@@ -10,13 +10,16 @@
     "storage",
     "activeTab",
     "scripting",
-    "alarms"
+    "alarms",
+    "contextMenus"
   ],
   "host_permissions": [
     "https://sheets.googleapis.com/*",
     "https://www.googleapis.com/*"
   ],
-  "omnibox": { "keyword": "sb" },
+  "omnibox": {
+    "keyword": "sb"
+  },
   "action": {
     "default_title": "Save this tab to your bookmark sheet",
     "default_popup": "ui/popup.html",
@@ -37,5 +40,16 @@
     "48": "icons/icon-48.png",
     "128": "icons/icon-128.png"
   },
-  "homepage_url": "https://shuckz77.github.io/sheetbookmark/"
+  "homepage_url": "https://shuckz77.github.io/sheetbookmark/",
+  "optional_permissions": [
+    "tabs"
+  ],
+  "commands": {
+    "save-page": {
+      "suggested_key": {
+        "default": "Alt+Shift+S"
+      },
+      "description": "Save this page to SheetBookmark"
+    }
+  }
 }

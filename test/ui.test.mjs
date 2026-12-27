@@ -362,3 +362,33 @@ test('the review line appears only when asked for, and either answer dismisses i
   assert.equal(doc.getElementById('review').classList.contains('hidden'), true);
   assert.equal(ctx.messages.filter((m) => m.type === 'dismissReview').length, 1);
 });
+
+// --- 1.2.0 ------------------------------------------------------------------
+
+test('Save all open tabs asks for the tab permission on the click, then sends this window’s tabs', async () => {
+  const ctx = installGlobals(page('popup.html'), { status: connected, rows: [] });
+  ctx.saveTabsResult = { ok: true, added: 1, skipped: 2, rows: [row('new', '#tabs-2026-12-27')] };
+  await script('popup.js');
+  await settle(40);
+  const doc = globalThis.document;
+
+  assert.equal(ctx.requested, undefined, 'nothing is asked for before the click');
+  await doc.getElementById('save-all').onclick();
+
+  assert.deepEqual(ctx.requested, { permissions: ['tabs'] });
+  assert.deepEqual(ctx.messages.find((m) => m.type === 'saveTabs').tabs, [{ title: 'Sample Tab', url: 'https://sample.example/' }]);
+  assert.equal(doc.getElementById('save-all').textContent, 'Saved 1 tab · 2 already saved');
+  assert.equal(doc.getElementById('list').children.length, 1, 'the saved tab appears in the list');
+});
+
+test('Save all open tabs does nothing when the permission is refused', async () => {
+  const ctx = installGlobals(page('popup.html'), { status: connected, rows: [] });
+  ctx.grant = false;
+  await script('popup.js');
+  await settle(40);
+  const doc = globalThis.document;
+
+  await doc.getElementById('save-all').onclick();
+  assert.equal(ctx.messages.some((m) => m.type === 'saveTabs'), false);
+  assert.match(doc.getElementById('save-all').textContent, /Not allowed/);
+});

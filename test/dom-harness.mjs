@@ -122,6 +122,7 @@ const stableChrome = {
       if (msg.type === 'listRows') return { ok: true, rows: ctx.rows };
       if (msg.type === 'connect') return ctx.connectResult;
       if (msg.type === 'disconnect') return ctx.disconnectResult ?? { ok: true };
+      if (msg.type === 'saveTabs') return ctx.saveTabsResult ?? { ok: true, added: 0, skipped: 0, rows: [] };
       if (msg.type === 'exportBookmarks') return ctx.exportResult ?? { ok: true, exported: 0, queued: 0 };
       if (msg.type === 'isSaved') return { ok: true, saved: ctx.savedState ?? false };
       if (msg.type === 'saveTab') return { ok: true, row: { ...msg.tab, tab: 'Test', id: 'new-id', timestamp: '2026-07-23T10:00:00+05:30', browser: 'Chrome' } };
@@ -149,7 +150,14 @@ const stableChrome = {
       clear: async () => ctx.store.clear(),
     },
   },
-  permissions: { contains: async () => true, request: async () => true, remove: async () => true },
+  permissions: {
+    contains: async (wanted) => (wanted.permissions ? Boolean(ctx.tabsAllowed) : true),
+    request: async (wanted) => {
+      ctx.requested = wanted;
+      return ctx.grant ?? true;
+    },
+    remove: async () => true,
+  },
   scripting: {
     executeScript: async () => [
       { result: { description: 'A sample description', selection: '', site: 'Sample Site', words: 440 } },
@@ -169,6 +177,7 @@ export function installGlobals(html, { status = {}, rows = [] } = {}) {
   ctx.status = status;
   ctx.rows = rows;
   ctx.messages = [];
+  for (const key of ['requested', 'grant', 'tabsAllowed', 'saveTabsResult', 'exportResult', 'disconnectResult', 'savedState']) delete ctx[key];
   ctx.store = new Map();
   globalThis.document = new Doc(html);
 

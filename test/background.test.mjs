@@ -47,6 +47,9 @@ function makeArea() {
 
 const listeners = {};
 const omni = { fallback: null, opened: [] };
+const menus = [];
+const badges = [];
+let activeTab = { title: 'Active page', url: 'https://active.example/' };
 const alarms = {};
 let createdBookmarks = [];
 let bookmarkSearchResults = [];
@@ -56,7 +59,7 @@ const chrome = {
   runtime: {
     onMessage: { addListener: (fn) => (listeners.message = fn) },
     onStartup: { addListener: () => {} },
-    onInstalled: { addListener: () => {} },
+    onInstalled: { addListener: (fn) => (listeners.installed = fn) },
     openOptionsPage: async () => {},
     getPlatformInfo: async () => ({ os: 'mac' }),
   },
@@ -75,13 +78,20 @@ const chrome = {
     clear: async (name) => delete alarms[name],
     onAlarm: { addListener: (fn) => (listeners.alarm = fn) },
   },
-  action: { setBadgeText: async () => {}, setBadgeBackgroundColor: async () => {} },
+  action: { setBadgeText: async ({ text }) => badges.push(text), setBadgeBackgroundColor: async () => {} },
+  contextMenus: {
+    removeAll: async () => (menus.length = 0),
+    create: (item) => menus.push(item),
+    onClicked: { addListener: (fn) => (listeners.menu = fn) },
+  },
+  commands: { onCommand: { addListener: (fn) => (listeners.command = fn) } },
   omnibox: {
     setDefaultSuggestion: (suggestion) => (omni.fallback = suggestion),
     onInputChanged: { addListener: (fn) => (listeners.omniChanged = fn) },
     onInputEntered: { addListener: (fn) => (listeners.omniEntered = fn) },
   },
   tabs: {
+    query: async () => [activeTab],
     update: async (change) => omni.opened.push({ how: 'current', ...change }),
     create: async (tab) => omni.opened.push({ how: 'new', ...tab }),
   },
@@ -132,6 +142,8 @@ function installFetch() {
   createdBookmarks = [];
   bookmarkSearchResults = [];
   omni.opened = [];
+  badges.length = 0;
+  activeTab = { title: 'Active page', url: 'https://active.example/' };
 
   globalThis.fetch = async (url, init = {}) => {
     if (throwNetwork > 0) { throwNetwork -= 1; throw new TypeError('Failed to fetch'); }
@@ -986,4 +998,81 @@ test('the review prompt is offered once, after 20 hand saves and a week of use',
 
   await send({ type: 'dismissReview' });
   assert.equal((await send({ type: 'status' })).askReview, false, 'never asked again');
+});
+
+// --- 1.2.0 ------------------------------------------------------------------
+
+test('installing or updating builds the two right-click entries, without duplicates', async () => {
+  await listeners.installed({ reason: 'update' });
+  await listeners.installed({ reason: 'update' });
+  assert.deepEqual(menus.map((m) => [m.id, m.contexts.join()]), [['save-link', 'link'], ['save-page', 'page,selection']]);
+});
+
+test('right-clicking a link saves it without opening it, with the selected text as the note', async () => {
+  await listeners.menu({ menuItemId: 'save-link', linkUrl: 'https://linked.example/a', linkText: ' The linked article ', selectionText: 'worth reading' }, activeTab);
+  await settle();
+  const [row] = appended;
+  assert.deepEqual([row[COLUMN.url], row[COLUMN.title], row[COLUMN.note], row[COLUMN.source]], ['https://linked.example/a', 'The linked article', 'worth reading', 'menu']);
+  assert.equal(badges.at(-1), '✓', 'the toolbar icon confirms the save');
+});
+
+test('a link whose text the browser does not report is titled by its address, and the page entry saves the page', async () => {
+  await listeners.menu({ menuItemId: 'save-link', linkUrl: 'https://linked.example/b' }, activeTab);
+  await settle();
+  await listeners.menu({ menuItemId: 'save-page', pageUrl: 'https://active.example/' }, activeTab);
+  await settle();
+  assert.deepEqual(appended.map((row) => [row[COLUMN.url], row[COLUMN.title]]), [
+    ['https://linked.example/b', 'https://linked.example/b'],
+    ['https://active.example/', 'Active page'],
+  ]);
+});
+
+test('the keyboard shortcut saves the page you are on, and says no on a page that cannot be saved', async () => {
+  await listeners.command('save-page');
+  assert.deepEqual([urlsOf(), appended[0][COLUMN.source], badges.at(-1)], [['https://active.example/'], 'shortcut', '✓']);
+
+  activeTab = { title: 'Settings', url: 'chrome://settings' };
+  await listeners.command('save-page');
+  assert.equal(appended.length, 1, 'nothing written');
+  assert.equal(badges.at(-1), '!');
+
+  await listeners.command('some-other-command');
+  assert.equal(appended.length, 1);
+});
+
+test('the popup cannot pass its own source value for a save', async () => {
+  await send({ type: 'saveTab', source: 'menu', tab: { title: 'A', url: 'https://alpha.example/' } });
+  assert.equal(appended[0][COLUMN.source], 'toolbar');
+});
+
+test('save all open tabs writes the savable ones once, tagged with today’s date', async () => {
+  tabValues = { Test: [rowValues({ id: 'x', url: 'https://already.example/' })] };
+  await chrome.storage.local.set({ seenUrls: ['https://already.example'] });
+  const tabs = [
+    { title: 'One', url: 'https://one.example/' },
+    { title: 'Settings', url: 'chrome://settings' },
+    { title: 'Already', url: 'https://www.already.example/?utm_source=x' },
+    { title: 'One again', url: 'https://one.example/#top' },
+    { title: 'Two', url: 'https://two.example/' },
+  ];
+
+  const first = await send({ type: 'saveTabs', tabs });
+  assert.deepEqual([first.ok, first.added, first.skipped], [true, 2, 2]);
+  assert.match(first.tag, /^tabs-\d{4}-\d{2}-\d{2}$/);
+  assert.deepEqual(first.rows.map((row) => [row.url, row.note, row.source, row.tab]), [
+    ['https://one.example/', `#${first.tag}`, 'tabs', 'Test'],
+    ['https://two.example/', `#${first.tag}`, 'tabs', 'Test'],
+  ]);
+  assert.equal(appended.length, 2);
+
+  const second = await send({ type: 'saveTabs', tabs });
+  assert.deepEqual([second.added, appended.length], [0, 2], 'pressing it again writes nothing');
+  assert.deepEqual(await send({ type: 'saveTabs', tabs: [] }), { ok: true, added: 0, skipped: 0, tag: first.tag, rows: [] });
+});
+
+test('save all open tabs keeps the links when the upload fails, and says so', async () => {
+  throwNetwork = 9;
+  const result = await send({ type: 'saveTabs', tabs: [{ title: 'One', url: 'https://one.example/' }] });
+  assert.deepEqual([result.ok, result.added, result.queued], [true, 1, true]);
+  assert.equal((await chrome.storage.local.get('queue')).queue.length, 1);
 });

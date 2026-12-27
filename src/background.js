@@ -363,7 +363,7 @@ async function handleStatus() {
 }
 
 /** An explicit toolbar click always writes immediately, whatever the sync mode. */
-async function handleSaveTab({ tab }) {
+async function handleSaveTab({ tab, source = 'toolbar' }) {
   if (!isSyncable(tab?.url)) return { ok: false, error: 'unsupported' };
 
   const { added, rows } = await record([
@@ -371,7 +371,7 @@ async function handleSaveTab({ tab }) {
       title: tab.title || tab.url,
       url: tab.url,
       note: (tab.note ?? '').slice(0, 500),
-      source: 'toolbar',
+      source,
     },
   ], { verify: true, count: true });
   if (!added) return { ok: true, deduped: true };
@@ -396,6 +396,69 @@ async function handleSaveTab({ tab }) {
   // look complete — the popup must never show ONLY this bookmark (F7).
   const { tabName } = await store.getSettings();
   return { ...result, row: { ...rows[0], tab: tabName } };
+}
+
+// --- Quick saves: right-click, keyboard shortcut, all open tabs ---------------
+
+const MENU_LINK = 'save-link';
+const MENU_PAGE = 'save-page';
+const SAVE_COMMAND = 'save-page';
+const BADGE_FLASH_MS = 2000;
+const MAX_TABS_AT_ONCE = 500;
+
+/** A quick save has no popup to report in, so the toolbar icon answers: ✓ saved, ! not saved. */
+async function flashBadge(saved) {
+  await api.action.setBadgeBackgroundColor({ color: saved ? '#059669' : '#d97706' });
+  await api.action.setBadgeText({ text: saved ? '✓' : '!' });
+  setTimeout(() => updateBadge().catch(() => {}), BADGE_FLASH_MS);
+}
+
+async function quickSave({ title, url, note = '' }, source) {
+  let result;
+  try {
+    result = await handleSaveTab({ tab: { title: title || url, url, note }, source });
+  } catch (error) {
+    result = await toErrorResponse(error);
+  }
+  await flashBadge(Boolean(result.ok));
+  return result;
+}
+
+/** Menus do not survive an update or a browser restart everywhere, so they are rebuilt each time. */
+async function buildMenus() {
+  if (!api.contextMenus) return;
+  await api.contextMenus.removeAll();
+  api.contextMenus.create({ id: MENU_LINK, title: 'Save link to SheetBookmark', contexts: ['link'] });
+  api.contextMenus.create({ id: MENU_PAGE, title: 'Save this page to SheetBookmark', contexts: ['page', 'selection'] });
+}
+
+/**
+ * Saves every http(s) tab it is given, tagged with today's date so the whole set can be
+ * found again with one click. Pages already saved are skipped. The popup supplies the
+ * tabs, because only it can ask for the permission to read them.
+ */
+async function handleSaveTabs({ tabs = [] }) {
+  const tag = `tabs-${store.toStamp().slice(0, 10)}`;
+  const candidates = tabs
+    .filter((tab) => isSyncable(tab?.url))
+    .slice(0, MAX_TABS_AT_ONCE)
+    .map((tab) => ({ title: tab.title || tab.url, url: tab.url, note: `#${tag}`, source: 'tabs' }));
+  if (!candidates.length) return { ok: true, added: 0, skipped: 0, tag, rows: [] };
+
+  const { added, skipped, rows } = await record(candidates, { verify: true, count: true });
+  let queued = false;
+  if (added) {
+    try {
+      const result = await flush();
+      if (result.needsAuth) return result;
+      queued = !result.ok;
+    } catch (error) {
+      await store.logError('save-tabs', error);
+      queued = true; // kept in the queue; the retry alarm uploads them
+    }
+  }
+  const { tabName } = await store.getSettings();
+  return { ok: true, added, skipped, queued, tag, rows: rows.map((row) => ({ ...row, tab: tabName })) };
 }
 
 const flattenTabs = (tabs) => tabs.flatMap((tab) => tab.rows.map((row) => ({ ...row, tab: tab.title })));
@@ -658,7 +721,8 @@ async function handleDisconnect() {
 const HANDLERS = {
   status: handleStatus,
   isSaved: async ({ url }) => ({ ok: true, saved: (await store.getSeen()).has(store.normalizeUrl(url)) }),
-  saveTab: handleSaveTab,
+  saveTab: ({ tab }) => handleSaveTab({ tab }), // the popup may not choose the source
+  saveTabs: handleSaveTabs,
   listRows: handleListRows,
   connect: handleConnect,
   disconnect: handleDisconnect,
@@ -789,6 +853,22 @@ if (api.omnibox) {
   });
 }
 
+api.contextMenus?.onClicked.addListener((info, tab) => {
+  const note = (info.selectionText ?? '').trim().slice(0, 500);
+  if (info.menuItemId === MENU_LINK) {
+    // Chromium does not report the link's text, so the address stands in as the title.
+    quickSave({ title: info.linkText?.trim(), url: info.linkUrl, note }, 'menu');
+  } else if (info.menuItemId === MENU_PAGE) {
+    quickSave({ title: tab?.title, url: info.pageUrl || tab?.url, note }, 'menu');
+  }
+});
+
+api.commands?.onCommand.addListener(async (command) => {
+  if (command !== SAVE_COMMAND) return;
+  const [tab] = await api.tabs.query({ active: true, currentWindow: true });
+  await quickSave({ title: tab?.title, url: tab?.url }, 'shortcut');
+});
+
 /** Asks "why?" when the extension is removed — only if the publisher set a form address. */
 function setUninstallForm() {
   if (UNINSTALL_FORM_URL) api.runtime.setUninstallURL?.(UNINSTALL_FORM_URL);
@@ -809,11 +889,13 @@ globalThis.addEventListener?.('unhandledrejection', (event) => {
 
 api.runtime.onStartup.addListener(() => {
   setUninstallForm();
+  buildMenus().catch(() => {});
   configureAlarm().catch(() => {});
 });
 
 api.runtime.onInstalled.addListener(async (details) => {
   setUninstallForm();
+  await buildMenus().catch(() => {});
   await configureAlarm();
   if (details.reason === 'install' && !(await store.isConnected())) {
     await api.runtime.openOptionsPage();

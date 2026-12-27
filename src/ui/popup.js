@@ -466,6 +466,48 @@ async function saveActiveTab() {
   }
 }
 
+const SAVE_ALL_LABEL = 'Save all open tabs';
+
+/**
+ * Saves every tab in this window. Reading other tabs' addresses needs a permission, which
+ * is asked for here, on the click, and never at install. In Firefox the permission prompt
+ * closes the popup, so the first click grants and the second one saves.
+ */
+async function saveAllTabs() {
+  const button = $('save-all');
+  button.disabled = true;
+  busy(true);
+  try {
+    const wanted = { permissions: ['tabs'] };
+    const allowed = (await api.permissions.contains(wanted)) || (await api.permissions.request(wanted).catch(() => false));
+    if (!allowed) {
+      button.textContent = 'Not allowed to read this window’s tabs';
+      return;
+    }
+    const tabs = await api.tabs.query({ currentWindow: true });
+    const result = await send({ type: 'saveTabs', tabs: tabs.map(({ title, url }) => ({ title, url })) });
+    if (result?.ok) {
+      const { added = 0, skipped = 0, rows = [] } = result;
+      state.rows.unshift(...rows);
+      render();
+      const already = skipped ? ` · ${skipped} already saved` : '';
+      button.textContent = added ? `Saved ${added} tab${added === 1 ? '' : 's'}${already}` : 'Every tab is already saved';
+      if (result.queued) setPill(`${added} pending`, 'warn');
+    } else if (result?.needsAuth) {
+      button.textContent = 'Sign in needed';
+      showSignIn();
+    } else {
+      button.textContent = 'Could not save the tabs';
+    }
+  } finally {
+    busy(false);
+    setTimeout(() => {
+      button.textContent = SAVE_ALL_LABEL;
+      button.disabled = false;
+    }, 2500);
+  }
+}
+
 /**
  * On open: the button tells the truth (already-saved pages say so), and the note field
  * is pre-filled so saving with a note is one glance and one click.
@@ -496,6 +538,7 @@ async function init() {
   };
   $('open-options').onclick = () => api.runtime.openOptionsPage();
   $('save-tab').onclick = saveActiveTab;
+  $('save-all').onclick = saveAllTabs;
   $('search').oninput = (event) => {
     state.query = event.target.value.trim().toLowerCase();
     state.renderLimit = RENDER_CHUNK;
