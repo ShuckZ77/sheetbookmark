@@ -76,9 +76,9 @@ globalThis.fetch = async (url, init = {}) => {
   if (url.includes('/files/')) return reply(200, { id: sheet.id, trashed: false });
   if (url.includes('fields=sheets.properties')) return reply(200, { sheets: sheet.tabs.map((properties) => ({ properties })) });
   if (url.includes(':append')) { sheet.rows.push(...JSON.parse(init.body).values); return reply(200); }
-  if (url.includes('A1%3AJ1')) return reply(200, { values: [HEADER] });
-  if (url.includes('batchGet')) return reply(200, { valueRanges: [{ values: sheet.rows }] });
-  return reply(200, { values: sheet.rows });
+  if (/!1%3A1(\?|$)/.test(url)) return reply(200, { values: [HEADER] });
+  if (url.includes('batchGet')) return reply(200, { valueRanges: [{ values: [HEADER, ...sheet.rows] }] });
+  return reply(200, { values: [HEADER, ...sheet.rows] });
 };
 
 await import('../src/background.js');

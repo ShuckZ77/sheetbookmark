@@ -3,7 +3,10 @@ import { AuthError, getToken, invalidateToken, rememberAccount } from './lib/aut
 import { api, detectBrowser, detectOs, flattenTree, folderPathOf, isSyncable } from './lib/browser.js';
 import {
   appendRows,
-  findRowById,
+  locateRow,
+  ensureLayout,
+  isTrashed,
+  listTabs,
   updateNoteCell,
   createSheet,
   ensureOwnTab,
@@ -231,10 +234,7 @@ async function record(candidates, { verify = false, count = false } = {}) {
       rows.push(await buildRow(candidate));
     }
 
-    if (rows.length) {
-      await store.saveSeen(seen);
-      await store.setQueue([...(await store.getQueue()), ...rows]);
-    }
+    if (rows.length) await store.saveQueueAndSeen([...(await store.getQueue()), ...rows], seen);
 
     return { added: rows.length, skipped: candidates.length - rows.length, rows };
   });
@@ -268,9 +268,11 @@ async function flush({ interactive = false } = {}) {
     await callSheets(async (token) => {
       const title = await ensureOwnTabLive(token);
       ownTitle = title;
+      // Read where each column sits right now: the user may have moved or added columns.
+      const layout = await ensureLayout(token, sheetId, title);
       for (let i = landed; i < pending.length; i += 500) {
         const chunk = pending.slice(i, i + 500);
-        await appendRows(token, sheetId, title, chunk);
+        await appendRows(token, sheetId, title, chunk, layout);
         landed = i + chunk.length;
 
         // If a note was edited AFTER we snapshotted this chunk but before we drop it
@@ -287,8 +289,8 @@ async function flush({ interactive = false } = {}) {
           await store.setQueue(queue.filter((row) => !wroteNote.has(row.id)));
         });
         for (const edit of reEdited) {
-          const rowNumber = await findRowById(token, sheetId, title, edit.id);
-          if (rowNumber) await updateNoteCell(token, sheetId, title, rowNumber, edit.note);
+          const found = await locateRow(token, sheetId, title, edit.id);
+          if (found) await updateNoteCell(token, sheetId, title, found.noteCell, edit.note);
         }
       }
       ownUrlsCache = null; // own tab changed — drop the memo (F5)
@@ -359,6 +361,7 @@ async function handleStatus() {
     lastSyncAt,
     queued: queue.length,
     askReview,
+    sheetTrashed: settings.sheetTrashed,
   };
 }
 
@@ -405,6 +408,7 @@ const MENU_PAGE = 'save-page';
 const SAVE_COMMAND = 'save-page';
 const BADGE_FLASH_MS = 2000;
 const MAX_TABS_AT_ONCE = 500;
+const EXPORT_CHUNK = 2000;
 
 /** A quick save has no popup to report in, so the toolbar icon answers: ✓ saved, ! not saved. */
 async function flashBadge(saved) {
@@ -472,9 +476,13 @@ async function refreshFromSheet({ interactive = false } = {}) {
   const { sheetId, tabId } = await store.getSettings();
   if (!sheetId) return null;
 
-  const tabs = await callSheets((token) => readAllTabs(token, sheetId), { interactive });
+  const [tabs, trashed] = await callSheets(
+    (token) => Promise.all([readAllTabs(token, sheetId), isTrashed(token, sheetId)]),
+    { interactive },
+  );
   const rows = flattenTabs(tabs);
   await store.setCache(rows);
+  await store.setSettings({ sheetTrashed: trashed });
 
   const own = tabs.find((tab) => tab.tabId === tabId);
   if (own) {
@@ -490,13 +498,13 @@ async function refreshFromSheet({ interactive = false } = {}) {
 async function handleListRows({ force }) {
   const cache = await store.getCache();
   if (!force && cache?.rows?.length && Date.now() - cache.at < CACHE_TTL_MS) {
-    return { ok: true, rows: cache.rows };
+    return { ok: true, rows: cache.rows, sheetTrashed: (await store.getSettings()).sheetTrashed };
   }
 
   const rows = await refreshFromSheet();
   if (!rows) return { ok: false, error: 'Not connected' };
   await setNeedsAuth(false);
-  return { ok: true, rows };
+  return { ok: true, rows, sheetTrashed: (await store.getSettings()).sheetTrashed };
 }
 
 /**
@@ -516,9 +524,17 @@ async function exportBrowserBookmarks({ force = false } = {}) {
     timestamp: bookmark.dateAdded ? store.toStamp(bookmark.dateAdded) : undefined,
   }));
 
-  const { added } = await record(candidates);
+  // A large library goes up in parts, each uploaded before the next is taken, so the
+  // waiting list never holds all of it at once (browsers cap an extension's storage).
+  let added = 0;
+  for (let start = 0; start < candidates.length; start += EXPORT_CHUNK) {
+    const part = await record(candidates.slice(start, start + EXPORT_CHUNK));
+    added += part.added;
+    if (!part.added) continue;
+    const result = await flush({ interactive: true });
+    if (!result.ok) return added; // not finished: the rest is taken by the next export
+  }
   await store.setSettings({ importDone: true });
-  if (added) await flush({ interactive: true });
   return added;
 }
 
@@ -528,7 +544,15 @@ async function exportBrowserBookmarks({ force = false } = {}) {
  * moves in Drive never cause a duplicate. Only with zero candidates is one created; with
  * several (e.g. restored Drive trash) the user picks once.
  */
-async function handleConnect({ choice } = {}) {
+/** "Chrome — Windows" → "Chrome — Windows 2", the first number no other tab uses. */
+function uniqueTabTitle(wanted, taken) {
+  for (let n = 2; ; n += 1) {
+    const title = `${wanted.slice(0, 76)} ${n}`;
+    if (!taken.includes(title)) return title;
+  }
+}
+
+async function handleConnect({ choice, tabChoice } = {}) {
   const { sheetId: previousSheetId } = await store.getSettings();
   const result = await callSheets(async (token) => {
     const settings = await store.getSettings();
@@ -555,12 +579,34 @@ async function handleConnect({ choice } = {}) {
       }
     }
 
+    // Joining a sheet that already has a tab with this browser's name. It may be this
+    // browser's own tab from before, or another computer with the same default name —
+    // and guessing wrong would mix two computers' rows in one tab. So: recognise our own
+    // tab by its id when we can, and otherwise let the user say which it is, once.
+    if (settings.tabId == null) {
+      const tabs = await listTabs(token, sheetId);
+      const mine = settings.lastTab?.sheetId === sheetId && tabs.find((tab) => tab.tabId === settings.lastTab.tabId);
+      if (mine) {
+        await store.setSettings({ tabId: mine.tabId, tabName: mine.title });
+      } else {
+        const wanted = sanitizeTabTitle(settings.tabName || settings.profileLabel || (await environment()).browser);
+        if (tabs.some((tab) => tab.title === wanted)) {
+          if (tabChoice === 'new') {
+            const fresh = uniqueTabTitle(wanted, tabs.map((tab) => tab.title));
+            await store.setSettings({ tabName: fresh, profileLabel: fresh });
+          } else if (tabChoice !== 'mine') {
+            return { needsTabChoice: true, choice: sheetId, tabName: wanted };
+          }
+        }
+      }
+    }
+
     await store.setSettings({ sheetId });
     const ownTitle = await ensureOwnTabLive(token);
     return { sheetId, ownTitle };
   }, { interactive: true, choose: true });
 
-  if (result.needsChoice || result.error) return { ok: !result.error, ...result };
+  if (result.needsChoice || result.needsTabChoice || result.error) return { ok: !result.error, ...result };
 
   // Seed the dedupe set from this install's own tab only — other browsers legitimately
   // hold the same URLs in their tabs, and that must not block this one from saving them.
@@ -688,9 +734,9 @@ async function handleSetNote({ tab, id, note }) {
   let done;
   try {
     done = await callSheets(async (token) => {
-      const rowNumber = await findRowById(token, sheetId, tab, id);
-      if (!rowNumber) return false;
-      await updateNoteCell(token, sheetId, tab, rowNumber, trimmed);
+      const found = await locateRow(token, sheetId, tab, id);
+      if (!found) return false;
+      await updateNoteCell(token, sheetId, tab, found.noteCell, trimmed);
       return true;
     }, { interactive: true });
   } catch (error) {
@@ -711,7 +757,11 @@ async function handleSetNote({ tab, id, note }) {
 
 async function handleDisconnect() {
   await invalidateToken();
-  await store.setSettings({ sheetId: '', tabId: null, needsAuth: false, account: '' });
+  // Remember which tab was ours, so reconnecting to the same sheet picks it up by id
+  // without having to ask whether a tab with our name belongs to this browser.
+  const { sheetId, tabId } = await store.getSettings();
+  const lastTab = sheetId && tabId != null ? { sheetId, tabId } : null;
+  await store.setSettings({ sheetId: '', tabId: null, needsAuth: false, account: '', sheetTrashed: false, lastTab });
   const queued = await withLock(() => store.clearSyncRecord());
   await api.alarms.clear(SYNC_ALARM);
   await api.action.setBadgeText({ text: '' });

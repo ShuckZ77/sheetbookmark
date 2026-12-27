@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "SheetBookmark: Bookmark Manager in Sheets",
   "short_name": "SheetBookmark",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "Never lose a good link. Save links from any browser to a Google Sheet in your own Drive. Free, open source, no server.",
   "permissions": [
     "identity",

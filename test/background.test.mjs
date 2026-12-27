@@ -126,6 +126,8 @@ let driveFiles = [];
 let sheetTabs = [{ sheetId: 7, title: 'Test' }];
 let tabValues = {}; // tab title → array of row value-arrays
 let oldHeader = null; // set to simulate a tab created by an older schema
+let driveTrashed = false;
+let tabHeaders = {}; // tab title → its header row, when it differs from the standard one
 let errorBody = null; // custom error payload for >=400 replies
 let throwNetwork = 0; // first N fetches reject like offline
 
@@ -137,6 +139,8 @@ function installFetch() {
   sheetTabs = [{ sheetId: 7, title: 'Test' }];
   tabValues = {};
   oldHeader = null;
+  tabHeaders = {};
+  driveTrashed = false;
   errorBody = null;
   throwNetwork = 0;
   createdBookmarks = [];
@@ -159,7 +163,7 @@ function installFetch() {
     const bare = url.split('?')[0];
 
     if (url.includes('/drive/v3/files?')) return reply({ files: driveFiles });
-    if (url.includes('/drive/v3/files/')) return reply({ id: 'any', trashed: false });
+    if (url.includes('/drive/v3/files/')) return reply({ id: 'any', trashed: url.includes('fields=id,trashed') && driveTrashed });
 
     // The router is stateful like the real API: created tabs appear in later listTabs calls.
     if (method === 'POST' && /\/v4\/spreadsheets$/.test(bare)) {
@@ -177,10 +181,17 @@ function installFetch() {
     if (url.includes('fields=sheets.properties')) {
       return reply({ sheets: sheetTabs.map((tab) => ({ properties: tab })) });
     }
+    const headerOf = (title) => tabHeaders[title] ?? oldHeader ?? HEADER;
+    const sheetOf = (title) => (headerOf(title).length ? [headerOf(title), ...(tabValues[title] ?? [])] : (tabValues[title] ?? []));
+    const titleIn = (pattern) => decodeURIComponent(bare).match(pattern)?.[1] ?? '';
     if (url.includes('values:batchGet')) {
-      return reply({ valueRanges: sheetTabs.map((tab) => ({ values: tabValues[tab.title] ?? [] })) });
+      return reply({ valueRanges: sheetTabs.map((tab) => ({ values: sheetOf(tab.title) })) });
     }
-    if (url.includes('A1%3AJ1')) return reply({ values: [oldHeader ?? HEADER] });
+    if (/!1%3A1$/.test(bare)) return reply({ values: [headerOf(titleIn(/values\/'(.+)'!1:1$/))] });
+    if (method === 'PUT' && /!A1$/.test(bare)) {
+      tabHeaders[titleIn(/values\/'(.+)'!A1$/)] = JSON.parse(init.body).values[0];
+      return reply({});
+    }
     if (url.includes(':append')) {
       const vals = JSON.parse(init.body).values;
       appended.push(...vals);
@@ -188,13 +199,11 @@ function installFetch() {
       if (title) tabValues[title] = [...(tabValues[title] ?? []), ...vals];
       return reply({});
     }
-    if (url.includes('A2%3AJ')) {
-      const title = decodeURIComponent(url).match(/values\/'(.+)'!A2:J/)?.[1] ?? '';
-      return reply({ values: tabValues[title] ?? [] });
-    }
-    if (url.includes('B2%3AB')) {
-      const title = decodeURIComponent(url).match(/values\/'(.+)'!B2:B/)?.[1] ?? '';
-      return reply({ values: (tabValues[title] ?? []).map((row) => [row[1]]) });
+    if (/!A1%3AZZ$/.test(bare)) return reply({ values: sheetOf(titleIn(/values\/'(.+)'!A1:ZZ$/)) });
+    const idColumn = decodeURIComponent(bare).match(/values\/'(.+)'!([A-Z]+)2:\2$/);
+    if (idColumn) {
+      const at = idColumn[2].charCodeAt(0) - 65;
+      return reply({ values: (tabValues[idColumn[1]] ?? []).map((row) => [row[at]]) });
     }
     return reply({});
   };
@@ -288,7 +297,7 @@ test('a Ctrl+D re-bookmark also heals after sheet-side deletion', async () => {
 test('when the verify read fails, the cache is trusted and nothing duplicates', async () => {
   await send({ type: 'saveTab', tab: { title: 'Alpha', url: 'https://alpha.example/' } });
   tabValues.Test = [];
-  nextStatus = (url) => (url.includes('A2%3AJ') ? 500 : 200); // sheet read breaks
+  nextStatus = (url) => (url.includes('A1%3AZZ') ? 500 : 200); // sheet read breaks
 
   const again = await send({ type: 'saveTab', tab: { title: 'Alpha', url: 'https://alpha.example/' } });
   assert.equal(again.deduped, true, 'offline fallback refuses rather than risking duplicates');
@@ -406,7 +415,7 @@ test('connect reuses the app’s sheet even after the user renamed it', async ()
   await chrome.storage.local.set({ sheetId: '', tabId: null });
   driveFiles = [{ id: 'EXIST', name: 'My Personal Bookmarks (renamed)' }];
 
-  const result = await send({ type: 'connect' });
+  const result = await send({ type: 'connect', tabChoice: 'mine' });
 
   assert.equal(result.sheetId, 'EXIST', 'ownership, not the name, decides reuse');
   const created = requests.some((r) => r.method === 'POST' && /\/v4\/spreadsheets$/.test(r.url.split('?')[0]));
@@ -431,7 +440,7 @@ test('connect with several candidate sheets asks the user instead of guessing', 
 test('connect honours the user’s sheet choice', async () => {
   await chrome.storage.local.set({ sheetId: '', tabId: null });
 
-  const result = await send({ type: 'connect', choice: 'PICKED' });
+  const result = await send({ type: 'connect', choice: 'PICKED', tabChoice: 'mine' });
 
   assert.equal(result.ok, true);
   const { sheetId } = await chrome.storage.local.get('sheetId');
@@ -583,10 +592,10 @@ test('a tab with an outdated header is refused, not scrambled', async () => {
   sheetTabs = [{ sheetId: 7, title: 'Test' }];
   oldHeader = ['timestamp', 'browser', 'profile', 'os', 'title', 'url', 'folder', 'source', 'id'];
 
-  const result = await send({ type: 'connect' });
+  const result = await send({ type: 'connect', tabChoice: 'mine' });
 
   assert.equal(result.ok, false);
-  assert.match(result.error, /older version/i, 'user gets an actionable message');
+  assert.match(result.error, /column SheetBookmark needs \(note\)/, 'user gets an actionable message naming what is missing');
   assert.equal(appended.length, 0, 'nothing was written into the misaligned tab');
 });
 
@@ -1075,4 +1084,121 @@ test('save all open tabs keeps the links when the upload fails, and says so', as
   const result = await send({ type: 'saveTabs', tabs: [{ title: 'One', url: 'https://one.example/' }] });
   assert.deepEqual([result.ok, result.added, result.queued], [true, 1, true]);
   assert.equal((await chrome.storage.local.get('queue')).queue.length, 1);
+});
+
+// --- 1.3.0: data safety -----------------------------------------------------
+
+const MOVED = ['timestamp', 'id', 'MY RATING', 'folder', 'browser', 'profile', 'os', 'source', 'title', 'url', 'note', 'status'];
+
+test('rows follow the header: a column the user inserted does not shift what is saved', async () => {
+  tabHeaders.Test = MOVED;
+
+  await send({ type: 'saveTab', tab: { title: 'Alpha', url: 'https://alpha.example/', note: 'first' } });
+
+  const call = requests.find((request) => request.url.includes(':append'));
+  assert.ok(decodeURIComponent(call.url).includes("'Test'!A:L"), 'the write covers the user’s extra columns');
+  const [cells] = appended;
+  assert.equal(cells.length, 12);
+  assert.deepEqual([cells[2], cells[8], cells[9], cells[10], cells[11]], ['', 'Alpha', 'https://alpha.example/', 'first', ''], 'the user’s own columns are left empty, ours land under their headers');
+
+  const { rows } = await send({ type: 'listRows', force: true });
+  assert.deepEqual([rows[0].title, rows[0].url, rows[0].note], ['Alpha', 'https://alpha.example/', 'first'], 'and they are read back by header too');
+
+  await send({ type: 'setNote', tab: 'Test', id: rows[0].id, note: 'edited' });
+  const edit = requests.filter((request) => request.method === 'PUT').at(-1);
+  assert.ok(decodeURIComponent(edit.url).includes("'Test'!K2"), 'the note is rewritten in the moved note column');
+});
+
+test('a cleared header row is put back before anything is written', async () => {
+  tabHeaders.Test = [];
+  await send({ type: 'saveTab', tab: { title: 'Alpha', url: 'https://alpha.example/' } });
+  assert.deepEqual(tabHeaders.Test, HEADER);
+  assert.equal(appended.length, 1);
+});
+
+test('a tab that lost a needed column is not written into, and the bookmark is kept', async () => {
+  tabHeaders.Test = HEADER.filter((name) => name !== 'url');
+
+  const saved = await send({ type: 'saveTab', tab: { title: 'Alpha', url: 'https://alpha.example/' } });
+  assert.deepEqual([saved.ok, saved.queued, appended.length], [true, true, 0]);
+
+  const retry = await send({ type: 'syncNow' });
+  assert.match(retry.error, /column SheetBookmark needs \(url\)/);
+  assert.equal((await chrome.storage.local.get('queue')).queue.length, 1, 'nothing lost');
+});
+
+test('joining a sheet that already has a tab with this name asks whose it is, once', async () => {
+  await chrome.storage.local.set({ sheetId: '', tabId: null });
+  driveFiles = [{ id: 'EXIST', name: 'x' }];
+
+  const asked = await send({ type: 'connect' });
+  assert.deepEqual([asked.ok, asked.needsTabChoice, asked.choice, asked.tabName], [true, true, 'EXIST', 'Test']);
+  assert.equal((await chrome.storage.local.get('sheetId')).sheetId, '', 'not connected until answered');
+
+  const joined = await send({ type: 'connect', choice: 'EXIST', tabChoice: 'new' });
+  assert.deepEqual([joined.ok, joined.tabName], [true, 'Test 2'], 'another computer gets its own tab');
+  const stored = await chrome.storage.local.get(['tabId', 'tabName', 'profileLabel']);
+  assert.deepEqual(stored, { tabId: 55, tabName: 'Test 2', profileLabel: 'Test 2' });
+
+  await send({ type: 'saveTab', tab: { title: 'New', url: 'https://new-pc.example/' } });
+  const write = requests.filter((request) => request.url.includes(':append')).at(-1);
+  assert.ok(decodeURIComponent(write.url).includes("'Test 2'!A:J"), 'and writes there, not into the other computer’s tab');
+});
+
+test('reconnecting after Disconnect picks up this browser’s own tab without asking', async () => {
+  await send({ type: 'disconnect' });
+  driveFiles = [{ id: 'SHEET', name: 'x' }];
+
+  const result = await send({ type: 'connect' });
+  assert.deepEqual([result.ok, result.needsTabChoice, result.tabName], [true, undefined, 'Test']);
+  assert.equal((await chrome.storage.local.get('tabId')).tabId, 7);
+});
+
+test('a refused storage write leaves nothing marked saved that is not also waiting', async () => {
+  const realSet = chrome.storage.local.set;
+  chrome.storage.local.set = async (patch) => {
+    if (patch.queue?.length) throw new Error('QUOTA_BYTES quota exceeded');
+    return realSet(patch);
+  };
+  try {
+    const result = await send({ type: 'saveTab', tab: { title: 'Alpha', url: 'https://alpha.example/' } });
+    assert.equal(result.ok, false);
+  } finally {
+    chrome.storage.local.set = realSet;
+  }
+  const left = await chrome.storage.local.get(['seenUrls', 'queue']);
+  assert.deepEqual([left.seenUrls ?? [], left.queue ?? []], [[], []], 'so trying again will save it');
+
+  const again = await send({ type: 'saveTab', tab: { title: 'Alpha', url: 'https://alpha.example/' } });
+  assert.deepEqual([again.ok, appended.length], [true, 1]);
+});
+
+test('a large library is exported in parts, so the waiting list stays small', async () => {
+  const realTree = chrome.bookmarks.getTree;
+  const realSet = chrome.storage.local.set;
+  let largestQueue = 0;
+  chrome.bookmarks.getTree = async () => [{ children: Array.from({ length: 4500 }, (_, i) => ({ title: `B${i}`, url: `https://big.example/${i}` })) }];
+  chrome.storage.local.set = async (patch) => {
+    if (patch.queue) largestQueue = Math.max(largestQueue, patch.queue.length);
+    return realSet(patch);
+  };
+  try {
+    await chrome.storage.local.set({ importDone: true });
+    const result = await send({ type: 'exportBookmarks' });
+    assert.deepEqual([result.ok, result.exported, result.queued], [true, 4500, 0]);
+  } finally {
+    chrome.bookmarks.getTree = realTree;
+    chrome.storage.local.set = realSet;
+  }
+  assert.equal(new Set(urlsOf()).size, 4500, 'every bookmark arrived once');
+  assert.equal(largestQueue, 2000, 'never more than one part waiting');
+});
+
+test('a sheet in Drive’s trash is reported, and the report clears when it is restored', async () => {
+  driveTrashed = true;
+  assert.equal((await send({ type: 'listRows', force: true })).sheetTrashed, true);
+  assert.equal((await send({ type: 'status' })).sheetTrashed, true);
+
+  driveTrashed = false;
+  assert.equal((await send({ type: 'listRows', force: true })).sheetTrashed, false);
 });

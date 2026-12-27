@@ -75,7 +75,7 @@ function offerSheetChoices(choices) {
   $('sheet-choices').classList.remove('hidden');
 }
 
-async function connect(choice) {
+async function connect(choice, tabChoice) {
   const button = $('connect');
   const label = $('connect-label');
   button.disabled = true;
@@ -93,10 +93,21 @@ async function connect(choice) {
     label.textContent = 'Waiting for Google…';
     setStatus('status', 'A Google window will ask you to authorize access.');
 
-    const result = await send({ type: 'connect', choice });
+    const result = await send({ type: 'connect', choice, tabChoice });
     if (result?.needsChoice) {
       setStatus('status', '');
       offerSheetChoices(result.choices);
+      return;
+    }
+    if (result?.needsTabChoice) {
+      // Two computers with the same browser share a default name; mixing their rows in
+      // one tab would hide each one's links from the other. Only the user knows which it is.
+      setStatus('status', '');
+      $('sheet-choices').classList.add('hidden');
+      $('tab-choice-name').textContent = result.tabName;
+      $('tab-mine').onclick = () => connect(result.choice, 'mine');
+      $('tab-new').onclick = () => connect(result.choice, 'new');
+      $('tab-choice').classList.remove('hidden');
       return;
     }
     if (!result?.ok) {
@@ -105,6 +116,8 @@ async function connect(choice) {
     }
 
     $('sheet-choices').classList.add('hidden');
+    $('tab-choice').classList.add('hidden');
+    if (tabChoice === 'new') $('profile').value = result.tabName; // this computer's new name
     showConnected(true, result.tabName, { lastSyncAt: Date.now() });
     const imported = result.imported
       ? ` Exported ${result.imported} existing bookmark${result.imported === 1 ? '' : 's'} to your sheet.`

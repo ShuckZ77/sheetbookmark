@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.3.0 — data safety
+
+- **Rows follow the header.** Every read and write now goes by the header row's column
+  names, not fixed positions. You can move columns or add your own (status, rating…) and
+  later saves still land under the right headers. A cleared header row is put back; a tab
+  that lost a needed column is not written into, and the bookmark waits.
+- **Two computers no longer share a tab by accident.** Joining a sheet that already has a
+  tab with this browser's name asks once whether it is this browser's tab or another
+  computer's; "another computer" gets its own tab ("Chrome — Windows 2"). Reconnecting
+  after Disconnect recognises its own tab without asking.
+- **Large libraries export in parts** of 2,000, each uploaded before the next, and the
+  waiting list and the saved-list are written together, so a full browser storage can no
+  longer leave bookmarks marked saved but never uploaded.
+- **A sheet in Drive's trash is reported** in the popup, with a link to the trash.
+
 ## 1.2.0 — save faster
 
 - **Right-click save.** "Save link to SheetBookmark" on any link, and "Save this page" on a

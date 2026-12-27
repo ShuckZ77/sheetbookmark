@@ -14,11 +14,15 @@ export const COLUMNS = [
   'note',
 ];
 
-const ID_COL = String.fromCharCode(65 + COLUMNS.indexOf('id'));
-const NOTE_COL = String.fromCharCode(65 + COLUMNS.indexOf('note'));
+/** 0 → A, 25 → Z, 26 → AA: users may add columns well past the ones this extension writes. */
+const colLetter = (index) => {
+  let letters = '';
+  for (let n = index + 1; n > 0; n = Math.floor((n - 1) / 26)) letters = String.fromCharCode(65 + ((n - 1) % 26)) + letters;
+  return letters;
+};
 
-/** Ranges are derived from the column count so schema changes can never desync them. */
-const LAST_COL = String.fromCharCode(64 + COLUMNS.length);
+/** Header row plus every data row, wide enough for columns the user has added. */
+const READ_RANGE = 'A1:ZZ';
 
 export class SheetsError extends Error {
   constructor(message, status) {
@@ -28,16 +32,37 @@ export class SheetsError extends Error {
   }
 }
 
-/** A tab whose header predates the current schema: writing to it would misalign rows. */
+/** A tab whose header row no longer names every column this extension needs. */
 export class SchemaError extends Error {
-  constructor(tab) {
+  constructor(tab, missing = []) {
     super(
-      `The tab “${tab}” was created by an older version of SheetBookmark and its columns no longer match. ` +
-        'Open the sheet and delete that tab (or the whole sheet), then reconnect.',
+      `The tab “${tab}” no longer has the column${missing.length === 1 ? '' : 's'} SheetBookmark needs` +
+        `${missing.length ? ` (${missing.join(', ')})` : ''}. ` +
+        'Put that header back in row 1, or delete the tab and reconnect.',
     );
     this.name = 'SchemaError';
   }
 }
+
+/**
+ * Where each column sits in ONE tab, read from its header row. Rows are written and read
+ * by header name, never by fixed position, so a user can move columns or add their own
+ * (status, rating…) without a later save landing in the wrong cells.
+ */
+export function layoutOf(header, tab = '') {
+  const cells = (header ?? []).map((cell) => String(cell ?? '').trim().toLowerCase());
+  const index = {};
+  const missing = [];
+  for (const column of COLUMNS) {
+    const at = cells.indexOf(column);
+    if (at === -1) missing.push(column);
+    else index[column] = at;
+  }
+  if (missing.length) throw new SchemaError(tab, missing);
+  return { index, width: Math.max(cells.length, COLUMNS.length) };
+}
+
+export const STANDARD_LAYOUT = layoutOf(COLUMNS);
 
 async function request(token, url, init = {}) {
   const response = await fetch(url, {
@@ -103,21 +128,25 @@ export async function listTabs(token, sheetId) {
   }));
 }
 
+async function readHeader(token, sheetId, title) {
+  const data = await request(token, `${BASE}/${sheetId}/values/${range(title, '1:1')}`);
+  return data.values?.[0] ?? [];
+}
+
 /**
- * Writes the header into an empty tab — and refuses a tab whose existing header does
- * not match the schema, because positional writes into it would scramble every row.
+ * This tab's layout. An empty tab (new, or its header row was cleared) gets the standard
+ * header; a tab missing a needed column is refused rather than written into blindly.
  */
-async function ensureHeader(token, sheetId, title) {
-  const header = await request(token, `${BASE}/${sheetId}/values/${range(title, `A1:${LAST_COL}1`)}`);
-  const existing = header.values?.[0];
-  if (!existing?.length) {
+export async function ensureLayout(token, sheetId, title) {
+  const header = await readHeader(token, sheetId, title);
+  if (!header.some((cell) => String(cell ?? '').trim())) {
     await request(token, `${BASE}/${sheetId}/values/${range(title, 'A1')}?valueInputOption=RAW`, {
       method: 'PUT',
       body: JSON.stringify({ values: [COLUMNS] }),
     });
-    return;
+    return STANDARD_LAYOUT;
   }
-  if (COLUMNS.some((column, index) => existing[index] !== column)) throw new SchemaError(title);
+  return layoutOf(header, title);
 }
 
 /** Creates the spreadsheet with this install's tab already present. */
@@ -128,7 +157,7 @@ export async function createSheet(token, name, tabTitle) {
   });
   const sheetId = created.spreadsheetId;
   const tabId = created.sheets?.[0]?.properties?.sheetId ?? 0;
-  await ensureHeader(token, sheetId, tabTitle);
+  await ensureLayout(token, sheetId, tabTitle);
   return { sheetId, tabId, title: tabTitle };
 }
 
@@ -140,7 +169,7 @@ export async function ensureOwnTab(token, sheetId, title) {
   const tabs = await listTabs(token, sheetId);
   const existing = tabs.find((tab) => tab.title === title);
   if (existing) {
-    await ensureHeader(token, sheetId, existing.title);
+    await ensureLayout(token, sheetId, existing.title);
     return existing;
   }
 
@@ -149,7 +178,7 @@ export async function ensureOwnTab(token, sheetId, title) {
     body: JSON.stringify({ requests: [{ addSheet: { properties: { title } } }] }),
   });
   const props = reply.replies?.[0]?.addSheet?.properties ?? {};
-  await ensureHeader(token, sheetId, title);
+  await ensureLayout(token, sheetId, title);
   return { tabId: props.sheetId ?? 0, title };
 }
 
@@ -159,44 +188,63 @@ export async function resolveTabTitle(token, sheetId, tabId) {
   return tabs.find((tab) => tab.tabId === tabId)?.title ?? null;
 }
 
-const toValues = (row) => COLUMNS.map((column) => row[column] ?? '');
+function toValues(row, layout) {
+  const cells = Array(layout.width).fill('');
+  for (const column of COLUMNS) cells[layout.index[column]] = row[column] ?? '';
+  return cells;
+}
 
 /**
  * valueInputOption is RAW rather than USER_ENTERED so that a page title beginning
  * with `=` is stored as text instead of being evaluated as a spreadsheet formula.
  */
-export async function appendRows(token, sheetId, tab, rows) {
+export async function appendRows(token, sheetId, tab, rows, layout = STANDARD_LAYOUT) {
+  const columns = `A:${colLetter(layout.width - 1)}`;
   for (let offset = 0; offset < rows.length; offset += APPEND_CHUNK) {
-    const chunk = rows.slice(offset, offset + APPEND_CHUNK).map(toValues);
+    const chunk = rows.slice(offset, offset + APPEND_CHUNK).map((row) => toValues(row, layout));
     await request(
       token,
-      `${BASE}/${sheetId}/values/${range(tab, `A:${LAST_COL}`)}:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS`,
+      `${BASE}/${sheetId}/values/${range(tab, columns)}:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS`,
       { method: 'POST', body: JSON.stringify({ values: chunk }) },
     );
   }
 }
 
-const toRow = (values) => Object.fromEntries(COLUMNS.map((column, index) => [column, values[index] ?? '']));
+/** Header + rows → row objects. A tab without this extension's header simply has no rows. */
+function rowsFrom(values) {
+  const [header, ...lines] = values ?? [];
+  let layout;
+  try {
+    layout = layoutOf(header);
+  } catch {
+    return [];
+  }
+  return lines.map((cells) => Object.fromEntries(COLUMNS.map((column) => [column, cells[layout.index[column]] ?? ''])));
+}
 
-/** Rows of a single tab, headers skipped. */
+/** Rows of a single tab. */
 export async function readTabRows(token, sheetId, tab) {
-  const data = await request(token, `${BASE}/${sheetId}/values/${range(tab, `A2:${LAST_COL}`)}?majorDimension=ROWS`);
-  return (data.values ?? []).map(toRow);
+  const data = await request(token, `${BASE}/${sheetId}/values/${range(tab, READ_RANGE)}?majorDimension=ROWS`);
+  return rowsFrom(data.values);
 }
 
 /**
- * Locates a row by its immutable id (column B), surviving the user sorting or deleting
- * rows in the Sheets UI. Returns the 1-based sheet row number, or null.
+ * Locates a row by its immutable id, surviving the user sorting or deleting rows and
+ * moving columns. Returns the 1-based row number and the address of its note cell, or null.
  */
-export async function findRowById(token, sheetId, tab, id) {
-  const data = await request(token, `${BASE}/${sheetId}/values/${range(tab, `${ID_COL}2:${ID_COL}`)}?majorDimension=ROWS`);
+export async function locateRow(token, sheetId, tab, id) {
+  const layout = layoutOf(await readHeader(token, sheetId, tab), tab);
+  const column = colLetter(layout.index.id);
+  const data = await request(token, `${BASE}/${sheetId}/values/${range(tab, `${column}2:${column}`)}?majorDimension=ROWS`);
   const index = (data.values ?? []).findIndex((cells) => cells[0] === id);
-  return index === -1 ? null : index + 2; // +1 for the header, +1 for 1-based rows
+  if (index === -1) return null;
+  const rowNumber = index + 2; // +1 for the header, +1 for 1-based rows
+  return { rowNumber, noteCell: `${colLetter(layout.index.note)}${rowNumber}` };
 }
 
 /** Rewrites exactly one note cell. RAW, so a note starting with `=` stays text. */
-export async function updateNoteCell(token, sheetId, tab, rowNumber, note) {
-  await request(token, `${BASE}/${sheetId}/values/${range(tab, `${NOTE_COL}${rowNumber}`)}?valueInputOption=RAW`, {
+export async function updateNoteCell(token, sheetId, tab, noteCell, note) {
+  await request(token, `${BASE}/${sheetId}/values/${range(tab, noteCell)}?valueInputOption=RAW`, {
     method: 'PUT',
     body: JSON.stringify({ values: [[note]] }),
   });
@@ -210,12 +258,19 @@ export async function readAllTabs(token, sheetId) {
   const tabs = await listTabs(token, sheetId);
   if (!tabs.length) return [];
 
-  const ranges = tabs.map((tab) => `ranges=${range(tab.title, `A2:${LAST_COL}`)}`).join('&');
+  const ranges = tabs.map((tab) => `ranges=${range(tab.title, READ_RANGE)}`).join('&');
   const data = await request(token, `${BASE}/${sheetId}/values:batchGet?majorDimension=ROWS&${ranges}`);
   const valueRanges = data.valueRanges ?? [];
 
-  return tabs.map((tab, index) => ({
-    ...tab,
-    rows: (valueRanges[index]?.values ?? []).map(toRow),
-  }));
+  return tabs.map((tab, index) => ({ ...tab, rows: rowsFrom(valueRanges[index]?.values) }));
+}
+
+/** True when the sheet sits in Drive's trash: still writable, but Google deletes it after 30 days. */
+export async function isTrashed(token, sheetId) {
+  try {
+    const file = await request(token, `${DRIVE}/files/${sheetId}?fields=id,trashed`);
+    return Boolean(file.trashed);
+  } catch {
+    return false; // unknown is not "trashed"; a missing sheet is handled elsewhere
+  }
 }

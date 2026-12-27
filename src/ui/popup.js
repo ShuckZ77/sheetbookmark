@@ -317,6 +317,13 @@ async function loadRows({ force = false } = {}) {
         $('notice').classList.add('hidden');
         setPill('Up to date', 'ok');
       }
+      if (result.sheetTrashed) {
+        showNotice(
+          'Your bookmark sheet is in Google Drive’s trash. Restore it there, or Google deletes it after 30 days.',
+          'Open trash',
+          () => api.tabs.create({ url: 'https://drive.google.com/drive/trash' }),
+        );
+      }
     } else if (result?.needsAuth) {
       showSignIn();
     } else if (result && !result.ok) {

@@ -119,8 +119,8 @@ const stableChrome = {
     sendMessage: async (msg) => {
       ctx.messages.push(msg);
       if (msg.type === 'status') return ctx.status;
-      if (msg.type === 'listRows') return { ok: true, rows: ctx.rows };
-      if (msg.type === 'connect') return ctx.connectResult;
+      if (msg.type === 'listRows') return { ok: true, rows: ctx.rows, sheetTrashed: Boolean(ctx.sheetTrashed) };
+      if (msg.type === 'connect') return typeof ctx.connectResult === 'function' ? ctx.connectResult(msg) : ctx.connectResult;
       if (msg.type === 'disconnect') return ctx.disconnectResult ?? { ok: true };
       if (msg.type === 'saveTabs') return ctx.saveTabsResult ?? { ok: true, added: 0, skipped: 0, rows: [] };
       if (msg.type === 'exportBookmarks') return ctx.exportResult ?? { ok: true, exported: 0, queued: 0 };
@@ -177,7 +177,8 @@ export function installGlobals(html, { status = {}, rows = [] } = {}) {
   ctx.status = status;
   ctx.rows = rows;
   ctx.messages = [];
-  for (const key of ['requested', 'grant', 'tabsAllowed', 'saveTabsResult', 'exportResult', 'disconnectResult', 'savedState']) delete ctx[key];
+  for (const key of ['requested', 'grant', 'tabsAllowed', 'saveTabsResult', 'exportResult', 'disconnectResult', 'savedState', 'sheetTrashed']) delete ctx[key];
+  ctx.connectResult = { ok: true };
   ctx.store = new Map();
   globalThis.document = new Doc(html);
 

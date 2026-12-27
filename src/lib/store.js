@@ -25,6 +25,8 @@ const DEFAULTS = {
   saveCount: 0, // bookmarks this install saved by hand; only gates the one-time review prompt
   firstUsedAt: 0,
   reviewDismissed: false,
+  lastTab: null, // { sheetId, tabId } of the tab this install wrote to before Disconnect
+  sheetTrashed: false,
 };
 
 const SEEN_KEY = 'seenUrls';
@@ -118,6 +120,14 @@ export async function getQueue() {
 
 export async function setQueue(queue) {
   await api.storage.local.set({ [QUEUE_KEY]: queue });
+}
+
+/**
+ * One write for both, so they cannot disagree: if the browser refuses it (storage full),
+ * nothing is marked as saved that is not also waiting to upload.
+ */
+export async function saveQueueAndSeen(queue, seen) {
+  await api.storage.local.set({ [QUEUE_KEY]: queue, [SEEN_KEY]: [...seen].slice(-SEEN_CAP) });
 }
 
 export async function getCache() {

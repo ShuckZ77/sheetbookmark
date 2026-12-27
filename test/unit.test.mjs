@@ -5,6 +5,7 @@ import {
   COLUMNS,
   SheetsError,
   appendRows,
+  layoutOf,
   ensureOwnTab,
   findAppSheets,
   readAllTabs,
@@ -197,7 +198,7 @@ test('ensureOwnTab creates the tab and its header when missing', async () => {
     if (url.includes(':batchUpdate')) {
       return { body: { replies: [{ addSheet: { properties: { sheetId: 55, title: 'Firefox — Linux' } } }] } };
     }
-    if (url.includes('A1%3AJ1')) return { body: {} }; // no header yet
+    if (url.includes('!1%3A1')) return { body: {} }; // no header yet
     return { body: {} };
   });
 
@@ -259,9 +260,22 @@ test('appendRows escapes a tab name containing a quote', async () => {
   assert.ok(calls[0].url.includes(encodeURIComponent("'Rishi''s tab'!A:J")));
 });
 
-test('readTabRows maps positional cells onto column names', async () => {
+test('a layout is read from the header: any order, any case, extra columns, and columns past Z', async () => {
+  const header = ['Note', 'URL', ...COLUMNS.filter((name) => name !== 'note' && name !== 'url'), ...Array.from({ length: 20 }, (_, i) => `mine ${i}`)];
+  const layout = layoutOf(header);
+  assert.deepEqual([layout.index.note, layout.index.url, layout.width], [0, 1, 30]);
+
+  const calls = stubFetch(() => ({ body: {} }));
+  await appendRows('tok', 'SHEET', 'T', [{ url: 'https://example.com', note: 'n' }], layout);
+  assert.ok(calls[0].url.includes(encodeURIComponent("'T'!A:AD")), 'column 30 is AD');
+  assert.deepEqual(calls[0].body.values[0].slice(0, 2), ['n', 'https://example.com']);
+
+  assert.throws(() => layoutOf(['timestamp', 'id'], 'T'), /columns SheetBookmark needs \(folder, browser/);
+});
+
+test('readTabRows maps cells onto column names using the tab’s own header', async () => {
   stubFetch(() => ({
-    body: { values: [['2026-01-01T00:00:00.000Z', 'x1', '', 'Firefox', 'Home', 'Linux', 'native', 'T', 'https://x.dev']] },
+    body: { values: [COLUMNS, ['2026-01-01T00:00:00.000Z', 'x1', '', 'Firefox', 'Home', 'Linux', 'native', 'T', 'https://x.dev']] },
   }));
 
   const [row] = await readTabRows('tok', 'SHEET', 'Bookmarks');
@@ -287,8 +301,8 @@ test('readAllTabs pairs each tab with its rows in two requests', async () => {
     return {
       body: {
         valueRanges: [
-          { values: [['t', 'a1', '', 'Chrome', 'W', 'mac', 'toolbar', 'A', 'https://a.dev']] },
-          { values: [] },
+          { values: [COLUMNS, ['t', 'a1', '', 'Chrome', 'W', 'mac', 'toolbar', 'A', 'https://a.dev']] },
+          { values: [['my own list'], ['not a bookmark tab']] },
         ],
       },
     };
@@ -299,7 +313,7 @@ test('readAllTabs pairs each tab with its rows in two requests', async () => {
   assert.equal(tabs.length, 2);
   assert.equal(tabs[0].tabId, 7);
   assert.equal(tabs[0].rows[0].url, 'https://a.dev');
-  assert.deepEqual(tabs[1].rows, []);
+  assert.deepEqual(tabs[1].rows, [], 'a tab without the bookmark header contributes no rows');
 });
 
 test('a rejected token surfaces as a 401 SheetsError', async () => {

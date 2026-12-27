@@ -241,6 +241,26 @@ test('settings offer Export my browser bookmarks and report the result', async (
   assert.equal(doc.getElementById('sync-status').textContent, 'Exported 3 bookmarks to your sheet.');
 });
 
+test('connecting asks whose tab it is when the name is taken, and “another computer” gets a new one', async () => {
+  const ctx = installGlobals(page('options.html'), { status: { ok: true, connected: false } });
+  ctx.connectResult = (msg) =>
+    msg.tabChoice ? { ok: true, tabName: 'Chrome — macOS 2' } : { ok: true, needsTabChoice: true, choice: 'SHEET', tabName: 'Chrome — macOS' };
+  await script('options.js');
+  await settle();
+  const doc = globalThis.document;
+
+  await doc.getElementById('connect').onclick();
+  assert.equal(doc.getElementById('tab-choice').classList.contains('hidden'), false);
+  assert.equal(doc.getElementById('tab-choice-name').textContent, 'Chrome — macOS');
+  assert.equal(doc.getElementById('connected-state').classList.contains('hidden'), true, 'not connected until answered');
+
+  await doc.getElementById('tab-new').onclick();
+  const answer = ctx.messages.filter((m) => m.type === 'connect').at(-1);
+  assert.deepEqual([answer.choice, answer.tabChoice], ['SHEET', 'new']);
+  assert.equal(doc.getElementById('tab-choice').classList.contains('hidden'), true);
+  assert.equal(doc.getElementById('profile').value, 'Chrome — macOS 2', 'the label shows this computer’s new name');
+});
+
 // Popup tests come last: saveActiveTab repaints its label on a 1.5 s timer, which must
 // still find the popup page installed.
 test('on an already-saved page the popup shows the saved note and the button updates it', async () => {
@@ -391,4 +411,18 @@ test('Save all open tabs does nothing when the permission is refused', async () 
   await doc.getElementById('save-all').onclick();
   assert.equal(ctx.messages.some((m) => m.type === 'saveTabs'), false);
   assert.match(doc.getElementById('save-all').textContent, /Not allowed/);
+});
+
+// --- 1.3.0 ------------------------------------------------------------------
+
+test('the popup warns when the sheet is in Drive’s trash', async () => {
+  const ctx = installGlobals(page('popup.html'), { status: connected, rows: [] });
+  ctx.sheetTrashed = true;
+  await script('popup.js');
+  await settle(40);
+  const doc = globalThis.document;
+
+  assert.equal(doc.getElementById('notice').classList.contains('hidden'), false);
+  assert.match(doc.getElementById('notice-text').textContent, /Drive’s trash/);
+  assert.equal(doc.getElementById('notice-action').textContent, 'Open trash');
 });
