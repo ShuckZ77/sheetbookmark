@@ -1,4 +1,4 @@
-# SheetBookmark — sync bookmarks across Chrome, Firefox & Edge into a Google Sheet you own
+# SheetBookmark — a free bookmark manager in a Google Sheet you own
 
 <p align="center">
   <a href="https://chromewebstore.google.com/detail/fcbldfnjpjfapdpoejhfecaghgjaninh"><img alt="Chrome Web Store" src="https://img.shields.io/badge/Chrome-Add%20to%20Chrome-4285F4?style=for-the-badge&logo=googlechrome&logoColor=white"></a>
@@ -7,7 +7,7 @@
 </p>
 
 
-**Bookmark normally. It lands in your own spreadsheet within seconds — from every browser, searchable in every browser. No server, no account, no tracking.**
+**Never lose a good link.** SheetBookmark is a free, open-source bookmark manager that saves your links as rows in a Google Sheet in your own Google Drive, from Chrome, Firefox and Edge, with no server.
 
 <p align="center">
   <img src="assets/demo.gif" width="720" alt="SheetBookmark popup: saving a bookmark with a note, which instantly appears on top of the cross-browser list" />
@@ -18,10 +18,10 @@
 ## What it does
 
 - 📑 **One Google Sheet, a tab per browser** — Chrome, Firefox, Edge, Brave, Vivaldi each write to their own tab; nothing overlaps, rename anything freely
-- ⚡ **Instant sync** — `Ctrl/Cmd+D` or one click, row appears in seconds (or batch every 15 min / hour / day / manual)
+- ⚡ **Saved in seconds** — `Ctrl/Cmd+D` or one click, row appears in seconds (or batch every 15 min / hour / day / manual)
 - 🔎 **Search everything from anywhere** — the popup shows the union of all browsers' bookmarks
 - ✍️ **Notes on every bookmark** — pre-filled from your highlighted text; edit any row's note later with its ✎, from any browser
-- 🔁 **Two-way** — pull your other browsers' bookmarks into this one (additive, never deletes)
+- 🔁 **Bring links in** — copy what your other browsers saved into this one (it only adds, never deletes)
 - 🪶 **Feather-light** — no content scripts, no background polling, zero idle wakeups
 
 ## Why a spreadsheet?
@@ -34,7 +34,7 @@ Because you own it. Sort, filter, add columns, export, grep — your bookmarks a
 
 Free and open source. Also works on Brave & Vivaldi (install from the Chrome listing).
 
-## How do I sync bookmarks between Chrome and Firefox?
+## How do I see the same bookmarks in Chrome and Firefox?
 
 1. Install SheetBookmark in both browsers
 2. Click **Connect Google Sheets** in each (same Google account)
@@ -46,7 +46,7 @@ Free and open source. Also works on Brave & Vivaldi (install from the Chrome lis
 
 **Can it read my passwords or history?** No. Browsers expose no password API to extensions, and SheetBookmark requests no history permission. When you open the popup to save a page, it reads only that page's meta description and your selected text to pre-fill a note — never the page's content, never in the background.
 
-**What if I rename the sheet, or delete a row?** Rename/move anything — sync follows the file, not the name. Deleting a row makes that page saveable again.
+**What if I rename the sheet, or delete a row?** Rename/move anything — saving follows the file, not the name. Deleting a row makes that page saveable again.
 
 **What does it cost?** Nothing, for everyone, forever. Licensed **AGPL-3.0**: build on it freely — and share your improvements openly, with attribution. Improvements belong [here](CONTRIBUTING.md), not in closed copies.
 
