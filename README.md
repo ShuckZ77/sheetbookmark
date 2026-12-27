@@ -59,11 +59,30 @@
 
 To use the same sheet from another browser or computer, install the extension there and connect the same Google account.
 
+## Other browsers
+
+SheetBookmark is published in three stores, which cover most desktop browsers.
+
+| Browser | Install from | Status |
+|---|---|---|
+| Chrome | [Chrome Web Store](https://chromewebstore.google.com/detail/fcbldfnjpjfapdpoejhfecaghgjaninh) | Supported |
+| Microsoft Edge | [Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/sheetbookmark/fjadhifmdkopfimmeedolddpaihkfhdc) | Supported |
+| Firefox | [Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/sheetbookmark/) | Supported |
+| Brave | Chrome Web Store | Tested |
+| Vivaldi | Chrome Web Store | Tested |
+| LibreWolf | Firefox Add-ons | Tested. Allow cookies for `accounts.google.com`, or it asks you to connect after every restart |
+| Opera, Arc, Chromium and other Chromium-based browsers | Chrome Web Store | Not tested yet. Needs Chromium 113 or newer |
+| Waterfox, Zen, Floorp and other Firefox-based browsers | Firefox Add-ons | Not tested yet. Needs a Firefox 140 base or newer |
+| Safari, and any browser on a phone | — | Not supported |
+
+Step-by-step for each: [Install in Brave, Vivaldi, LibreWolf and other browsers](https://shuckz77.github.io/sheetbookmark/install-in-brave-vivaldi-librewolf.html). If you try one marked "not tested yet", please [tell us how it went](https://github.com/ShuckZ77/sheetbookmark/issues/new/choose).
+
 ## Guides
 
 - [Export Chrome bookmarks to Google Sheets, Excel or CSV](https://shuckz77.github.io/sheetbookmark/export-chrome-bookmarks-to-google-sheets.html)
 - [Save bookmarks to a Google Sheet](https://shuckz77.github.io/sheetbookmark/save-bookmarks-to-google-sheets.html)
 - [Save all open tabs to a spreadsheet](https://shuckz77.github.io/sheetbookmark/save-open-tabs-to-google-sheets.html)
+- [Install in Brave, Vivaldi, LibreWolf and other browsers](https://shuckz77.github.io/sheetbookmark/install-in-brave-vivaldi-librewolf.html)
 - [A Pocket alternative you own](https://shuckz77.github.io/sheetbookmark/pocket-alternative.html)
 - [SheetBookmark compared with Raindrop.io, floccus, Pocket and browser sync](https://shuckz77.github.io/sheetbookmark/compare.html)
 

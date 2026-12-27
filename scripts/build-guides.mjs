@@ -180,6 +180,62 @@ export const GUIDES = [
       ['Can I use it without a Google account?', 'No. The sheet lives in Google Drive, so a Google account is needed.'],
     ],
   },
+  {
+    slug: 'install-in-brave-vivaldi-librewolf',
+    image: ['sheet', 'Several browsers each write to their own tab in one Google Sheet of saved bookmarks'],
+    nav: 'Install in Brave, Vivaldi, LibreWolf and others',
+    article: true,
+    title: 'Install SheetBookmark in Brave, Vivaldi, LibreWolf and other browsers',
+    description:
+      'SheetBookmark works beyond Chrome, Firefox and Edge. How to install it in Brave, Vivaldi, LibreWolf, Opera and other Chromium or Firefox based browsers, and what was tested.',
+    lead:
+      'SheetBookmark is published in three stores, and those three cover far more than three browsers. Any browser built on Chromium can install from the Chrome Web Store, and any browser built on Firefox can install from Firefox Add-ons. This page says which ones we have tested, and the one setting that some privacy browsers need.',
+    answer:
+      'Brave, Vivaldi, Opera, Arc and other Chromium browsers install SheetBookmark from the Chrome Web Store. LibreWolf, Waterfox, Zen and other Firefox-based browsers install it from Firefox Add-ons. Brave, Vivaldi and LibreWolf are tested. LibreWolf needs one cookie exception for Google to stay signed in.',
+    sections: [
+      ['Which browser, which store', `<div class="table-wrap"><table>
+<tr><th>Browser</th><th>Install from</th><th>Status</th></tr>
+<tr><td>Chrome</td><td><a href="${STORES.chrome}">Chrome Web Store</a></td><td>Supported</td></tr>
+<tr><td>Microsoft Edge</td><td><a href="${STORES.edge}">Edge Add-ons</a></td><td>Supported</td></tr>
+<tr><td>Firefox</td><td><a href="${STORES.firefox}">Firefox Add-ons</a></td><td>Supported</td></tr>
+<tr><td>Brave</td><td><a href="${STORES.chrome}">Chrome Web Store</a></td><td>Tested</td></tr>
+<tr><td>Vivaldi</td><td><a href="${STORES.chrome}">Chrome Web Store</a></td><td>Tested</td></tr>
+<tr><td>LibreWolf</td><td><a href="${STORES.firefox}">Firefox Add-ons</a></td><td>Tested. Needs one setting, see below</td></tr>
+<tr><td>Opera, Arc, Chromium and other Chromium-based browsers</td><td><a href="${STORES.chrome}">Chrome Web Store</a></td><td>Not tested yet. Needs Chromium 113 or newer</td></tr>
+<tr><td>Waterfox, Zen, Floorp and other Firefox-based browsers</td><td><a href="${STORES.firefox}">Firefox Add-ons</a></td><td>Not tested yet. Needs a Firefox 140 base or newer</td></tr>
+<tr><td>Safari, and any browser on a phone</td><td>—</td><td>Not supported</td></tr>
+</table></div>
+<p>“Tested” means we ran the extension in that browser through connecting, saving, renewing sign-in and restarting. “Not tested yet” means it should work because the browser shares the same engine, but nobody on the project has tried it. If you do, <a href="https://github.com/ShuckZ77/sheetbookmark/issues/new/choose">tell us how it went</a>.</p>`],
+      ['Brave', `<ol>
+<li>Open the <a href="${STORES.chrome}">Chrome Web Store page</a> in Brave and click <b>Add to Brave</b>.</li>
+<li>Click the puzzle icon in the toolbar and pin SheetBookmark.</li>
+<li>Click the SheetBookmark button, then <b>Connect Google Sheets</b>, and choose your Google account.</li>
+</ol>
+<p>Brave’s Shields do not need to be changed. The extension names this browser’s tab in your sheet by what it can detect. If the tab says “Chrome”, open the extension’s settings and type your own name, for example “Brave — Home”.</p>`],
+      ['Vivaldi', `<ol>
+<li>Open the <a href="${STORES.chrome}">Chrome Web Store page</a> in Vivaldi and click <b>Add to Chrome</b>. Vivaldi installs it for itself.</li>
+<li>Click the extensions button at the end of the address bar and choose SheetBookmark, or pin it.</li>
+<li>Click <b>Connect Google Sheets</b> and choose your Google account.</li>
+</ol>
+<p>Vivaldi presents itself to websites as Chrome, so the tab in your sheet may be named “Chrome”. To change it, open the extension’s settings and type your own name for this browser, for example “Vivaldi — Home”.</p>`],
+      ['LibreWolf', `<ol>
+<li>Open the <a href="${STORES.firefox}">Firefox Add-ons page</a> in LibreWolf and click <b>Add to Firefox</b>.</li>
+<li>Click <b>Connect Google Sheets</b> and choose your Google account.</li>
+<li>Let Google keep its sign-in cookie: open <b>Settings → Privacy &amp; Security → Cookies and Site Data → Manage Exceptions</b>, enter <code>https://accounts.google.com</code>, click <b>Allow</b>, then <b>Save Changes</b>.</li>
+</ol>
+<p>Step 3 matters. LibreWolf deletes all cookies each time it closes, so Google forgets you and the extension has to ask you to connect again after every restart. With the exception in place it stays connected. If you skip it, nothing is lost: links you save while signed out wait on your computer and upload when you connect.</p>
+<p>If the tab in your sheet is named “Firefox” and you also use Firefox, type your own name for this browser in the extension’s settings, for example “LibreWolf — Home”.</p>`],
+      ['Opera and other Chromium browsers', `<p>Open the <a href="${STORES.chrome}">Chrome Web Store page</a> and install from there. Opera, Arc and plain Chromium can all install Chrome extensions. We have not tested these ourselves yet, so if sign-in or saving misbehaves, please <a href="https://github.com/ShuckZ77/sheetbookmark/issues/new/choose">report it</a> with the browser’s name and version.</p>`],
+      ['Using several browsers together', '<p>Connect the same Google account in each browser. They all find the same spreadsheet, and each one writes to its own tab. The popup and the address-bar search in any of them cover the links from all of them. If two browsers end up with the same tab name, give one of them its own name in the settings.</p>'],
+    ],
+    faq: [
+      ['Is there a separate version for Brave or Vivaldi?', 'No. Brave and Vivaldi run the same extension as Chrome, installed from the Chrome Web Store, and it updates the same way.'],
+      ['Why does LibreWolf ask me to connect after every restart?', 'LibreWolf deletes cookies when it closes, so Google no longer knows you are signed in. Add an exception that allows cookies for accounts.google.com and it stays connected.'],
+      ['Does it work in Opera?', 'It should, because Opera can install extensions from the Chrome Web Store, but we have not tested it yet.'],
+      ['Does it work on my phone?', 'No. The extension is for desktop browsers. You can open and edit your sheet in the Google Sheets app on any phone.'],
+      ['Does it work in Safari?', 'No. There is no Safari version.'],
+    ],
+  },
 ];
 
 const text = (fragment) => fragment.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
