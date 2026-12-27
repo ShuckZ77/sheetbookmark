@@ -31,6 +31,7 @@ function toText(html, { from = /<main[^>]*>/, to = /<\/main>/ } = {}) {
     .replace(/<h1[^>]*>/g, '\n\n## ').replace(/<h2[^>]*>/g, '\n\n### ').replace(/<h3[^>]*>/g, '\n\n#### ')
     .replace(/<span class="snote">([\s\S]*?)<\/span>/g, ' ($1)')
     .replace(/<span class="kind[^>]*>([^<]*)<\/span>/g, '[$1] ')
+    .replace(/<b class="t">([^<]*)<\/b>/g, '$1: ')
     .replace(/<details><summary>([\s\S]*?)<\/summary>/g, '\n\nQ: $1\nA: ')
     .replace(/<\/?summary[^>]*>/g, '\n')
     .replace(/<li[^>]*>/g, '\n- ')

@@ -33,7 +33,7 @@ export const GUIDES = [
     steps: [
       ['Install SheetBookmark', `Add it from the <a href="${STORES.chrome}">Chrome Web Store</a>, <a href="${STORES.firefox}">Firefox Add-ons</a> or <a href="${STORES.edge}">Edge Add-ons</a>. It is free and open source. Brave and Vivaldi use the Chrome listing.`],
       ['Connect your Google account', 'Click the SheetBookmark button in the toolbar, then <b>Connect Google Sheets</b>, and choose your Google account. The extension asks for one narrow permission: it can open only the spreadsheet it creates, and nothing else in your Drive.'],
-      ['Wait for the copy to finish', 'SheetBookmark creates a spreadsheet called <b>SheetBookmark</b> and copies in the bookmarks already in this browser. Each one becomes a row with its title, address, folder and original date. A few thousand bookmarks take well under a minute.'],
+      ['Wait for the copy to finish', 'SheetBookmark creates a spreadsheet called <b>My SheetBookmark Collection</b> and copies in the bookmarks already in this browser. Each one becomes a row with its title, address, folder and original date. A few thousand bookmarks take well under a minute.'],
       ['Open the sheet', 'Click <b>Open sheet</b> in the popup. You will see one tab for this browser. Sort by date, filter by folder, or search with Ctrl+F like any spreadsheet.'],
       ['Download as Excel or CSV', 'In Google Sheets choose <b>File → Download</b>, then <b>Microsoft Excel (.xlsx)</b> or <b>Comma-separated values (.csv)</b>. CSV downloads the tab you are looking at.'],
     ],
@@ -79,7 +79,7 @@ export const GUIDES = [
     howTo: 'Save bookmarks to a Google Sheet',
     steps: [
       ['Install SheetBookmark', `Add it from the <a href="${STORES.chrome}">Chrome Web Store</a>, <a href="${STORES.firefox}">Firefox Add-ons</a> or <a href="${STORES.edge}">Edge Add-ons</a>. Brave and Vivaldi use the Chrome listing.`],
-      ['Connect Google Sheets', 'Click the toolbar button, then <b>Connect Google Sheets</b>, and pick your Google account. The extension creates one spreadsheet called <b>SheetBookmark</b> and can open only that file.'],
+      ['Connect Google Sheets', 'Click the toolbar button, then <b>Connect Google Sheets</b>, and pick your Google account. The extension creates one spreadsheet called <b>My SheetBookmark Collection</b> and can open only that file.'],
       ['Save a page', 'On any page, click the toolbar button and press <b>Save</b>. The row is written straight away: title, address, date, browser.'],
       ['Add a note and tags', 'Type a note, or highlight text on the page before you open the popup and the note fills itself. Add tags such as <code>recipes</code> or <code>work</code>. The extension suggests tags you have used before on the same site.'],
       ['Find it again', 'Click in the address bar, type <b>sb</b>, a space, and a few words. Results come from the links saved in every browser, and the search works offline.'],

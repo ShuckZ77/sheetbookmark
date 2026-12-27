@@ -212,15 +212,15 @@ Short answer: Install the free SheetBookmark extension and click Connect Google 
 
 ### Step by step
 
-- Install SheetBookmarkAdd it from the Chrome Web Store, Firefox Add-ons or Edge Add-ons. It is free and open source. Brave and Vivaldi use the Chrome listing.
+- Install SheetBookmark: Add it from the Chrome Web Store, Firefox Add-ons or Edge Add-ons. It is free and open source. Brave and Vivaldi use the Chrome listing.
 
-- Connect your Google accountClick the SheetBookmark button in the toolbar, then Connect Google Sheets, and choose your Google account. The extension asks for one narrow permission: it can open only the spreadsheet it creates, and nothing else in your Drive.
+- Connect your Google account: Click the SheetBookmark button in the toolbar, then Connect Google Sheets, and choose your Google account. The extension asks for one narrow permission: it can open only the spreadsheet it creates, and nothing else in your Drive.
 
-- Wait for the copy to finishSheetBookmark creates a spreadsheet called SheetBookmark and copies in the bookmarks already in this browser. Each one becomes a row with its title, address, folder and original date. A few thousand bookmarks take well under a minute.
+- Wait for the copy to finish: SheetBookmark creates a spreadsheet called My SheetBookmark Collection and copies in the bookmarks already in this browser. Each one becomes a row with its title, address, folder and original date. A few thousand bookmarks take well under a minute.
 
-- Open the sheetClick Open sheet in the popup. You will see one tab for this browser. Sort by date, filter by folder, or search with Ctrl+F like any spreadsheet.
+- Open the sheet: Click Open sheet in the popup. You will see one tab for this browser. Sort by date, filter by folder, or search with Ctrl+F like any spreadsheet.
 
-- Download as Excel or CSVIn Google Sheets choose File → Download, then Microsoft Excel (.xlsx) or Comma-separated values (.csv). CSV downloads the tab you are looking at.
+- Download as Excel or CSV: In Google Sheets choose File → Download, then Microsoft Excel (.xlsx) or Comma-separated values (.csv). CSV downloads the tab you are looking at.
 
 ### What you get in the sheet
 
@@ -290,15 +290,15 @@ Short answer: Install the free SheetBookmark extension, click Connect Google She
 
 ### Step by step
 
-- Install SheetBookmarkAdd it from the Chrome Web Store, Firefox Add-ons or Edge Add-ons. Brave and Vivaldi use the Chrome listing.
+- Install SheetBookmark: Add it from the Chrome Web Store, Firefox Add-ons or Edge Add-ons. Brave and Vivaldi use the Chrome listing.
 
-- Connect Google SheetsClick the toolbar button, then Connect Google Sheets, and pick your Google account. The extension creates one spreadsheet called SheetBookmark and can open only that file.
+- Connect Google Sheets: Click the toolbar button, then Connect Google Sheets, and pick your Google account. The extension creates one spreadsheet called My SheetBookmark Collection and can open only that file.
 
-- Save a pageOn any page, click the toolbar button and press Save. The row is written straight away: title, address, date, browser.
+- Save a page: On any page, click the toolbar button and press Save. The row is written straight away: title, address, date, browser.
 
-- Add a note and tagsType a note, or highlight text on the page before you open the popup and the note fills itself. Add tags such as recipes or work. The extension suggests tags you have used before on the same site.
+- Add a note and tags: Type a note, or highlight text on the page before you open the popup and the note fills itself. Add tags such as recipes or work. The extension suggests tags you have used before on the same site.
 
-- Find it againClick in the address bar, type sb, a space, and a few words. Results come from the links saved in every browser, and the search works offline.
+- Find it again: Click in the address bar, type sb, a space, and a few words. Results come from the links saved in every browser, and the search works offline.
 
 ### Four ways to save
 
@@ -358,15 +358,15 @@ Short answer: With the free SheetBookmark extension, open the popup and click Sa
 
 ### Step by step
 
-- Install and connectAdd SheetBookmark from the Chrome Web Store, Firefox Add-ons or Edge Add-ons, then click Connect Google Sheets once.
+- Install and connect: Add SheetBookmark from the Chrome Web Store, Firefox Add-ons or Edge Add-ons, then click Connect Google Sheets once.
 
-- Click “Save all open tabs”Open the popup and click Save all open tabs at the bottom.
+- Click “Save all open tabs”: Open the popup and click Save all open tabs at the bottom.
 
-- Allow reading open tabsThe first time, the browser asks whether SheetBookmark may read your open tabs. The extension asks for this only now, when you use the feature, and never reads tabs in the background.
+- Allow reading open tabs: The first time, the browser asks whether SheetBookmark may read your open tabs. The extension asks for this only now, when you use the feature, and never reads tabs in the background.
 
-- Close the windowEach tab is now a row with its title and address, tagged #tabs-2026-12-27 with the date of the day. Tabs that were already saved are skipped.
+- Close the window: Each tab is now a row with its title and address, tagged #tabs-2026-12-27 with the date of the day. Tabs that were already saved are skipped.
 
-- Get them backType sb tabs-2026-12-27 in the address bar, or filter the sheet by that tag, and open what you need.
+- Get them back: Type sb tabs-2026-12-27 in the address bar, or filter the sheet by that tag, and open what you need.
 
 ### How this differs from a tab manager
 

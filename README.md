@@ -54,7 +54,7 @@
 
 1. Install it from the [Chrome Web Store](https://chromewebstore.google.com/detail/fcbldfnjpjfapdpoejhfecaghgjaninh), [Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/sheetbookmark/) or [Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/sheetbookmark/fjadhifmdkopfimmeedolddpaihkfhdc). Brave and Vivaldi use the Chrome listing.
 2. Click the toolbar button, then **Connect Google Sheets**, and choose your Google account.
-3. Save a page. It is now a row in a spreadsheet called **SheetBookmark** in your Drive.
+3. Save a page. It is now a row in a spreadsheet called **My SheetBookmark Collection** in your Drive.
 
 To use the same sheet from another browser or computer, install the extension there and connect the same Google account.
 
