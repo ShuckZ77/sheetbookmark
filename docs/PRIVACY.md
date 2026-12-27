@@ -54,7 +54,7 @@ they never leave your browser.
 The extension requests exactly one Google scope: `https://www.googleapis.com/auth/drive.file`.
 
 This is the narrowest Drive scope Google offers. It grants access **only to files the extension
-itself creates** — that is, the single `SheetBookmark` spreadsheet. The extension **cannot see,
+itself creates** — that is, the single spreadsheet named "My SheetBookmark Collection". The extension **cannot see,
 read, or touch any other file in your Google Drive**, and that is enforced by Google, not merely
 promised here.
 
