@@ -22,6 +22,9 @@ const DEFAULTS = {
   importDone: false,
   needsAuth: false,
   account: '', // the Google account that owns the sheet; stays on this device
+  saveCount: 0, // bookmarks this install saved by hand; only gates the one-time review prompt
+  firstUsedAt: 0,
+  reviewDismissed: false,
 };
 
 const SEEN_KEY = 'seenUrls';
@@ -124,13 +127,35 @@ export async function getCache() {
 
 const CACHE_CAP = 5000;
 
-export async function setCache(rows) {
-  // Bounded: a collaborator bloating a shared tab must not blow storage.local or the
-  // worker's memory. Kept by date, not by position: tabs arrive in sheet order, so a
-  // positional cut could drop the bookmark saved a minute ago from the first tab.
+// Bounded: a collaborator bloating a shared tab must not blow storage.local or the
+// worker's memory. Kept by date, not by position: tabs arrive in sheet order, so a
+// positional cut could drop the bookmark saved a minute ago from the first tab.
+function capRows(rows) {
   const newestFirst = (a, b) => (Date.parse(b.timestamp) || 0) - (Date.parse(a.timestamp) || 0);
-  const capped = rows.length > CACHE_CAP ? [...rows].sort(newestFirst).slice(0, CACHE_CAP) : rows;
-  await api.storage.local.set({ [CACHE_KEY]: { rows: capped, at: Date.now() } });
+  return rows.length > CACHE_CAP ? [...rows].sort(newestFirst).slice(0, CACHE_CAP) : rows;
+}
+
+export async function setCache(rows) {
+  await api.storage.local.set({ [CACHE_KEY]: { rows: capRows(rows), at: Date.now() } });
+}
+
+/**
+ * Adds rows that were just written to the sheet, so address-bar search finds them at once.
+ * A cache that already held the real list stays as fresh as it was (we added exactly what
+ * we wrote); an empty one is marked stale, so the popup still reloads the full list.
+ */
+export async function addToCache(rows) {
+  const cache = await getCache();
+  const had = Boolean(cache?.rows?.length);
+  const ids = new Set(rows.map((row) => row.id));
+  const merged = [...rows, ...(cache?.rows ?? []).filter((row) => !ids.has(row.id))];
+  await api.storage.local.set({ [CACHE_KEY]: { rows: capRows(merged), at: had ? cache.at : 0 } });
+}
+
+/** Counts bookmarks saved by hand; the count never leaves the device. */
+export async function countSaves(howMany) {
+  const { saveCount, firstUsedAt } = await getSettings();
+  await setSettings({ saveCount: saveCount + howMany, firstUsedAt: firstUsedAt || Date.now() });
 }
 
 const ECHO_KEY = 'echoSuppress';

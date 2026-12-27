@@ -46,6 +46,7 @@ function makeArea() {
 }
 
 const listeners = {};
+const omni = { fallback: null, opened: [] };
 const alarms = {};
 let createdBookmarks = [];
 let bookmarkSearchResults = [];
@@ -75,6 +76,15 @@ const chrome = {
     onAlarm: { addListener: (fn) => (listeners.alarm = fn) },
   },
   action: { setBadgeText: async () => {}, setBadgeBackgroundColor: async () => {} },
+  omnibox: {
+    setDefaultSuggestion: (suggestion) => (omni.fallback = suggestion),
+    onInputChanged: { addListener: (fn) => (listeners.omniChanged = fn) },
+    onInputEntered: { addListener: (fn) => (listeners.omniEntered = fn) },
+  },
+  tabs: {
+    update: async (change) => omni.opened.push({ how: 'current', ...change }),
+    create: async (tab) => omni.opened.push({ how: 'new', ...tab }),
+  },
   identity: {
     getRedirectURL: () => 'https://ext.chromiumapp.org/',
     launchWebAuthFlow: async ({ url }) => {
@@ -90,6 +100,7 @@ globalThis.chrome = chrome;
 globalThis.__BOOKMARK_CLIENT_ID__ = 'test-client.apps.googleusercontent.com';
 await import('../src/background.js');
 const { toStamp, setCache, getCache } = await import('../src/lib/store.js');
+const { searchRows } = await import('../src/lib/search.js');
 
 const HEADER_ORDER = ['timestamp', 'id', 'folder', 'browser', 'profile', 'os', 'source', 'title', 'url', 'note'];
 const COLUMN = Object.fromEntries(HEADER_ORDER.map((name, index) => [name, index]));
@@ -120,6 +131,7 @@ function installFetch() {
   throwNetwork = 0;
   createdBookmarks = [];
   bookmarkSearchResults = [];
+  omni.opened = [];
 
   globalThis.fetch = async (url, init = {}) => {
     if (throwNetwork > 0) { throwNetwork -= 1; throw new TypeError('Failed to fetch'); }
@@ -871,4 +883,107 @@ test('the UTC offset is formatted correctly west of Greenwich and for half-hour 
   } finally {
     Date.prototype.getTimezoneOffset = real;
   }
+});
+
+// --- 1.1.0 ------------------------------------------------------------------
+
+const suggestionsFor = async (text) => {
+  let got;
+  await listeners.omniChanged(text, (list) => (got = list));
+  return got;
+};
+
+test('address-bar search finds saved links from the local copy and the upload queue, newest first', async () => {
+  await store_setCache([
+    { id: 'a', tab: 'Test', title: 'Invoice template', url: 'https://docs.example/invoice', note: '#work', timestamp: '2026-01-01T10:00:00+05:30' },
+    { id: 'b', tab: 'Firefox', title: 'Lisbon flights', url: 'https://fly.example/lis', note: 'check Friday #travel', timestamp: '2026-02-01T10:00:00+05:30' },
+    { id: 'c', tab: 'Firefox', title: 'Invoice template (copy)', url: 'https://www.docs.example/invoice#top', note: '', timestamp: '2025-01-01T10:00:00+05:30' },
+  ]);
+  await chrome.storage.local.set({ queue: [{ id: 'q', title: 'Invoice Q&A <draft>', url: 'https://q.example/invoice', note: '', timestamp: '2026-03-01T10:00:00+05:30' }] });
+
+  const found = await suggestionsFor('invoice');
+  assert.deepEqual(found.map((s) => s.content), ['https://q.example/invoice', 'https://docs.example/invoice'], 'queued row first; the same page saved twice appears once');
+  assert.equal(found[0].description, 'Invoice Q&amp;A &lt;draft&gt; — q.example', 'Chromium needs & and < escaped');
+
+  assert.deepEqual((await suggestionsFor('#travel')).map((s) => s.content), ['https://fly.example/lis']);
+  assert.deepEqual((await suggestionsFor('nothing-like-this')).length, 0);
+  assert.equal(requests.length, 0, 'no network: it searches the copy on the device');
+  assert.match(omni.fallback.description, /saved links/);
+});
+
+test('pressing Enter in the address bar opens the chosen link, the best match, or the sheet', async () => {
+  await store_setCache([{ id: 'a', tab: 'Test', title: 'Invoice template', url: 'https://docs.example/invoice', note: '', timestamp: '2026-01-01T10:00:00+05:30' }]);
+
+  await listeners.omniEntered('https://docs.example/invoice', 'newForegroundTab');
+  await listeners.omniEntered('invoice', 'currentTab');
+  await listeners.omniEntered('no match at all', 'newBackgroundTab');
+  await listeners.omniEntered('javascript:alert(1)', 'currentTab');
+
+  assert.deepEqual(omni.opened, [
+    { how: 'new', url: 'https://docs.example/invoice', active: true },
+    { how: 'current', url: 'https://docs.example/invoice' },
+    { how: 'new', url: 'https://docs.google.com/spreadsheets/d/SHEET', active: false },
+    { how: 'current', url: 'https://docs.google.com/spreadsheets/d/SHEET' },
+  ], 'a javascript: address is never opened; it falls back to the sheet');
+});
+
+test('searchRows needs every word, and matches #tag exactly', () => {
+  const rows = [
+    { url: 'https://a.example', title: 'Homework tips', note: 'for school', timestamp: '2026-01-02' },
+    { url: 'https://b.example', title: 'Plan', note: 'q3 #work', timestamp: '2026-01-01' },
+  ];
+  assert.deepEqual(searchRows(rows, 'work').map((r) => r.url), ['https://a.example', 'https://b.example']);
+  assert.deepEqual(searchRows(rows, '#work').map((r) => r.url), ['https://b.example']);
+  assert.deepEqual(searchRows(rows, 'plan q3').map((r) => r.url), ['https://b.example']);
+  assert.deepEqual(searchRows(rows, '', 1).map((r) => r.url), ['https://a.example'], 'empty text lists the newest');
+});
+
+test('a save is searchable at once, without making a partial copy look complete', async () => {
+  await send({ type: 'saveTab', tab: { title: 'First', url: 'https://first.example/' } });
+  let cache = (await chrome.storage.local.get('rowCache')).rowCache;
+  assert.deepEqual(cache.rows.map((r) => r.url), ['https://first.example/']);
+  assert.equal(cache.at, 0, 'marked stale, so the popup still reloads the full list');
+
+  await send({ type: 'listRows' });
+  assert.ok(requests.some((q) => q.url.includes('values:batchGet')), 'the popup re-read the sheet');
+
+  await send({ type: 'saveTab', tab: { title: 'Second', url: 'https://second.example/' } });
+  cache = (await chrome.storage.local.get('rowCache')).rowCache;
+  assert.equal(cache.rows[0].url, 'https://second.example/', 'added on top of the real list');
+  assert.ok(cache.at > 0, 'a complete copy stays fresh');
+  assert.equal(new Set(cache.rows.map((r) => r.id)).size, cache.rows.length, 'no row twice');
+});
+
+test('Export my browser bookmarks copies the tree again on request and skips what is there', async () => {
+  await chrome.storage.local.set({ importDone: true });
+
+  const first = await send({ type: 'exportBookmarks' });
+  assert.deepEqual(first, { ok: true, exported: 2, queued: 0 });
+  assert.deepEqual(urlsOf(), ['https://alpha.example/', 'https://beta.example/x']);
+
+  const second = await send({ type: 'exportBookmarks' });
+  assert.deepEqual(second, { ok: true, exported: 0, queued: 0 });
+  assert.equal(appended.length, 2);
+
+  await chrome.storage.local.set({ sheetId: '' });
+  assert.deepEqual(await send({ type: 'exportBookmarks' }), { ok: false, error: 'Not connected' });
+});
+
+test('the review prompt is offered once, after 20 hand saves and a week of use', async () => {
+  assert.equal((await send({ type: 'status' })).askReview, false);
+
+  await send({ type: 'saveTab', tab: { title: 'A', url: 'https://alpha.example/' } });
+  await chrome.storage.local.set({ importDone: true });
+  await send({ type: 'exportBookmarks' });
+  const counted = await chrome.storage.local.get(['saveCount', 'firstUsedAt']);
+  assert.equal(counted.saveCount, 1, 'a hand save counts; an export does not');
+  assert.ok(counted.firstUsedAt > 0);
+
+  await chrome.storage.local.set({ saveCount: 20 });
+  assert.equal((await send({ type: 'status' })).askReview, false, 'not within the first week');
+  await chrome.storage.local.set({ firstUsedAt: Date.now() - 8 * 24 * 3600e3 });
+  assert.equal((await send({ type: 'status' })).askReview, true);
+
+  await send({ type: 'dismissReview' });
+  assert.equal((await send({ type: 'status' })).askReview, false, 'never asked again');
 });

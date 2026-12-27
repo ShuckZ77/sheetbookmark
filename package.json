@@ -1,6 +1,6 @@
 {
   "name": "sheetbookmark",
-  "version": "1.0.5",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
   "description": "Save bookmarks from any browser into one Google Sheet, and read them back anywhere.",

@@ -1,8 +1,9 @@
 {
   "manifest_version": 3,
-  "name": "SheetBookmark",
-  "version": "1.0.5",
-  "description": "Save bookmarks from every browser into one Google Sheet in your own Drive \u2014 a tab per browser, searchable everywhere.",
+  "name": "SheetBookmark: Bookmark Manager in Sheets",
+  "short_name": "SheetBookmark",
+  "version": "1.1.0",
+  "description": "Never lose a good link. Save links from any browser to a Google Sheet in your own Drive. Free, open source, no server.",
   "permissions": [
     "identity",
     "bookmarks",
@@ -15,6 +16,7 @@
     "https://sheets.googleapis.com/*",
     "https://www.googleapis.com/*"
   ],
+  "omnibox": { "keyword": "sb" },
   "action": {
     "default_title": "Save this tab to your bookmark sheet",
     "default_popup": "ui/popup.html",

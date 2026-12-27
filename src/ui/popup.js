@@ -1,5 +1,7 @@
 import { api, isSyncable } from '../lib/browser.js';
+import { matchesQuery } from '../lib/search.js';
 import { normalizeUrl } from '../lib/store.js';
+import { canonicalNote, hasTag, joinNote, parseTagInput, splitNote, topTags } from '../lib/tags.js';
 
 const $ = (id) => document.getElementById(id);
 const send = (message) => api.runtime.sendMessage(message);
@@ -8,7 +10,7 @@ const RENDER_CHUNK = 60;
 
 const state = {
   rows: [], query: '', browser: null, sheetId: '', renderLimit: RENDER_CHUNK,
-  tabName: '', activeUrl: '', savedRow: null, // savedRow: this install's row for the open page, if any
+  tabName: '', activeUrl: '', tag: null, savedRow: null, // savedRow: this install's row for the open page, if any
 };
 
 const RELATIVE_UNITS = [
@@ -100,11 +102,59 @@ function renderChips() {
   }
 }
 
+function chipButton(label, pressed, onClick) {
+  const chip = document.createElement('button');
+  chip.className = 'chip';
+  chip.type = 'button';
+  chip.textContent = label;
+  chip.setAttribute('aria-pressed', String(pressed));
+  chip.onclick = onClick;
+  return chip;
+}
+
+/** The most-used tags as one-click filters; clicking the active one clears it. */
+function renderTagChips() {
+  const tags = topTags(state.rows);
+  if (state.tag && !tags.includes(state.tag)) tags.unshift(state.tag);
+  $('tag-chips').replaceChildren(
+    ...tags.map((tag) =>
+      chipButton(`#${tag}`, state.tag === tag, () => {
+        state.tag = state.tag === tag ? null : tag;
+        state.renderLimit = RENDER_CHUNK;
+        render();
+      }),
+    ),
+  );
+}
+
+/** Tags used before, offered under the tag box; a click adds one. */
+function renderTagSuggest() {
+  const typed = parseTagInput($('tags').value);
+  const offers = topTags(state.rows, 12).filter((tag) => !typed.includes(tag)).slice(0, 5);
+  $('tag-suggest').replaceChildren(
+    ...offers.map((tag) =>
+      chipButton(`+ ${tag}`, false, () => {
+        $('tags').value = [...parseTagInput($('tags').value), tag].join(' ');
+        renderTagSuggest();
+      }),
+    ),
+  );
+}
+
+/** The single note that gets stored: the note text, then the tags as #words. */
+const composedNote = () => joinNote($('note').value, parseTagInput($('tags').value));
+
+function fillNoteBoxes(note) {
+  const { text, tags } = splitNote(note);
+  $('note').value = text;
+  $('tags').value = tags.join(' ');
+  renderTagSuggest();
+}
+
 function matches(row) {
   if (state.browser && row.browser !== state.browser) return false;
-  if (!state.query) return true;
-  const haystack = `${row.title} ${row.url} ${row.note} ${row.folder}`.toLowerCase();
-  return state.query.split(/\s+/).every((term) => haystack.includes(term));
+  if (state.tag && !hasTag(row.note, state.tag)) return false;
+  return matchesQuery(row, state.query);
 }
 
 let openEditor = null; // exactly one note editor exists at a time, whatever the list size
@@ -241,6 +291,8 @@ function render() {
 
   const visible = state.rows.filter(matches);
   renderChips();
+  renderTagChips();
+  renderTagSuggest();
 
   const shown = visible.slice(0, state.renderLimit).map(buildRow);
   $('list').replaceChildren(...shown);
@@ -335,13 +387,16 @@ function applySavedRow() {
   const key = normalizeUrl(state.activeUrl);
   state.savedRow =
     state.rows.find((row) => row.id && row.tab === state.tabName && row.url && normalizeUrl(row.url) === key) ?? null;
-  if (!$('note').value) $('note').value = state.savedRow ? (state.savedRow.note ?? '') : prefillFromPage();
+  if (!$('note').value && !$('tags').value) {
+    if (state.savedRow) fillNoteBoxes(state.savedRow.note);
+    else $('note').value = prefillFromPage();
+  }
   paintSaveState();
 }
 
 async function updateSavedNote(label) {
-  const note = $('note').value.trim().slice(0, 500);
-  if (note === (state.savedRow.note ?? '')) {
+  const note = composedNote();
+  if (note === canonicalNote(state.savedRow.note)) {
     label.textContent = '✓ Already saved';
     return;
   }
@@ -379,7 +434,7 @@ async function saveActiveTab() {
       tab: {
         title: tab.title ?? '',
         url: tab.url,
-        note: $('note').value.trim().slice(0, 500),
+        note: composedNote(),
       },
     });
     if (result?.ok) {
@@ -395,7 +450,7 @@ async function saveActiveTab() {
       if (result.queued) setPill('1 pending', 'warn');
       // The page is now saved: further clicks edit this row's note, so keep it in the box.
       state.savedRow = result.row?.id ? result.row : null;
-      $('note').value = state.savedRow?.note ?? '';
+      fillNoteBoxes(state.savedRow?.note ?? '');
     } else if (result?.needsAuth) {
       label.textContent = 'Sign in needed';
       showSignIn();
@@ -466,6 +521,26 @@ async function init() {
     $('open-sheet').classList.add('hidden');
     showNotice('Connect Google Sheets to start syncing bookmarks.', 'Open setup', () => api.runtime.openOptionsPage());
     return;
+  }
+
+  $('tags').oninput = renderTagSuggest;
+
+  if (status.askReview) {
+    const stores = {
+      Firefox: 'https://addons.mozilla.org/firefox/addon/sheetbookmark/reviews/',
+      Edge: 'https://microsoftedge.microsoft.com/addons/detail/sheetbookmark/fjadhifmdkopfimmeedolddpaihkfhdc',
+    };
+    const chrome = 'https://chromewebstore.google.com/detail/fcbldfnjpjfapdpoejhfecaghgjaninh/reviews';
+    const done = () => {
+      $('review').classList.add('hidden');
+      send({ type: 'dismissReview' }); // asked once, whatever the answer
+    };
+    $('review-rate').onclick = () => {
+      api.tabs.create({ url: stores[status.browser] ?? chrome });
+      done();
+    };
+    $('review-no').onclick = done;
+    $('review').classList.remove('hidden');
   }
 
   $('profile-label').textContent = status.profile;

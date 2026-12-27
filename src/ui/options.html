@@ -122,11 +122,13 @@
 
           <div class="actions actions-spaced">
             <button id="sync-now" type="button" class="btn-ghost">Sync now ↑</button>
+            <button id="export-mine" type="button" class="btn-ghost">Export my browser bookmarks ↑</button>
             <button id="import-others" type="button" class="btn-ghost">Get bookmarks from other browsers ↓</button>
           </div>
           <p class="hint">
-            “Get bookmarks” copies what your other browsers saved into a <code>SheetBookmark</code> folder here —
-            it only ever adds, never deletes.
+            “Export” copies the bookmarks already in this browser into your sheet, skipping any that are there.
+            “Get bookmarks” copies what your other browsers saved into a <code>SheetBookmark</code> folder here.
+            Both only ever add, never delete.
           </p>
           <p class="status" id="sync-status"></p>
         </section>

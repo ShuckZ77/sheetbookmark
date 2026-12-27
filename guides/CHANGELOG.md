@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.1.0 — find it
+
+- **Address-bar search.** Type `sb`, a space and a few words to find any saved link, from
+  any browser's tab. It searches the copy on your device, so it is instant and works offline.
+- **Tags.** A tag box under the note, with suggestions from tags you used before. Tags are
+  stored in the note as `#words`, so the sheet's columns do not change. Filter by tag in the
+  popup, or type `sb #tag` in the address bar.
+- **Export my browser bookmarks.** A button in settings copies the bookmarks already in this
+  browser into your sheet, skipping any that are there. Messages now say "exported" for
+  browser → sheet.
+- **New name:** SheetBookmark: Bookmark Manager in Sheets.
+- A one-time "Rate it" line after 20 saves and a week of use. It never appears again.
+- An optional form can open when the extension is removed (off until an address is set).
+
 ## 1.0.5 — small safe fixes
 
 - **Disconnect really clears local data** (saved-URL list and cached rows), as the privacy

@@ -229,6 +229,18 @@ test('options shows the consent hint, and Disconnect says how many bookmarks are
   assert.match(doc.getElementById('status').textContent, /2 bookmarks are waiting and will upload when you reconnect/);
 });
 
+test('settings offer Export my browser bookmarks and report the result', async () => {
+  const ctx = installGlobals(page('options.html'), { status: { ok: true, connected: true, tabName: 'T' } });
+  ctx.exportResult = { ok: true, exported: 3, queued: 0 };
+  await script('options.js');
+  await settle();
+  const doc = globalThis.document;
+
+  assert.equal(doc.getElementById('export-mine').disabled, false);
+  await doc.getElementById('export-mine').onclick();
+  assert.equal(doc.getElementById('sync-status').textContent, 'Exported 3 bookmarks to your sheet.');
+});
+
 // Popup tests come last: saveActiveTab repaints its label on a 1.5 s timer, which must
 // still find the popup page installed.
 test('on an already-saved page the popup shows the saved note and the button updates it', async () => {
@@ -269,4 +281,84 @@ test('after a fresh save the next click updates that row’s note instead of cle
   await doc.getElementById('save-tab').onclick();
   assert.equal(ctx.messages.filter((m) => m.type === 'saveTab').length, 1);
   assert.equal(ctx.messages.some((m) => m.type === 'setNote'), false, 'no accidental note wipe');
+});
+
+// --- 1.1.0 ------------------------------------------------------------------
+
+const connected = { ok: true, connected: true, needsAuth: false, profile: 'W', sheetId: 'S', tabName: 'Test', queued: 0 };
+const row = (id, note, extra = {}) => ({ id, tab: 'Test', title: `T${id}`, url: `https://${id}.example/`, note, timestamp: '2026-07-23T10:00:00+05:30', ...extra });
+
+test('the tag box is stored inside the note as #words', async () => {
+  const ctx = installGlobals(page('popup.html'), { status: connected, rows: [] });
+  await script('popup.js');
+  await settle(40);
+  const doc = globalThis.document;
+
+  doc.getElementById('note').value = 'compare prices';
+  doc.getElementById('tags').value = 'Travel, #lisbon';
+  await doc.getElementById('save-tab').onclick();
+
+  assert.equal(ctx.messages.find((m) => m.type === 'saveTab').tab.note, 'compare prices #travel #lisbon');
+  assert.equal(doc.getElementById('note').value, 'compare prices', 'the boxes show the saved text…');
+  assert.equal(doc.getElementById('tags').value, 'travel lisbon', '…and the saved tags');
+});
+
+test('a saved page shows its text and tags in their own boxes, and only a real change is written', async () => {
+  const saved = row('sample', 'for project X #Work', { url: 'https://sample.example/' });
+  const ctx = installGlobals(page('popup.html'), { status: connected, rows: [saved] });
+  ctx.savedState = true;
+  await script('popup.js');
+  await settle(40);
+  const doc = globalThis.document;
+
+  assert.equal(doc.getElementById('note').value, 'for project X');
+  assert.equal(doc.getElementById('tags').value, 'work');
+
+  await doc.getElementById('save-tab').onclick();
+  assert.equal(ctx.messages.some((m) => m.type === 'setNote'), false, 'tag case alone is not a change');
+
+  doc.getElementById('tags').value = 'work urgent';
+  await doc.getElementById('save-tab').onclick();
+  assert.equal(ctx.messages.find((m) => m.type === 'setNote').note, 'for project X #work #urgent');
+});
+
+test('the most-used tags filter the list, and used tags are offered under the tag box', async () => {
+  const rows = [row('a', '#work'), row('b', 'x #work #travel'), row('c', 'plain')];
+  installGlobals(page('popup.html'), { status: connected, rows });
+  await script('popup.js');
+  await settle(40);
+  const doc = globalThis.document;
+  const labels = (id) => doc.getElementById(id).children.map((chip) => chip.textContent);
+
+  assert.deepEqual(labels('tag-chips'), ['#work', '#travel']);
+  assert.deepEqual(labels('tag-suggest'), ['+ work', '+ travel']);
+  assert.equal(doc.getElementById('list').children.length, 3);
+
+  doc.getElementById('tag-chips').children[1].onclick();
+  assert.equal(doc.getElementById('list').children.length, 1, 'only the #travel row');
+  assert.equal(doc.getElementById('count').textContent, '1 of 3');
+
+  doc.getElementById('tag-chips').children[1].onclick();
+  assert.equal(doc.getElementById('list').children.length, 3, 'clicking the active tag clears it');
+
+  doc.getElementById('tag-suggest').children[0].onclick();
+  assert.equal(doc.getElementById('tags').value, 'work');
+  assert.deepEqual(labels('tag-suggest'), ['+ travel'], 'a tag already in the box is not offered again');
+});
+
+test('the review line appears only when asked for, and either answer dismisses it for good', async () => {
+  let ctx = installGlobals(page('popup.html'), { status: connected, rows: [] });
+  await script('popup.js');
+  await settle(40);
+  assert.equal(globalThis.document.getElementById('review').classList.contains('hidden'), true);
+
+  ctx = installGlobals(page('popup.html'), { status: { ...connected, askReview: true, browser: 'Firefox' }, rows: [] });
+  await script('popup.js');
+  await settle(40);
+  const doc = globalThis.document;
+  assert.equal(doc.getElementById('review').classList.contains('hidden'), false);
+
+  doc.getElementById('review-no').onclick();
+  assert.equal(doc.getElementById('review').classList.contains('hidden'), true);
+  assert.equal(ctx.messages.filter((m) => m.type === 'dismissReview').length, 1);
 });

@@ -42,6 +42,7 @@ function showConnected(connected, tabName = '', { needsAuth = false, lastSyncAt 
   $('sync-card').classList.toggle('waiting', !connected);
   $('sync-now').disabled = !connected;
   $('import-others').disabled = !connected;
+  $('export-mine').disabled = !connected;
 }
 
 async function refresh() {
@@ -106,7 +107,7 @@ async function connect(choice) {
     $('sheet-choices').classList.add('hidden');
     showConnected(true, result.tabName, { lastSyncAt: Date.now() });
     const imported = result.imported
-      ? ` Imported ${result.imported} existing bookmark${result.imported === 1 ? '' : 's'} into your tab.`
+      ? ` Exported ${result.imported} existing bookmark${result.imported === 1 ? '' : 's'} to your sheet.`
       : '';
     setStatus('status', `Connected.${imported}`, 'ok');
   } catch (error) {
@@ -127,6 +128,26 @@ async function syncNow() {
     setStatus(
       'sync-status',
       result.written ? `Synced ${result.written} bookmark${result.written === 1 ? '' : 's'}.` : 'Already up to date.',
+      'ok',
+    );
+  } finally {
+    button.disabled = false;
+  }
+}
+
+async function exportMine() {
+  const button = $('export-mine');
+  button.disabled = true;
+  try {
+    setStatus('sync-status', 'Reading this browser’s bookmarks…');
+    const result = await send({ type: 'exportBookmarks' });
+    if (!result?.ok) return setStatus('sync-status', result?.error ?? 'Export failed.', 'err');
+    const waiting = result.queued ? ` ${result.queued} waiting to upload.` : '';
+    setStatus(
+      'sync-status',
+      result.exported
+        ? `Exported ${result.exported} bookmark${result.exported === 1 ? '' : 's'} to your sheet.${waiting}`
+        : `Nothing new — every bookmark here is already in your sheet.${waiting}`,
       'ok',
     );
   } finally {
@@ -261,6 +282,7 @@ async function init() {
   $('open-sheet').onclick = openSheet;
   $('sync-now').onclick = syncNow;
   $('import-others').onclick = importFromSheet;
+  $('export-mine').onclick = exportMine;
   $('reset').onclick = reset;
   $('report-issue').onclick = reportIssue;
   $('copy-diag').onclick = copyDiagnostics;

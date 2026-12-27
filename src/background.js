@@ -1,4 +1,4 @@
-import { SHEET_NAME } from './config.js';
+import { SHEET_NAME, UNINSTALL_FORM_URL } from './config.js';
 import { AuthError, getToken, invalidateToken, rememberAccount } from './lib/auth.js';
 import { api, detectBrowser, detectOs, flattenTree, folderPathOf, isSyncable } from './lib/browser.js';
 import {
@@ -15,12 +15,15 @@ import {
   sheetExists,
   SheetsError,
 } from './lib/sheets.js';
+import { searchRows } from './lib/search.js';
 import * as store from './lib/store.js';
 
 const SYNC_ALARM = 'sync';
 const FLUSH_DEBOUNCE_MS = 1500;
 const CACHE_TTL_MS = 60_000;
 const IMPORT_FOLDER = 'SheetBookmark';
+const REVIEW_AFTER_SAVES = 20;
+const REVIEW_AFTER_MS = 7 * 24 * 3600e3;
 const OFFLINE_MESSAGE = 'You appear to be offline — changes are queued and will sync automatically.';
 
 /** Interval modes run a standing alarm; instant mode schedules one only while the queue is non-empty. */
@@ -210,7 +213,7 @@ async function unlearnDeletedRows(seen, hits) {
 }
 
 /** Adds every not-yet-seen candidate to the queue. Returns how many were new. */
-async function record(candidates, { verify = false } = {}) {
+async function record(candidates, { verify = false, count = false } = {}) {
   const result = await withLock(async () => {
     const seen = await store.getSeen();
 
@@ -236,6 +239,8 @@ async function record(candidates, { verify = false } = {}) {
     return { added: rows.length, skipped: candidates.length - rows.length, rows };
   });
 
+  if (count && result.added) await store.countSaves(result.added);
+
   await updateBadge();
   await updateRetryAlarm();
   return result;
@@ -259,8 +264,10 @@ async function flush({ interactive = false } = {}) {
     // Append in chunks, removing each chunk from the queue AS IT LANDS. If a later
     // chunk fails, the retry re-appends only the rows that never made it — no dup (F2).
     let landed = 0; // survives callSheets' 401 retry, so finished chunks are never re-sent
+    let ownTitle = '';
     await callSheets(async (token) => {
       const title = await ensureOwnTabLive(token);
+      ownTitle = title;
       for (let i = landed; i < pending.length; i += 500) {
         const chunk = pending.slice(i, i + 500);
         await appendRows(token, sheetId, title, chunk);
@@ -288,7 +295,7 @@ async function flush({ interactive = false } = {}) {
     }, { interactive });
 
     await store.setSettings({ lastSyncAt: Date.now() });
-    await store.setCache([]);
+    await store.addToCache(pending.map((row) => ({ ...row, tab: ownTitle })));
     await setNeedsAuth(false);
     await updateRetryAlarm();
     return { ok: true, written: pending.length };
@@ -335,6 +342,10 @@ async function updateRetryAlarm() {
 async function handleStatus() {
   const [settings, { browser }, queue] = await Promise.all([store.getSettings(), environment(), store.getQueue()]);
   const { sheetId, profileLabel, needsAuth, syncMode, lastSyncAt, tabName } = settings;
+  const { saveCount, firstUsedAt, reviewDismissed } = settings;
+  // Asked once, and only of people who have really used it: 20 saves over at least a week.
+  const askReview =
+    !reviewDismissed && saveCount >= REVIEW_AFTER_SAVES && firstUsedAt > 0 && Date.now() - firstUsedAt >= REVIEW_AFTER_MS;
 
   return {
     ok: true,
@@ -347,6 +358,7 @@ async function handleStatus() {
     syncMode,
     lastSyncAt,
     queued: queue.length,
+    askReview,
   };
 }
 
@@ -361,7 +373,7 @@ async function handleSaveTab({ tab }) {
       note: (tab.note ?? '').slice(0, 500),
       source: 'toolbar',
     },
-  ], { verify: true });
+  ], { verify: true, count: true });
   if (!added) return { ok: true, deduped: true };
 
   let result;
@@ -380,14 +392,10 @@ async function handleSaveTab({ tab }) {
   }
 
   // Hand the row back (tagged like cached rows) so the popup can show it on top
-  // instantly, and keep the cache consistent without a network re-read.
+  // instantly. The flush already added it to the cache, without making a partial cache
+  // look complete — the popup must never show ONLY this bookmark (F7).
   const { tabName } = await store.getSettings();
-  const row = { ...rows[0], tab: tabName };
-  const cache = await store.getCache();
-  // Only prepend if the cache still holds the real list; a flush wipes it to [],
-  // and reseeding [row] would make the popup show ONLY this bookmark for 60s (F7).
-  if (cache?.rows?.length) await store.setCache([row, ...cache.rows]);
-  return { ...result, row };
+  return { ...result, row: { ...rows[0], tab: tabName } };
 }
 
 const flattenTabs = (tabs) => tabs.flatMap((tab) => tab.rows.map((row) => ({ ...row, tab: tab.title })));
@@ -428,10 +436,14 @@ async function handleListRows({ force }) {
   return { ok: true, rows };
 }
 
-/** One-time upload of the existing bookmark tree. Returns how many rows were new. */
-async function importExistingBookmarks() {
+/**
+ * Browser → sheet: copies the browser's own bookmark tree into this install's tab. Runs
+ * once on connect, and again whenever the user presses "Export my browser bookmarks"
+ * (`force`). Pages already in the tab are skipped. Returns how many rows were new.
+ */
+async function exportBrowserBookmarks({ force = false } = {}) {
   const { importDone } = await store.getSettings();
-  if (importDone) return 0;
+  if (importDone && !force) return 0;
 
   const candidates = flattenTree(await api.bookmarks.getTree()).map((bookmark) => ({
     title: bookmark.title,
@@ -503,7 +515,7 @@ async function handleConnect({ choice } = {}) {
   await setNeedsAuth(false);
   let imported = 0;
   try {
-    imported = await importExistingBookmarks();
+    imported = await exportBrowserBookmarks();
   } catch (error) {
     await store.logError('connect-import', error); // connected fine; the import just queued
   }
@@ -654,6 +666,15 @@ const HANDLERS = {
   syncNow: handleSyncNow,
   setSync: handleSetSync,
   importFromSheet: handleImportFromSheet,
+  exportBookmarks: async () => {
+    if (!(await store.isConnected())) return { ok: false, error: 'Not connected' };
+    const exported = await exportBrowserBookmarks({ force: true });
+    return { ok: true, exported, queued: (await store.getQueue()).length };
+  },
+  dismissReview: async () => {
+    await store.setSettings({ reviewDismissed: true });
+    return { ok: true };
+  },
   authorize: async () => {
     await getToken({ interactive: true });
     // Signed in is not enough: prove this account can really open the sheet.
@@ -703,11 +724,75 @@ api.bookmarks.onCreated.addListener(async (_id, node) => {
       folder: await folderPathOf(node.parentId),
       source: 'native',
     },
-  ], { verify: true });
+  ], { verify: true, count: true });
 
   // Interval and manual modes leave the row queued for the alarm or the Sync button.
   if (added && syncMode === 'instant') scheduleFlush();
 });
+
+// --- Address-bar search ("sb" + words) --------------------------------------
+
+/** Everything this browser knows locally: rows still waiting to upload, then the sheet copy. */
+async function searchableRows() {
+  const [cache, queue, { tabName }] = await Promise.all([store.getCache(), store.getQueue(), store.getSettings()]);
+  return [...queue.map((row) => ({ ...row, tab: tabName })), ...(cache?.rows ?? [])];
+}
+
+const hostOf = (url) => {
+  try {
+    return new URL(url).hostname.replace(/^www\./, '');
+  } catch {
+    return '';
+  }
+};
+
+// Chromium reads suggestion text as XML and rejects a stray "&" or "<"; Firefox shows it as written.
+const IS_FIREFOX = typeof api.runtime.getBrowserInfo === 'function';
+const omniboxText = (text) =>
+  IS_FIREFOX ? text : text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+async function openFromAddressBar(url, disposition) {
+  if (disposition === 'currentTab') await api.tabs.update({ url });
+  else await api.tabs.create({ url, active: disposition !== 'newBackgroundTab' });
+}
+
+if (api.omnibox) {
+  api.omnibox.setDefaultSuggestion({ description: 'Search your saved links: type a few words, or #tag' });
+
+  api.omnibox.onInputChanged.addListener(async (text, suggest) => {
+    try {
+      const rows = searchRows(await searchableRows(), text, 6);
+      suggest(
+        rows.map((row) => ({
+          content: row.url,
+          description: omniboxText([row.title || row.url, hostOf(row.url)].filter(Boolean).join(' — ')),
+        })),
+      );
+    } catch (error) {
+      store.logError('address-bar', error);
+    }
+  });
+
+  api.omnibox.onInputEntered.addListener(async (text, disposition) => {
+    try {
+      // A chosen suggestion arrives as its URL; plain words open the best match, or the sheet.
+      let url = isSyncable(text) ? text : searchRows(await searchableRows(), text, 1)[0]?.url;
+      if (!url) {
+        const { sheetId } = await store.getSettings();
+        if (!sheetId) return;
+        url = `https://docs.google.com/spreadsheets/d/${sheetId}`;
+      }
+      if (isSyncable(url)) await openFromAddressBar(url, disposition);
+    } catch (error) {
+      store.logError('address-bar', error);
+    }
+  });
+}
+
+/** Asks "why?" when the extension is removed — only if the publisher set a form address. */
+function setUninstallForm() {
+  if (UNINSTALL_FORM_URL) api.runtime.setUninstallURL?.(UNINSTALL_FORM_URL);
+}
 
 api.alarms.onAlarm.addListener((alarm) => {
   if (alarm.name !== SYNC_ALARM) return;
@@ -723,10 +808,12 @@ globalThis.addEventListener?.('unhandledrejection', (event) => {
 });
 
 api.runtime.onStartup.addListener(() => {
+  setUninstallForm();
   configureAlarm().catch(() => {});
 });
 
 api.runtime.onInstalled.addListener(async (details) => {
+  setUninstallForm();
   await configureAlarm();
   if (details.reason === 'install' && !(await store.isConnected())) {
     await api.runtime.openOptionsPage();
