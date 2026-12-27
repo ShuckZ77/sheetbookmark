@@ -7,7 +7,7 @@
 - Saves the page you are on with one click, a keyboard shortcut (Alt+Shift+S) or Ctrl+D / Cmd+D, as one row: title, address, folder, note, time and browser.
 - Saves a link without opening it from the right-click menu, and saves every open tab in the window at once, tagged with the date.
 - Finds saved links from the address bar: type "sb", a space and a few words or a #tag. It searches a copy on the device, so it works offline.
-- Keeps one Google Sheet per Google account. Chrome, Firefox and Edge each write to their own tab. It also runs on Brave and Vivaldi.
+- Keeps one Google Sheet per Google account. Chrome, Firefox and Edge each write to their own tab. It also runs on Brave and Vivaldi (installed from the Chrome Web Store) and on LibreWolf (installed from Firefox Add-ons). Opera and other Chromium-based or Firefox-based browsers should work but are not tested yet.
 - The popup searches the links saved from every browser.
 - Every link can carry a note and tags. The note is pre-filled from the text highlighted on the page; tags are stored in the note as #words, so the sheet's columns do not change.
 - Suggests tags for a new page from the user's own earlier tags on the same site and the site's name. This uses no AI and no network.
@@ -38,6 +38,7 @@ Current version: 2.0.0. Release notes in plain words: https://shuckz77.github.io
 - Save bookmarks to a Google Sheet: https://shuckz77.github.io/sheetbookmark/save-bookmarks-to-google-sheets.html
 - Save all open tabs to a spreadsheet: https://shuckz77.github.io/sheetbookmark/save-open-tabs-to-google-sheets.html
 - Pocket alternative: https://shuckz77.github.io/sheetbookmark/pocket-alternative.html
+- Install in Brave, Vivaldi, LibreWolf, Opera and other browsers: https://shuckz77.github.io/sheetbookmark/install-in-brave-vivaldi-librewolf.html
 - Everything in one text file: https://shuckz77.github.io/sheetbookmark/llms-full.txt
 
 ## Links
@@ -118,7 +119,7 @@ Full policy: Privacy policy · Verify every claim yourself — the code is open.
 
 Everything you would want to know before you rely on it every day.
 
-Works in | Chrome, Microsoft Edge and Firefox. Also Brave and Vivaldi, installed from the Chrome Web Store.
+Works in | Chrome, Microsoft Edge and Firefox. Also Brave and Vivaldi (from the Chrome Web Store) and LibreWolf (from Firefox Add-ons). All browsers and how to install.
 
 Price | Free. There is no paid plan.
 
@@ -159,6 +160,8 @@ Short, step-by-step answers to the things people search for.
 - Save bookmarks to a Google SheetOne-click saving with notes and tags, and four ways to do it.
 
 - Save all open tabs to a spreadsheetSave the whole window, close it, and find the list later by date.
+
+- Install in Brave, Vivaldi, LibreWolf and othersWhich store to use for each browser, what was tested, and the one setting LibreWolf needs.
 
 - A Pocket alternative you ownWhat a sheet replaces, what it does not, and what to do with an old export.
 
@@ -465,6 +468,100 @@ A: Raindrop.io is a polished hosted service with apps for every device and a pai
 
 Q: Can I use it without a Google account?
 A: No. The sheet lives in Google Drive, so a Google account is needed.
+
+---
+
+# Guide: Install SheetBookmark in Brave, Vivaldi, LibreWolf and other browsers
+Source: https://shuckz77.github.io/sheetbookmark/install-in-brave-vivaldi-librewolf.html
+
+SheetBookmark › Guides
+
+## Install SheetBookmark in Brave, Vivaldi, LibreWolf and other browsers
+
+SheetBookmark is published in three stores, and those three cover far more than three browsers. Any browser built on Chromium can install from the Chrome Web Store, and any browser built on Firefox can install from Firefox Add-ons. This page says which ones we have tested, and the one setting that some privacy browsers need.
+
+Short answer: Brave, Vivaldi, Opera, Arc and other Chromium browsers install SheetBookmark from the Chrome Web Store. LibreWolf, Waterfox, Zen and other Firefox-based browsers install it from Firefox Add-ons. Brave, Vivaldi and LibreWolf are tested. LibreWolf needs one cookie exception for Google to stay signed in.
+
+### Which browser, which store
+
+Browser | Install from | Status
+
+Chrome | Chrome Web Store | Supported
+
+Microsoft Edge | Edge Add-ons | Supported
+
+Firefox | Firefox Add-ons | Supported
+
+Brave | Chrome Web Store | Tested
+
+Vivaldi | Chrome Web Store | Tested
+
+LibreWolf | Firefox Add-ons | Tested. Needs one setting, see below
+
+Opera, Arc, Chromium and other Chromium-based browsers | Chrome Web Store | Not tested yet. Needs Chromium 113 or newer
+
+Waterfox, Zen, Floorp and other Firefox-based browsers | Firefox Add-ons | Not tested yet. Needs a Firefox 140 base or newer
+
+Safari, and any browser on a phone | — | Not supported
+
+“Tested” means we ran the extension in that browser through connecting, saving, renewing sign-in and restarting. “Not tested yet” means it should work because the browser shares the same engine, but nobody on the project has tried it. If you do, tell us how it went.
+
+### Brave
+
+- Open the Chrome Web Store page in Brave and click Add to Brave.
+
+- Click the puzzle icon in the toolbar and pin SheetBookmark.
+
+- Click the SheetBookmark button, then Connect Google Sheets, and choose your Google account.
+
+Brave’s Shields do not need to be changed. The extension names this browser’s tab in your sheet by what it can detect. If the tab says “Chrome”, open the extension’s settings and type your own name, for example “Brave — Home”.
+
+### Vivaldi
+
+- Open the Chrome Web Store page in Vivaldi and click Add to Chrome. Vivaldi installs it for itself.
+
+- Click the extensions button at the end of the address bar and choose SheetBookmark, or pin it.
+
+- Click Connect Google Sheets and choose your Google account.
+
+Vivaldi presents itself to websites as Chrome, so the tab in your sheet may be named “Chrome”. To change it, open the extension’s settings and type your own name for this browser, for example “Vivaldi — Home”.
+
+### LibreWolf
+
+- Open the Firefox Add-ons page in LibreWolf and click Add to Firefox.
+
+- Click Connect Google Sheets and choose your Google account.
+
+- Let Google keep its sign-in cookie: open Settings → Privacy & Security → Cookies and Site Data → Manage Exceptions, enter https://accounts.google.com, click Allow, then Save Changes.
+
+Step 3 matters. LibreWolf deletes all cookies each time it closes, so Google forgets you and the extension has to ask you to connect again after every restart. With the exception in place it stays connected. If you skip it, nothing is lost: links you save while signed out wait on your computer and upload when you connect.
+
+If the tab in your sheet is named “Firefox” and you also use Firefox, type your own name for this browser in the extension’s settings, for example “LibreWolf — Home”.
+
+### Opera and other Chromium browsers
+
+Open the Chrome Web Store page and install from there. Opera, Arc and plain Chromium can all install Chrome extensions. We have not tested these ourselves yet, so if sign-in or saving misbehaves, please report it with the browser’s name and version.
+
+### Using several browsers together
+
+Connect the same Google account in each browser. They all find the same spreadsheet, and each one writes to its own tab. The popup and the address-bar search in any of them cover the links from all of them. If two browsers end up with the same tab name, give one of them its own name in the settings.
+
+### Common questions
+
+Q: Is there a separate version for Brave or Vivaldi?
+A: No. Brave and Vivaldi run the same extension as Chrome, installed from the Chrome Web Store, and it updates the same way.
+
+Q: Why does LibreWolf ask me to connect after every restart?
+A: LibreWolf deletes cookies when it closes, so Google no longer knows you are signed in. Add an exception that allows cookies for accounts.google.com and it stays connected.
+
+Q: Does it work in Opera?
+A: It should, because Opera can install extensions from the Chrome Web Store, but we have not tested it yet.
+
+Q: Does it work on my phone?
+A: No. The extension is for desktop browsers. You can open and edit your sheet in the Google Sheets app on any phone.
+
+Q: Does it work in Safari?
+A: No. There is no Safari version.
 
 ---
 

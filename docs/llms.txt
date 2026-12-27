@@ -7,7 +7,7 @@
 - Saves the page you are on with one click, a keyboard shortcut (Alt+Shift+S) or Ctrl+D / Cmd+D, as one row: title, address, folder, note, time and browser.
 - Saves a link without opening it from the right-click menu, and saves every open tab in the window at once, tagged with the date.
 - Finds saved links from the address bar: type "sb", a space and a few words or a #tag. It searches a copy on the device, so it works offline.
-- Keeps one Google Sheet per Google account. Chrome, Firefox and Edge each write to their own tab. It also runs on Brave and Vivaldi.
+- Keeps one Google Sheet per Google account. Chrome, Firefox and Edge each write to their own tab. It also runs on Brave and Vivaldi (installed from the Chrome Web Store) and on LibreWolf (installed from Firefox Add-ons). Opera and other Chromium-based or Firefox-based browsers should work but are not tested yet.
 - The popup searches the links saved from every browser.
 - Every link can carry a note and tags. The note is pre-filled from the text highlighted on the page; tags are stored in the note as #words, so the sheet's columns do not change.
 - Suggests tags for a new page from the user's own earlier tags on the same site and the site's name. This uses no AI and no network.
@@ -38,6 +38,7 @@ Current version: 2.0.0. Release notes in plain words: https://shuckz77.github.io
 - Save bookmarks to a Google Sheet: https://shuckz77.github.io/sheetbookmark/save-bookmarks-to-google-sheets.html
 - Save all open tabs to a spreadsheet: https://shuckz77.github.io/sheetbookmark/save-open-tabs-to-google-sheets.html
 - Pocket alternative: https://shuckz77.github.io/sheetbookmark/pocket-alternative.html
+- Install in Brave, Vivaldi, LibreWolf, Opera and other browsers: https://shuckz77.github.io/sheetbookmark/install-in-brave-vivaldi-librewolf.html
 - Everything in one text file: https://shuckz77.github.io/sheetbookmark/llms-full.txt
 
 ## Links

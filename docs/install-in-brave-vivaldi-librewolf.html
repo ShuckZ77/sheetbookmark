@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="color-scheme" content="light" />
+<title>Install SheetBookmark in Brave, Vivaldi, LibreWolf and other browsers</title>
+<meta name="description" content="SheetBookmark works beyond Chrome, Firefox and Edge. How to install it in Brave, Vivaldi, LibreWolf, Opera and other Chromium or Firefox based browsers, and what was tested." />
+<link rel="canonical" href="https://shuckz77.github.io/sheetbookmark/install-in-brave-vivaldi-librewolf.html" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="SheetBookmark" />
+<meta property="og:title" content="Install SheetBookmark in Brave, Vivaldi, LibreWolf and other browsers" />
+<meta property="og:description" content="SheetBookmark works beyond Chrome, Firefox and Edge. How to install it in Brave, Vivaldi, LibreWolf, Opera and other Chromium or Firefox based browsers, and what was tested." />
+<meta property="og:url" content="https://shuckz77.github.io/sheetbookmark/install-in-brave-vivaldi-librewolf.html" />
+<meta property="og:image" content="https://shuckz77.github.io/sheetbookmark/preview.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" type="image/svg+xml" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><path fill="%23047857" d="M13 4h22a2.5 2.5 0 0 1 2.5 2.5V44l-13.5-9L10.5 44V6.5A2.5 2.5 0 0 1 13 4z"/></svg>' />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Article","headline":"Install SheetBookmark in Brave, Vivaldi, LibreWolf and other browsers","description":"SheetBookmark works beyond Chrome, Firefox and Edge. How to install it in Brave, Vivaldi, LibreWolf, Opera and other Chromium or Firefox based browsers, and what was tested.","dateModified":"2026-12-27","datePublished":"2026-12-27","mainEntityOfPage":"https://shuckz77.github.io/sheetbookmark/install-in-brave-vivaldi-librewolf.html","image":"https://shuckz77.github.io/sheetbookmark/img/sheet.png","author":{"@type":"Person","name":"ShuckZ77","url":"https://github.com/ShuckZ77"}}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is there a separate version for Brave or Vivaldi?","acceptedAnswer":{"@type":"Answer","text":"No. Brave and Vivaldi run the same extension as Chrome, installed from the Chrome Web Store, and it updates the same way."}},{"@type":"Question","name":"Why does LibreWolf ask me to connect after every restart?","acceptedAnswer":{"@type":"Answer","text":"LibreWolf deletes cookies when it closes, so Google no longer knows you are signed in. Add an exception that allows cookies for accounts.google.com and it stays connected."}},{"@type":"Question","name":"Does it work in Opera?","acceptedAnswer":{"@type":"Answer","text":"It should, because Opera can install extensions from the Chrome Web Store, but we have not tested it yet."}},{"@type":"Question","name":"Does it work on my phone?","acceptedAnswer":{"@type":"Answer","text":"No. The extension is for desktop browsers. You can open and edit your sheet in the Google Sheets app on any phone."}},{"@type":"Question","name":"Does it work in Safari?","acceptedAnswer":{"@type":"Answer","text":"No. There is no Safari version."}}]}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"SheetBookmark","item":"https://shuckz77.github.io/sheetbookmark/"},{"@type":"ListItem","position":2,"name":"Install in Brave, Vivaldi, LibreWolf and others","item":"https://shuckz77.github.io/sheetbookmark/install-in-brave-vivaldi-librewolf.html"}]}
+</script>
+<style>
+:root{
+  --paper:#fdfcf9; --card:#ffffff;
+  --ink:#1a2d4f; --ink-soft:#51617d; --ink-faint:#5f6e88;
+  --blue:#1d4ed8; --blue-soft:#eaf0fd;
+  --green:#047857; --green-soft:#e8f5ef;
+  --line:rgba(26,45,79,.09); --line-strong:rgba(26,45,79,.18);
+  --grid:rgba(26,45,79,.05);
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{
+  font:16px/1.68 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);
+  background:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px),var(--paper);
+  background-size:32px 32px,32px 32px,auto;
+}
+.wrap{max-width:760px;margin:0 auto;padding:0 24px}
+a{color:var(--blue);text-decoration:none}
+a:hover{text-decoration:underline}
+h1,h2{font-family:var(--serif);font-weight:600;letter-spacing:-.01em}
+nav{position:sticky;top:0;z-index:10;background:rgba(253,252,249,.9);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.nav-inner{max-width:1020px;display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:13px;padding-bottom:13px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;color:var(--ink)}
+.brand:hover{text-decoration:none}
+.brand svg{width:25px;height:25px;color:var(--green)}
+.nav-links{display:flex;align-items:center;gap:22px;font-size:14.5px;font-weight:500}
+.nav-links a{color:var(--ink-soft)}
+.nav-links a:hover{color:var(--blue);text-decoration:none}
+@media(max-width:680px){.nav-links{flex:1;min-width:0;gap:16px;overflow-x:auto;white-space:nowrap;scrollbar-width:none;font-size:13.5px}.nav-links::-webkit-scrollbar{display:none}}
+header{padding:48px 0 0}
+.crumb{font-size:13.5px;color:var(--ink-faint);margin-bottom:14px}
+.crumb a{color:var(--ink-faint)}
+h1{font-size:clamp(28px,4.2vw,40px);line-height:1.15}
+.lead{color:var(--ink-soft);font-size:17.5px;margin:16px 0 0}
+.answer{margin:26px 0 0;padding:16px 20px;background:var(--green-soft);border-left:3px solid var(--green);border-radius:0 9px 9px 0;font-size:15.5px}
+.answer b{color:var(--green)}
+.shot{display:block;width:100%;max-width:560px;height:auto;margin:30px auto 0;border-radius:14px;box-shadow:0 16px 40px rgba(4,60,45,.2)}
+h2{font-size:25px;line-height:1.25;margin:46px 0 14px}
+main p,main ul,main ol{margin:0 0 14px}
+main ul,main ol{padding-left:22px}
+main li{margin-bottom:7px}
+code{font:13.5px ui-monospace,Consolas,monospace;background:var(--blue-soft);padding:2px 6px;border-radius:5px}
+.steps{list-style:none;padding:0;counter-reset:step}
+.steps li{counter-increment:step;position:relative;background:var(--card);border:1px solid var(--line-strong);border-radius:10px;padding:15px 20px 15px 62px;margin-bottom:10px}
+.steps li::before{content:counter(step);position:absolute;left:18px;top:15px;width:28px;height:28px;border-radius:50%;background:var(--green);color:#fff;font-weight:700;font-size:14px;display:grid;place-items:center}
+.steps b.t{display:block;font-size:16px}
+.steps span{color:var(--ink-soft);font-size:15px}
+.table-wrap{overflow-x:auto;margin:0 0 14px;border:1px solid var(--line-strong);border-radius:10px;background:var(--card)}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{text-align:left;padding:10px 16px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+th{font-size:12.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-faint)}
+details{background:var(--card);border:1px solid var(--line);border-radius:9px;padding:15px 20px;margin-bottom:9px}
+summary{cursor:pointer;font-weight:600;font-size:15.5px;list-style:none;display:flex;justify-content:space-between;gap:12px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";color:var(--blue);font-weight:700}
+details[open] summary::after{content:"–"}
+details p{margin:10px 0 0;font-size:14.5px;color:var(--ink-soft)}
+summary:focus-visible,a:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.get{margin:44px 0 0;padding:24px;background:var(--card);border:1px solid var(--green);border-radius:12px;box-shadow:0 12px 30px rgba(4,120,87,.1)}
+.get h2{margin:0 0 6px;font-size:22px}
+.get p{color:var(--ink-soft);margin:0 0 16px}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.btn{display:inline-block;background:var(--green);color:#fff;font-weight:650;font-size:15px;padding:11px 18px;border-radius:9px}
+.btn:hover{text-decoration:none;background:#036249}
+.btn.alt{background:none;color:var(--ink);border:1px solid var(--line-strong)}
+.btn.alt:hover{background:none;border-color:var(--blue);color:var(--blue)}
+.more{list-style:none;padding:0}
+.more li{margin-bottom:6px}
+footer{border-top:1px solid var(--line);margin-top:56px;padding:26px 0 38px;font-size:14px;color:var(--ink-faint)}
+footer a{margin-right:16px;white-space:nowrap}
+footer div div{margin-top:8px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<nav><div class="wrap nav-inner">
+  <a class="brand" href="./"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="currentColor" d="M13 4h22a2.5 2.5 0 0 1 2.5 2.5V44l-13.5-9L10.5 44V6.5A2.5 2.5 0 0 1 13 4z"/><g fill="#fdfcf9"><rect x="16.5" y="10" width="6.5" height="6.5" rx="1.2"/><rect x="25.5" y="10" width="6.5" height="6.5" rx="1.2"/><rect x="16.5" y="19" width="6.5" height="6.5" rx="1.2"/><rect x="25.5" y="19" width="6.5" height="6.5" rx="1.2"/></g></svg>SheetBookmark</a>
+  <div class="nav-links"><a href="./">Home</a><a href="./#try">Try it</a><a href="./#guides">Guides</a><a href="changelog.html">What’s new</a><a href="compare.html">Compare</a><a href="https://github.com/ShuckZ77/sheetbookmark">GitHub</a></div>
+</div></nav>
+
+<header class="wrap">
+  <p class="crumb"><a href="./">SheetBookmark</a> › Guides</p>
+  <h1>Install SheetBookmark in Brave, Vivaldi, LibreWolf and other browsers</h1>
+  <p class="lead">SheetBookmark is published in three stores, and those three cover far more than three browsers. Any browser built on Chromium can install from the Chrome Web Store, and any browser built on Firefox can install from Firefox Add-ons. This page says which ones we have tested, and the one setting that some privacy browsers need.</p>
+  <p class="answer"><b>Short answer:</b> Brave, Vivaldi, Opera, Arc and other Chromium browsers install SheetBookmark from the Chrome Web Store. LibreWolf, Waterfox, Zen and other Firefox-based browsers install it from Firefox Add-ons. Brave, Vivaldi and LibreWolf are tested. LibreWolf needs one cookie exception for Google to stay signed in.</p>
+</header>
+
+<div class="wrap"><img class="shot" src="img/sheet.png" width="810" height="800" alt="Several browsers each write to their own tab in one Google Sheet of saved bookmarks" /></div>
+
+<main class="wrap">
+  <h2>Which browser, which store</h2>
+  <div class="table-wrap"><table>
+<tr><th>Browser</th><th>Install from</th><th>Status</th></tr>
+<tr><td>Chrome</td><td><a href="https://chromewebstore.google.com/detail/fcbldfnjpjfapdpoejhfecaghgjaninh">Chrome Web Store</a></td><td>Supported</td></tr>
+<tr><td>Microsoft Edge</td><td><a href="https://microsoftedge.microsoft.com/addons/detail/sheetbookmark/fjadhifmdkopfimmeedolddpaihkfhdc">Edge Add-ons</a></td><td>Supported</td></tr>
+<tr><td>Firefox</td><td><a href="https://addons.mozilla.org/en-US/firefox/addon/sheetbookmark/">Firefox Add-ons</a></td><td>Supported</td></tr>
+<tr><td>Brave</td><td><a href="https://chromewebstore.google.com/detail/fcbldfnjpjfapdpoejhfecaghgjaninh">Chrome Web Store</a></td><td>Tested</td></tr>
+<tr><td>Vivaldi</td><td><a href="https://chromewebstore.google.com/detail/fcbldfnjpjfapdpoejhfecaghgjaninh">Chrome Web Store</a></td><td>Tested</td></tr>
+<tr><td>LibreWolf</td><td><a href="https://addons.mozilla.org/en-US/firefox/addon/sheetbookmark/">Firefox Add-ons</a></td><td>Tested. Needs one setting, see below</td></tr>
+<tr><td>Opera, Arc, Chromium and other Chromium-based browsers</td><td><a href="https://chromewebstore.google.com/detail/fcbldfnjpjfapdpoejhfecaghgjaninh">Chrome Web Store</a></td><td>Not tested yet. Needs Chromium 113 or newer</td></tr>
+<tr><td>Waterfox, Zen, Floorp and other Firefox-based browsers</td><td><a href="https://addons.mozilla.org/en-US/firefox/addon/sheetbookmark/">Firefox Add-ons</a></td><td>Not tested yet. Needs a Firefox 140 base or newer</td></tr>
+<tr><td>Safari, and any browser on a phone</td><td>—</td><td>Not supported</td></tr>
+</table></div>
+<p>“Tested” means we ran the extension in that browser through connecting, saving, renewing sign-in and restarting. “Not tested yet” means it should work because the browser shares the same engine, but nobody on the project has tried it. If you do, <a href="https://github.com/ShuckZ77/sheetbookmark/issues/new/choose">tell us how it went</a>.</p>
+  <h2>Brave</h2>
+  <ol>
+<li>Open the <a href="https://chromewebstore.google.com/detail/fcbldfnjpjfapdpoejhfecaghgjaninh">Chrome Web Store page</a> in Brave and click <b>Add to Brave</b>.</li>
+<li>Click the puzzle icon in the toolbar and pin SheetBookmark.</li>
+<li>Click the SheetBookmark button, then <b>Connect Google Sheets</b>, and choose your Google account.</li>
+</ol>
+<p>Brave’s Shields do not need to be changed. The extension names this browser’s tab in your sheet by what it can detect. If the tab says “Chrome”, open the extension’s settings and type your own name, for example “Brave — Home”.</p>
+  <h2>Vivaldi</h2>
+  <ol>
+<li>Open the <a href="https://chromewebstore.google.com/detail/fcbldfnjpjfapdpoejhfecaghgjaninh">Chrome Web Store page</a> in Vivaldi and click <b>Add to Chrome</b>. Vivaldi installs it for itself.</li>
+<li>Click the extensions button at the end of the address bar and choose SheetBookmark, or pin it.</li>
+<li>Click <b>Connect Google Sheets</b> and choose your Google account.</li>
+</ol>
+<p>Vivaldi presents itself to websites as Chrome, so the tab in your sheet may be named “Chrome”. To change it, open the extension’s settings and type your own name for this browser, for example “Vivaldi — Home”.</p>
+  <h2>LibreWolf</h2>
+  <ol>
+<li>Open the <a href="https://addons.mozilla.org/en-US/firefox/addon/sheetbookmark/">Firefox Add-ons page</a> in LibreWolf and click <b>Add to Firefox</b>.</li>
+<li>Click <b>Connect Google Sheets</b> and choose your Google account.</li>
+<li>Let Google keep its sign-in cookie: open <b>Settings → Privacy &amp; Security → Cookies and Site Data → Manage Exceptions</b>, enter <code>https://accounts.google.com</code>, click <b>Allow</b>, then <b>Save Changes</b>.</li>
+</ol>
+<p>Step 3 matters. LibreWolf deletes all cookies each time it closes, so Google forgets you and the extension has to ask you to connect again after every restart. With the exception in place it stays connected. If you skip it, nothing is lost: links you save while signed out wait on your computer and upload when you connect.</p>
+<p>If the tab in your sheet is named “Firefox” and you also use Firefox, type your own name for this browser in the extension’s settings, for example “LibreWolf — Home”.</p>
+  <h2>Opera and other Chromium browsers</h2>
+  <p>Open the <a href="https://chromewebstore.google.com/detail/fcbldfnjpjfapdpoejhfecaghgjaninh">Chrome Web Store page</a> and install from there. Opera, Arc and plain Chromium can all install Chrome extensions. We have not tested these ourselves yet, so if sign-in or saving misbehaves, please <a href="https://github.com/ShuckZ77/sheetbookmark/issues/new/choose">report it</a> with the browser’s name and version.</p>
+  <h2>Using several browsers together</h2>
+  <p>Connect the same Google account in each browser. They all find the same spreadsheet, and each one writes to its own tab. The popup and the address-bar search in any of them cover the links from all of them. If two browsers end up with the same tab name, give one of them its own name in the settings.</p>
+
+  <section id="faq">
+  <h2>Common questions</h2>
+  <details><summary>Is there a separate version for Brave or Vivaldi?</summary><p>No. Brave and Vivaldi run the same extension as Chrome, installed from the Chrome Web Store, and it updates the same way.</p></details>
+  <details><summary>Why does LibreWolf ask me to connect after every restart?</summary><p>LibreWolf deletes cookies when it closes, so Google no longer knows you are signed in. Add an exception that allows cookies for accounts.google.com and it stays connected.</p></details>
+  <details><summary>Does it work in Opera?</summary><p>It should, because Opera can install extensions from the Chrome Web Store, but we have not tested it yet.</p></details>
+  <details><summary>Does it work on my phone?</summary><p>No. The extension is for desktop browsers. You can open and edit your sheet in the Google Sheets app on any phone.</p></details>
+  <details><summary>Does it work in Safari?</summary><p>No. There is no Safari version.</p></details>
+  </section>
+
+  <div class="get">
+    <h2>Get SheetBookmark</h2>
+    <p>Free and open source. No account besides your Google account, no server, no tracking.</p>
+    <div class="btns">
+      <a class="btn" href="https://chromewebstore.google.com/detail/fcbldfnjpjfapdpoejhfecaghgjaninh">Add to Chrome</a>
+      <a class="btn" href="https://addons.mozilla.org/en-US/firefox/addon/sheetbookmark/">Add to Firefox</a>
+      <a class="btn" href="https://microsoftedge.microsoft.com/addons/detail/sheetbookmark/fjadhifmdkopfimmeedolddpaihkfhdc">Add to Edge</a>
+      <a class="btn alt" href="./#try">Try the demo first</a>
+    </div>
+  </div>
+
+  <h2>More guides</h2>
+  <ul class="more">
+    <li><a href="export-chrome-bookmarks-to-google-sheets.html">How to export Chrome bookmarks to Google Sheets, Excel or CSV</a></li>
+    <li><a href="save-bookmarks-to-google-sheets.html">How to save bookmarks to a Google Sheet</a></li>
+    <li><a href="save-open-tabs-to-google-sheets.html">How to save all open tabs to a Google Sheet</a></li>
+    <li><a href="pocket-alternative.html">A free Pocket alternative that keeps links in your own Drive</a></li>
+    <li><a href="compare.html">SheetBookmark compared with Raindrop.io, floccus, Pocket and browser sync</a></li>
+  </ul>
+</main>
+
+<footer><div class="wrap">
+  <span>SheetBookmark — no server, no tracking, your sheet. Updated 2026-12-27.</span>
+  <div>
+    <a href="./">Home</a><a href="changelog.html">What’s new</a><a href="compare.html">Compare</a><a href="PRIVACY.html">Privacy</a><a href="https://github.com/ShuckZ77/sheetbookmark">GitHub</a>
+  </div>
+</div></footer>
+
+</body>
+</html>
