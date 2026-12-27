@@ -4,7 +4,10 @@ Do this before publishing anywhere. One machine is enough.
 
 ## 0. Prerequisites (once)
 
-1. OAuth client exists (see [PUBLISHING.md](PUBLISHING.md) §2) with these redirect URIs registered:
+1. You have your own Google OAuth client. In the [Google Cloud console](https://console.cloud.google.com),
+   create a project, enable the **Google Sheets API** and the **Google Drive API**, add the single
+   scope `https://www.googleapis.com/auth/drive.file`, and create a client of type **Web application**
+   (not "Chrome Extension", which Firefox cannot use). Register these redirect URIs on it:
    - `https://lmkchpbfpmencebnadolcfpchmfcnapg.chromiumapp.org/` — covers Chrome **and** Edge
      unpacked builds, because the dev build pins the extension ID via the manifest `key`.
    - The Firefox loopback URI (`http://127.0.0.1/mozoauth2/<hash>`) — load `dist/firefox` via

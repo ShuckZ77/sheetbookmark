@@ -33,7 +33,7 @@ src/
     options.html/.js connect states, cadence, imports, support, publisher setup
 scripts/build.mjs    builds both targets, bakes client id, draws the icons
 test/                node:test suites + DOM harness (no browser needed)
-guides/              publisher docs: PUBLISHING, TESTING, ANALYTICS
+guides/              CHANGELOG, DEVELOPMENT (this file), TESTING
 ```
 
 Chrome requires an MV3 service worker; Firefox only supports an event page —
@@ -97,5 +97,6 @@ transform/opacity only.
 
 ## Publishing
 
-One-time publisher setup (OAuth client, store accounts, listing copy):
-[PUBLISHING.md](PUBLISHING.md). Analytics reality check: [ANALYTICS.md](ANALYTICS.md).
+The extension is published by the maintainer to the Chrome Web Store, Firefox Add-ons and
+Edge Add-ons. To run your own copy, follow [TESTING.md](TESTING.md): it needs your own Google
+OAuth client, because a sign-in client is tied to the extension ID it was created for.
