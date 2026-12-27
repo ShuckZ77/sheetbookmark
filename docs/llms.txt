@@ -32,6 +32,14 @@
 
 Current version: 2.0.0. Release notes in plain words: https://shuckz77.github.io/sheetbookmark/changelog.html
 
+## Guides
+
+- Export Chrome, Firefox or Edge bookmarks to Google Sheets, Excel or CSV: https://shuckz77.github.io/sheetbookmark/export-chrome-bookmarks-to-google-sheets.html
+- Save bookmarks to a Google Sheet: https://shuckz77.github.io/sheetbookmark/save-bookmarks-to-google-sheets.html
+- Save all open tabs to a spreadsheet: https://shuckz77.github.io/sheetbookmark/save-open-tabs-to-google-sheets.html
+- Pocket alternative: https://shuckz77.github.io/sheetbookmark/pocket-alternative.html
+- Everything in one text file: https://shuckz77.github.io/sheetbookmark/llms-full.txt
+
 ## Links
 
 - Site: https://shuckz77.github.io/sheetbookmark/

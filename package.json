@@ -3,7 +3,36 @@
   "version": "2.0.0",
   "private": true,
   "type": "module",
-  "description": "Save bookmarks from any browser into one Google Sheet, and read them back anywhere.",
+  "description": "A free, open-source bookmark manager that saves your links as rows in a Google Sheet in your own Drive. Chrome, Firefox, Edge, Brave and Vivaldi. No server.",
+  "keywords": [
+    "bookmark-manager",
+    "bookmarks",
+    "google-sheets",
+    "google-drive",
+    "browser-extension",
+    "chrome-extension",
+    "firefox-addon",
+    "edge-extension",
+    "webextension",
+    "manifest-v3",
+    "tab-manager",
+    "read-later",
+    "pocket-alternative",
+    "open-source"
+  ],
+  "homepage": "https://shuckz77.github.io/sheetbookmark/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ShuckZ77/sheetbookmark.git"
+  },
+  "bugs": {
+    "url": "https://github.com/ShuckZ77/sheetbookmark/issues"
+  },
+  "license": "AGPL-3.0-only",
+  "author": "ShuckZ77",
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "build": "node scripts/build.mjs",
     "zip": "node scripts/build.mjs --zip",

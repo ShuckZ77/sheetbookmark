@@ -41,10 +41,23 @@ Chrome requires an MV3 service worker; Firefox only supports an event page —
 
 ## Schema contract
 
-Sheet columns are a **stable core (A–I)** — `timestamp, id, folder, browser, profile,
-os, source, title, url` — plus extensions appended strictly at the tail (currently
-`note`). Never insert or reorder inside the core: reads/writes are positional, and a
-header-mismatch guard refuses tabs created by older schemas rather than scrambling them.
+The extension writes ten named columns: `timestamp, id, folder, browser, profile, os,
+source, title, url, note`. Since 2.0 it finds them by the names in the header row, not by
+position, so users may reorder columns and add their own. Never rename or reuse one of
+these names: a tab that is missing any of them is refused rather than scrambled. New data
+goes in a new column.
+
+## Website pages
+
+The site in `docs/` is plain HTML served by GitHub Pages. Three scripts keep the parts that
+are generated in step with the parts that are written by hand. Run them in this order after
+editing a page:
+
+```
+node scripts/prerender-compare.mjs   # comparison table and FAQ data for search engines
+node scripts/build-guides.mjs        # the how-to guide pages (their text lives in the script)
+node scripts/build-llms-full.mjs     # docs/llms-full.txt, the whole site as one text file
+```
 
 ## Security posture
 
