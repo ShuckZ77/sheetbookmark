@@ -46,33 +46,45 @@
     </section>
 
     <section class="panel glass hidden" id="main">
-      <button class="btn-primary save" id="save-tab">
-        <span id="save-label">Save this tab</span>
-        <span class="save-sub" id="save-sub"></span>
-      </button>
+      <div class="save-group">
+        <button class="btn-primary save" id="save-tab">
+          <span id="save-label">Save this tab</span>
+          <span class="save-sub" id="save-sub"></span>
+        </button>
+        <button class="btn-link save-all" id="save-all" type="button">Save all open tabs</button>
+      </div>
 
-      <button class="btn-link save-all" id="save-all" type="button">Save all open tabs</button>
+      <div class="fields">
+        <label class="field">
+          <span>Note</span>
+          <input
+            class="note-field"
+            id="note"
+            type="text"
+            placeholder="Add a note (filled from your selection)"
+            autocomplete="off"
+            spellcheck="true"
+            maxlength="500"
+          />
+        </label>
+        <div class="tag-group">
+          <label class="field">
+            <span>Tags</span>
+            <input
+              class="note-field tag-field"
+              id="tags"
+              type="text"
+              placeholder="work travel"
+              autocomplete="off"
+              spellcheck="false"
+              maxlength="120"
+            />
+          </label>
+          <div class="chips tag-suggest" id="tag-suggest"></div>
+        </div>
+      </div>
 
-      <input
-        class="note-field"
-        id="note"
-        type="text"
-        placeholder="Add a note… (auto-filled from your selection)"
-        autocomplete="off"
-        spellcheck="true"
-        maxlength="500"
-      />
-      <input
-        class="note-field tag-field"
-        id="tags"
-        type="text"
-        placeholder="Tags, e.g. work travel"
-        aria-label="Tags"
-        autocomplete="off"
-        spellcheck="false"
-        maxlength="120"
-      />
-      <div class="chips tag-suggest" id="tag-suggest"></div>
+      <hr class="rule" />
 
       <div class="search-wrap">
         <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
@@ -82,8 +94,10 @@
         <input id="search" type="search" placeholder="Search saved bookmarks" autocomplete="off" spellcheck="false" />
       </div>
 
-      <div class="chips" id="chips"></div>
-      <div class="chips" id="tag-chips"></div>
+      <div class="filters">
+        <div class="chips" id="chips"></div>
+        <div class="chips" id="tag-chips"></div>
+      </div>
 
       <ul class="list" id="list"></ul>
       <p class="empty hidden" id="empty">Nothing matches.</p>

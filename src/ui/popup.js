@@ -114,7 +114,7 @@ function chipButton(label, pressed, onClick) {
 
 /** The most-used tags as one-click filters; clicking the active one clears it. */
 function renderTagChips() {
-  const tags = topTags(state.rows);
+  const tags = topTags(state.rows, 4); // one row of filters must fit the popup
   if (state.tag && !tags.includes(state.tag)) tags.unshift(state.tag);
   $('tag-chips').replaceChildren(
     ...tags.map((tag) =>
@@ -133,10 +133,14 @@ function renderTagSuggest() {
   const offers = topTags(state.rows, 12).filter((tag) => !typed.includes(tag)).slice(0, 5);
   $('tag-suggest').replaceChildren(
     ...offers.map((tag) =>
-      chipButton(`+ ${tag}`, false, () => {
-        $('tags').value = [...parseTagInput($('tags').value), tag].join(' ');
-        renderTagSuggest();
-      }),
+      Object.assign(
+        chipButton(`+ ${tag}`, false, () => {
+          $('tags').value = [...parseTagInput($('tags').value), tag].join(' ');
+          renderTagSuggest();
+          $('tags').focus(); // suggestions show only while the tag box is in use
+        }),
+        { onmousedown: (event) => event.preventDefault() }, // keep the focus in the tag box
+      ),
     ),
   );
 }
@@ -211,12 +215,29 @@ function editNote(item, row, noteButton) {
   input.focus();
 }
 
+const SVG = 'http://www.w3.org/2000/svg';
+
+/** A drawn pencil: the ✎ character turns into a colour emoji on Windows. */
+function pencilIcon() {
+  const icon = document.createElementNS(SVG, 'svg');
+  for (const [name, value] of [
+    ['viewBox', '0 0 16 16'], ['fill', 'none'], ['stroke', 'currentColor'], ['stroke-width', '1.6'],
+    ['stroke-linecap', 'round'], ['stroke-linejoin', 'round'], ['aria-hidden', 'true'],
+  ]) icon.setAttribute(name, value);
+  for (const d of ['M3 13h2.5L13 5.5 10.5 3 3 10.5z', 'M9 4.5l2.5 2.5']) {
+    const path = document.createElementNS(SVG, 'path');
+    path.setAttribute('d', d);
+    icon.append(path);
+  }
+  return icon;
+}
+
 function buildRow(row, index) {
   const host = hostOf(row.url);
 
   const item = document.createElement('li');
   item.className = 'row';
-  item.style.setProperty('--i', String(Math.min(index, 14)));
+  item.style.setProperty('--i', String(Math.min(index, 6)));
 
   const line = document.createElement('div');
   line.className = 'row-line';
@@ -246,8 +267,10 @@ function buildRow(row, index) {
   hostSpan.textContent = host;
   meta.append(hostSpan);
 
+  // A note is worth more in the list than the profile name; show it when there is one.
+  const noteText = splitNote(row.note).text;
   for (const [text, className] of [
-    [row.profile, 'who'],
+    [noteText || row.profile, noteText ? 'note' : 'who'],
     [timeAgo(row.timestamp), 'when'],
   ]) {
     if (!text) continue;
@@ -269,7 +292,8 @@ function buildRow(row, index) {
   noteButton.className = `note-btn${row.note ? ' has-note' : ''}`;
   noteButton.type = 'button';
   noteButton.title = row.note ? `Note: ${row.note}` : 'Add a note';
-  noteButton.textContent = '✎';
+  noteButton.setAttribute('aria-label', row.note ? 'Edit note' : 'Add a note');
+  noteButton.append(pencilIcon());
   noteButton.onclick = () => editNote(item, row, noteButton);
 
   line.append(button, noteButton);
@@ -297,17 +321,43 @@ function render() {
   const shown = visible.slice(0, state.renderLimit).map(buildRow);
   $('list').replaceChildren(...shown);
   if (visible.length > state.renderLimit && shown.length) moreObserver.observe(shown[shown.length - 1]);
+  $('empty').textContent =
+    state.query || state.tag || state.browser
+      ? 'Nothing matches. Try a shorter word.'
+      : 'No links yet. Click “Save this tab” to add your first one.';
   $('empty').classList.toggle('hidden', visible.length > 0);
 
   const total = state.rows.length;
   $('count').textContent = visible.length === total ? `${total} saved` : `${visible.length} of ${total}`;
 }
 
+/** Grey placeholder rows with a slow moving band, shown only when loading takes a moment. */
+function showSkeleton() {
+  if (state.rows.length) return;
+  const rows = Array.from({ length: 4 }, () => {
+    const row = document.createElement('li');
+    row.className = 'skel';
+    row.append(document.createElement('i'), document.createElement('b'));
+    return row;
+  });
+  $('list')?.replaceChildren(...rows);
+}
+
+let firstLoad = true;
+
 async function loadRows({ force = false } = {}) {
   busy(true);
+  const skeleton = setTimeout(showSkeleton, 300);
   try {
     const result = await send({ type: 'listRows', force });
+    clearTimeout(skeleton);
     if (result?.ok) {
+      // Rows rise into place once, when the popup opens — not on every keystroke after.
+      if (firstLoad) {
+        firstLoad = false;
+        $('list').classList.add('is-first');
+        setTimeout(() => $('list')?.classList.remove('is-first'), 600);
+      }
       state.rows = result.rows.sort((a, b) => (Date.parse(b.timestamp) || 0) - (Date.parse(a.timestamp) || 0));
       render();
       applySavedRow();
@@ -328,12 +378,14 @@ async function loadRows({ force = false } = {}) {
       showSignIn();
     } else if (result && !result.ok) {
       setPill('Offline', 'warn');
+      if (!state.rows.length) $('list').replaceChildren(); // never leave the placeholders up
       $('empty').textContent = result.error || 'Could not load bookmarks.';
       $('empty').classList.remove('hidden');
     }
   } catch {
     setPill('Error', 'warn');
   } finally {
+    clearTimeout(skeleton);
     busy(false);
   }
 }
@@ -446,13 +498,17 @@ async function saveActiveTab() {
     });
     if (result?.ok) {
       label.textContent = result.deduped ? 'Already saved' : result.queued ? 'Saved — will upload' : 'Saved ✓';
-      button.classList.add('pop');
+      const isNew = !result.deduped;
+      button.classList.add('pop', 'is-done'); // success is shown at full strength, not greyed
+      if (isNew) button.classList.add('is-new-save'); // one sheen, once, for a new link
       setTimeout(() => button.classList.remove('pop'), 400);
       alreadySaved = true;
-      // The row we just wrote goes straight on top — no network round-trip needed.
+      // The row we just wrote goes straight on top — no network round-trip needed —
+      // and lands with a green wash, so you can see where it went.
       if (result.row) {
         state.rows.unshift(result.row);
         render();
+        if (isNew) $('list').children[0]?.classList.add('is-new');
       }
       if (result.queued) setPill('1 pending', 'warn');
       // The page is now saved: further clicks edit this row's note, so keep it in the box.
@@ -468,6 +524,7 @@ async function saveActiveTab() {
     busy(false);
     setTimeout(() => {
       paintSaveState();
+      button.classList.remove('is-done', 'is-new-save');
       button.disabled = false;
     }, 1500);
   }
@@ -574,6 +631,11 @@ async function init() {
   }
 
   $('tags').oninput = renderTagSuggest;
+  for (const id of ['note', 'tags']) {
+    $(id).onkeydown = (event) => {
+      if (event.key === 'Enter') saveActiveTab();
+    };
+  }
 
   if (status.askReview) {
     const stores = {

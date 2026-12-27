@@ -473,8 +473,9 @@ input:focus-visible {
   border-radius: 99px;
 }
 
-.row {
-  animation: rise 0.34s var(--ease) both;
+/* Rows rise into place once, when the popup opens. Search and filters redraw them still. */
+.list.is-first .row {
+  animation: rise 0.28s var(--ease) both;
   animation-delay: calc(var(--i, 0) * 15ms);
 }
 
@@ -1030,4 +1031,361 @@ code {
   display: block;
   margin: 8px auto 2px;
   font-size: 12.5px;
+}
+
+/* ==========================================================================
+   2.0 design pass. Kept at the end so each rule visibly overrides the older one.
+   ========================================================================== */
+
+/* Readable faint text: the old greys were 2.9–3.2 : 1; these are 4.8–5.9 : 1 (WCAG AA). */
+:root {
+  --ink-faint: #5f6e88;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ink-faint: #8fa0b8;
+  }
+}
+
+button {
+  transition-duration: 0.12s; /* hover should feel instant */
+}
+
+input,
+select {
+  border-color: var(--stroke-strong);
+}
+
+.btn-link {
+  padding: 4px 2px;
+}
+
+.cards-row {
+  align-items: start;
+}
+
+/* One flat green: white text on the old gradient's top was only 3.8 : 1. */
+.btn-primary {
+  background: var(--accent);
+  box-shadow: none;
+}
+
+.btn-primary:not(:disabled):hover {
+  filter: brightness(1.08);
+}
+
+.save-sub {
+  opacity: 0.92;
+}
+
+/* --- The popup fits the browser's 600 px limit: the list gives way, the footer stays --- */
+html:has(body.popup),
+body.popup {
+  max-height: 600px;
+  overflow: hidden;
+}
+
+.popup {
+  gap: 8px;
+  padding: 8px;
+}
+
+.popup > * {
+  flex: none;
+}
+
+.popup > .panel {
+  flex: 0 1 auto;
+  min-height: 0;
+  gap: 8px;
+  padding: 10px;
+}
+
+.popup .bar {
+  padding: 6px 10px;
+}
+
+.popup .glass {
+  box-shadow: none;
+}
+
+.panel > * {
+  flex: none;
+}
+
+.panel > .list {
+  flex: 0 1 auto;
+  min-height: 90px;
+  max-height: 300px;
+}
+
+.row-btn {
+  padding: 5px 8px;
+}
+
+.save-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.save {
+  position: relative;
+  overflow: hidden;
+  padding: 8px 16px;
+}
+
+.save-all {
+  align-self: center;
+  margin: 0;
+  font-size: 12px;
+  padding: 3px 8px;
+}
+
+/* Note and tags share one box, with their labels inside. */
+.fields {
+  background: var(--surface-strong);
+  border: 1px solid var(--stroke-strong);
+  border-radius: 8px;
+}
+
+.fields:focus-within {
+  border-color: var(--blue);
+}
+
+.field {
+  display: flex;
+  align-items: center;
+  margin: 0;
+}
+
+.field span {
+  flex: none;
+  width: 46px;
+  padding-left: 11px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.fields .note-field {
+  margin: 0;
+  padding: 7px 10px 7px 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  outline: none;
+}
+
+.tag-group {
+  border-top: 1px solid var(--stroke);
+}
+
+.tag-suggest {
+  margin: 0;
+  padding: 0 8px 7px 46px;
+}
+
+.tag-group:not(:focus-within) .tag-suggest {
+  display: none;
+}
+
+.tag-suggest .chip {
+  background: none;
+  border-style: dashed;
+  border-color: var(--stroke-strong);
+}
+
+.rule {
+  width: 100%;
+  margin: 0;
+  border: 0;
+  border-top: 1px solid var(--stroke);
+}
+
+.search-wrap input {
+  padding-top: 7px;
+  padding-bottom: 7px;
+}
+
+/* Browser filters and tag filters in one row that never wraps. */
+.filters {
+  display: flex;
+  gap: 5px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.filters::-webkit-scrollbar {
+  display: none;
+}
+
+.filters .chips {
+  display: contents;
+}
+
+.filters .chip {
+  flex: none;
+}
+
+.filters:not(:has(.chip)) {
+  display: none;
+}
+
+/* --- Rows: quieter icons, flat letter tiles, the note in view --- */
+.btn-icon svg {
+  width: 16px;
+  height: 16px;
+}
+
+.note-btn {
+  display: grid;
+  place-items: center;
+  background: none;
+  color: var(--ink-faint);
+}
+
+.note-btn svg {
+  width: 14px;
+  height: 14px;
+}
+
+.note-btn:hover {
+  background: var(--surface-strong);
+  color: var(--ink);
+  border-color: transparent;
+}
+
+.note-btn.has-note {
+  background: var(--accent-wash);
+  color: var(--accent);
+}
+
+.mono {
+  color: hsl(var(--hue) 60% 28%);
+  background: hsl(var(--hue) 55% 92%);
+  border-radius: 8px;
+}
+
+@media (prefers-color-scheme: dark) {
+  .mono {
+    color: hsl(var(--hue) 60% 78%);
+    background: hsl(var(--hue) 40% 22%);
+  }
+}
+
+.row-meta .note {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--ink-soft);
+}
+
+/* --- Saving: full-strength success, one sheen, and the new row lands --- */
+.save.is-done:disabled {
+  opacity: 1;
+}
+
+@keyframes pop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.02); }
+  100% { transform: scale(1); }
+}
+
+.save.pop {
+  animation: pop 0.3s var(--ease);
+}
+
+/* The only sheen in the product: once across the button, for a newly saved link. */
+.save.is-new-save::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 34%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+  transform: translateX(-120%) skewX(-20deg);
+  animation: sheen 0.6s ease-out 0.05s 1 both;
+  pointer-events: none;
+}
+
+@keyframes sheen {
+  to { transform: translateX(420%) skewX(-20deg); }
+}
+
+@media (prefers-color-scheme: dark) {
+  .save.is-new-save::after {
+    background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.18), transparent);
+  }
+}
+
+/* The saved link lands like a cell being filled in, as on the website. */
+@keyframes landed {
+  from { background: color-mix(in srgb, var(--accent) 22%, transparent); }
+  to { background: transparent; }
+}
+
+.row.is-new {
+  animation: landed 1.4s ease-out;
+  border-radius: 8px;
+}
+
+/* --- Loading: placeholder rows with a slow moving band --- */
+.skel {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 8px;
+}
+
+.skel i,
+.skel b {
+  display: block;
+  position: relative;
+  overflow: hidden;
+  background: var(--surface-strong);
+  border-radius: 6px;
+}
+
+.skel i {
+  width: 28px;
+  height: 28px;
+  flex: none;
+  border-radius: 8px;
+}
+
+.skel b {
+  height: 10px;
+  flex: 1;
+  max-width: 62%;
+}
+
+.skel i::after,
+.skel b::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, var(--surface-hover), transparent);
+  transform: translateX(-100%);
+  animation: shimmer 1.4s linear infinite;
+}
+
+@keyframes shimmer {
+  to { transform: translateX(100%); }
+}
+
+/* The global reduce-motion rule sits earlier in this file; repeat it for the rules above. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* With no links, the message sits right under the search box, not below an empty gap. */
+.panel > .list:empty {
+  display: none;
 }

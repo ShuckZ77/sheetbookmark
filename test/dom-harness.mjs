@@ -104,6 +104,9 @@ class Doc {
   createElement(tag) {
     return new El(tag);
   }
+  createElementNS(_namespace, tag) {
+    return new El(tag);
+  }
   addEventListener() {}
 }
 

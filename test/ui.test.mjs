@@ -170,7 +170,8 @@ test('the per-row pencil opens a single editor and saves via setNote', async () 
   const list = doc.getElementById('list');
   const firstRow = list.children[0];
   const pencil = firstRow.children[0].children[1]; // row-line > [row-btn, note-btn]
-  assert.equal(pencil.textContent, '✎');
+  assert.equal(pencil.getAttribute('aria-label'), 'Add a note', 'the icon has a spoken name');
+  assert.equal(pencil.children[0].tagName, 'SVG', 'a drawn pencil, not the ✎ character');
 
   pencil.onclick();
   const editor = firstRow.children[1];
