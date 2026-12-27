@@ -7,6 +7,7 @@ import {
   ensureLayout,
   isTrashed,
   listTabs,
+  renameTab,
   updateNoteCell,
   createSheet,
   ensureOwnTab,
@@ -365,6 +366,56 @@ async function handleStatus() {
   };
 }
 
+/**
+ * Optional (off by default): a save made with the extension also becomes a bookmark in
+ * the browser's own list. The new bookmark's onCreated echo is suppressed, so it is not
+ * read back as a second save, and a page that is already bookmarked is left alone.
+ */
+async function starInBrowser({ title, url }) {
+  try {
+    if (!(await store.getSettings()).starInBrowser) return;
+    if ((await api.bookmarks.search({ url })).length) return;
+    await store.suppressEcho([store.normalizeUrl(url)]);
+    await api.bookmarks.create({ title, url });
+  } catch (error) {
+    await store.logError('browser-star', error); // the save itself must not fail over this
+  }
+}
+
+/**
+ * The profile label names this browser in every row. Once connected it also renames this
+ * browser's tab in the sheet, so "Firefox — Home PC" shows up where the user looks for it.
+ */
+async function handleSetLabel({ label }) {
+  const profileLabel = String(label ?? '').trim().slice(0, 80);
+  await store.setSettings({ profileLabel });
+
+  const { sheetId, tabId, tabName } = await store.getSettings();
+  const title = sanitizeTabTitle(profileLabel);
+  if (!sheetId || tabId == null || !profileLabel || title === tabName) return { ok: true, tabName };
+
+  const outcome = await callSheets(async (token) => {
+    const tabs = await listTabs(token, sheetId);
+    if (!tabs.some((tab) => tab.tabId === tabId)) return { ok: true, tabName }; // tab gone; the next save recreates it under the new label
+    if (tabs.some((tab) => tab.title === title && tab.tabId !== tabId)) {
+      return { ok: false, error: `Another tab in your sheet is already named “${title}”. Choose a different name.` };
+    }
+    await renameTab(token, sheetId, tabId, title);
+    return { ok: true, tabName: title, renamed: true };
+  }, { interactive: true });
+
+  if (outcome.renamed) {
+    await store.setSettings({ tabName: title });
+    const cache = await store.getCache();
+    if (cache?.rows?.length) {
+      // Cached rows remember which tab they came from; note edits look them up by that name.
+      const rows = cache.rows.map((row) => (row.tab === tabName ? { ...row, tab: title } : row));
+      await api.storage.local.set({ rowCache: { rows, at: cache.at } });
+    }
+  }
+  return outcome;
+}
+
 /** An explicit toolbar click always writes immediately, whatever the sync mode. */
 async function handleSaveTab({ tab, source = 'toolbar' }) {
   if (!isSyncable(tab?.url)) return { ok: false, error: 'unsupported' };
@@ -378,6 +429,7 @@ async function handleSaveTab({ tab, source = 'toolbar' }) {
     },
   ], { verify: true, count: true });
   if (!added) return { ok: true, deduped: true };
+  await starInBrowser(rows[0]);
 
   let result;
   try {
@@ -773,6 +825,7 @@ const HANDLERS = {
   isSaved: async ({ url }) => ({ ok: true, saved: (await store.getSeen()).has(store.normalizeUrl(url)) }),
   saveTab: ({ tab }) => handleSaveTab({ tab }), // the popup may not choose the source
   saveTabs: handleSaveTabs,
+  setLabel: handleSetLabel,
   listRows: handleListRows,
   connect: handleConnect,
   disconnect: handleDisconnect,

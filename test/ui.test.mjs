@@ -262,6 +262,22 @@ test('connecting asks whose tab it is when the name is taken, and “another com
   assert.equal(doc.getElementById('profile').value, 'Chrome — macOS 2', 'the label shows this computer’s new name');
 });
 
+test('changing the profile label renames the tab, and the browser-star setting is saved', async () => {
+  const ctx = installGlobals(page('options.html'), { status: { ok: true, connected: true, tabName: 'Firefox — Windows' } });
+  await script('options.js');
+  await settle();
+  const doc = globalThis.document;
+
+  await doc.getElementById('profile').onchange({ target: { value: 'Firefox — Home PC' } });
+  assert.equal(ctx.messages.find((m) => m.type === 'setLabel').label, 'Firefox — Home PC');
+  assert.equal(doc.getElementById('tab-name').textContent, 'Firefox — Home PC');
+  assert.match(doc.getElementById('status').textContent, /now named “Firefox — Home PC”/);
+
+  assert.equal(doc.getElementById('star-in-browser').checked, false, 'off by default');
+  await doc.getElementById('star-in-browser').onchange({ target: { checked: true } });
+  assert.equal(ctx.store.get('starInBrowser'), true);
+});
+
 // Popup tests come last: saveActiveTab repaints its label on a 1.5 s timer, which must
 // still find the popup page installed.
 test('on an already-saved page the popup shows the saved note and the button updates it', async () => {
@@ -276,13 +292,17 @@ test('on an already-saved page the popup shows the saved note and the button upd
 
   const doc = globalThis.document;
   assert.equal(doc.getElementById('note').value, 'for project X', 'the saved note, not the page description');
-  assert.equal(doc.getElementById('save-label').textContent, '✓ Saved · Update note');
+  assert.equal(doc.getElementById('save-label').textContent, '✓ Saved', 'nothing to do yet');
 
   await doc.getElementById('save-tab').onclick();
   assert.equal(ctx.messages.some((m) => m.type === 'setNote' || m.type === 'saveTab'), false, 'unchanged note sends nothing');
 
   doc.getElementById('note').value = 'for project X and Y';
+  doc.getElementById('note').oninput();
+  assert.equal(doc.getElementById('save-label').textContent, 'Save changes', 'the button says there is something to save');
+  assert.equal(doc.getElementById('save-tab').classList.contains('is-saved'), false, 'and looks like an action again');
   await doc.getElementById('save-tab').onclick();
+  assert.equal(doc.getElementById('save-label').textContent, 'Changes saved ✓');
   const update = ctx.messages.find((m) => m.type === 'setNote');
   assert.deepEqual({ tab: update.tab, id: update.id, note: update.note }, { tab: 'Test', id: 'r1', note: 'for project X and Y' });
   assert.equal(ctx.messages.some((m) => m.type === 'saveTab'), false, 'never re-saved');
@@ -339,6 +359,8 @@ test('a saved page shows its text and tags in their own boxes, and only a real c
   assert.equal(ctx.messages.some((m) => m.type === 'setNote'), false, 'tag case alone is not a change');
 
   doc.getElementById('tags').value = 'work urgent';
+  doc.getElementById('tags').oninput();
+  assert.equal(doc.getElementById('save-label').textContent, 'Save changes', 'a tag edit counts as a change too');
   await doc.getElementById('save-tab').onclick();
   assert.equal(ctx.messages.find((m) => m.type === 'setNote').note, 'for project X #work #urgent');
 });
@@ -394,6 +416,7 @@ test('Save all open tabs asks for the tab permission on the click, then sends th
   const doc = globalThis.document;
 
   assert.equal(ctx.requested, undefined, 'nothing is asked for before the click');
+  ctx.tabsAllowed = false; // asking must not depend on a check first: Firefox refuses a request made after any wait
   await doc.getElementById('save-all').onclick();
 
   assert.deepEqual(ctx.requested, { permissions: ['tabs'] });

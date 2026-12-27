@@ -125,6 +125,7 @@ const stableChrome = {
       if (msg.type === 'listRows') return { ok: true, rows: ctx.rows, sheetTrashed: Boolean(ctx.sheetTrashed) };
       if (msg.type === 'connect') return typeof ctx.connectResult === 'function' ? ctx.connectResult(msg) : ctx.connectResult;
       if (msg.type === 'disconnect') return ctx.disconnectResult ?? { ok: true };
+      if (msg.type === 'setLabel') return ctx.labelResult ?? { ok: true, tabName: String(msg.label).trim(), renamed: true };
       if (msg.type === 'saveTabs') return ctx.saveTabsResult ?? { ok: true, added: 0, skipped: 0, rows: [] };
       if (msg.type === 'exportBookmarks') return ctx.exportResult ?? { ok: true, exported: 0, queued: 0 };
       if (msg.type === 'isSaved') return { ok: true, saved: ctx.savedState ?? false };

@@ -130,6 +130,11 @@
             <span>Also save bookmarks made the normal way — Ctrl/Cmd&nbsp;+&nbsp;D, or the star icon</span>
           </label>
 
+          <label class="checkbox">
+            <input id="star-in-browser" type="checkbox" />
+            <span>Also add a browser bookmark when I save with the SheetBookmark button</span>
+          </label>
+
 
           <div class="actions actions-spaced">
             <button id="sync-now" type="button" class="btn-ghost">Upload now ↑</button>
@@ -149,7 +154,7 @@
           <label for="profile">Profile label</label>
           <input id="profile" type="text" placeholder="Work — Chrome" spellcheck="false" />
           <p class="hint">
-            Names this browser's tab in the sheet and is written into every row it saves. No browser exposes its
+            Names this browser's tab in the sheet (changing it renames the tab) and is written into every row it saves. No browser exposes its
             profile or device name to extensions, so describe this install yourself —
             e.g. <em>Chrome — MacBook Pro</em>.
           </p>

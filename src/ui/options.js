@@ -187,6 +187,14 @@ async function importFromSheet() {
   }
 }
 
+/** A new label names this browser in new rows and, once connected, renames its tab in the sheet. */
+async function renameInstall(label) {
+  const result = await send({ type: 'setLabel', label });
+  if (!result?.ok) return setStatus('status', result?.error ?? 'Could not rename the tab.', 'err');
+  if (result.tabName) $('tab-name').textContent = result.tabName;
+  if (result.renamed) setStatus('status', `This browser’s tab is now named “${result.tabName}”.`, 'ok');
+}
+
 async function reauth() {
   const button = $('reauth');
   button.disabled = true;
@@ -285,6 +293,7 @@ async function init() {
   $('profile').placeholder = `${browser} — ${os}`;
   $('profile').value = settings.profileLabel;
   $('capture-native').checked = settings.captureNative;
+  $('star-in-browser').checked = settings.starInBrowser;
   $('sync-mode').value = settings.syncMode;
 
   $('connect').onclick = () => connect();
@@ -300,8 +309,9 @@ async function init() {
   $('report-issue').onclick = reportIssue;
   $('copy-diag').onclick = copyDiagnostics;
   $('capture-native').onchange = (event) => setSettings({ captureNative: event.target.checked });
+  $('star-in-browser').onchange = (event) => setSettings({ starInBrowser: event.target.checked });
   $('sync-mode').onchange = (event) => send({ type: 'setSync', syncMode: event.target.value });
-  $('profile').onchange = (event) => setSettings({ profileLabel: event.target.value.trim() });
+  $('profile').onchange = (event) => renameInstall(event.target.value);
 
   await refresh();
   // Another tab, the popup or the worker may change the connection; never show a stale one.

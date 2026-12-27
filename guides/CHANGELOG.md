@@ -13,6 +13,12 @@ Everything below this entry, from 1.0.4 to 1.3.0, ships together as 2.0.0, with 
   button confirms at full strength and the new row lands with a green wash; rows no longer
   re-animate while you search; notes show in the list; loading shows placeholder rows.
 - New name: SheetBookmark: Bookmark Manager in Sheets. The screens say "upload", not "sync".
+- **Name this browser.** Changing the profile label now renames this browser's tab in the
+  sheet as well, so "Firefox — Home PC" and "Chrome — Office" are easy to tell apart.
+- **One clear button.** On a saved page it reads "✓ Saved", and turns into "Save changes" the
+  moment you edit the note or tags. Enter saves too.
+- **Optional browser star.** A setting, off by default, also adds a browser bookmark when you
+  save with the SheetBookmark button.
 
 ## 1.3.0 — data safety
 

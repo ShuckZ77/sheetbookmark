@@ -53,12 +53,24 @@ const busy = (isBusy) => $('mark').classList.toggle('busy', isBusy);
 
 let alreadySaved = false;
 
-const saveLabelText = () =>
-  state.savedRow ? '✓ Saved · Update note' : alreadySaved ? '✓ Already saved' : 'Save this tab';
+/** True while the note or tags on screen differ from what is saved for this page. */
+const hasUnsavedEdits = () =>
+  Boolean(state.savedRow) && joinNote($('note').value, parseTagInput($('tags').value)) !== canonicalNote(state.savedRow.note);
+
+/**
+ * One button, three plain states: "Save this tab" for a new page, a quiet "✓ Saved" for a
+ * saved one, and a solid "Save changes" the moment its note or tags are edited — so it is
+ * always clear whether there is something left to click.
+ */
+const saveLabelText = () => {
+  if (hasUnsavedEdits()) return 'Save changes';
+  if (state.savedRow) return '✓ Saved';
+  return alreadySaved ? '✓ Already saved' : 'Save this tab';
+};
 
 function paintSaveState() {
   $('save-label').textContent = saveLabelText();
-  $('save-tab').classList.toggle('is-saved', alreadySaved);
+  $('save-tab').classList.toggle('is-saved', alreadySaved && !hasUnsavedEdits());
 }
 
 function setPill(text, tone = '') {
@@ -137,6 +149,7 @@ function renderTagSuggest() {
         chipButton(`+ ${tag}`, false, () => {
           $('tags').value = [...parseTagInput($('tags').value), tag].join(' ');
           renderTagSuggest();
+          paintSaveState();
           $('tags').focus(); // suggestions show only while the tag box is in use
         }),
         { onmousedown: (event) => event.preventDefault() }, // keep the focus in the tag box
@@ -462,7 +475,7 @@ async function updateSavedNote(label) {
   const result = await send({ type: 'setNote', tab: state.savedRow.tab, id: state.savedRow.id, note });
   if (result?.ok) {
     state.savedRow.note = result.note;
-    label.textContent = 'Note updated ✓';
+    label.textContent = 'Changes saved ✓';
     render();
   } else if (result?.needsAuth) {
     label.textContent = 'Sign in needed';
@@ -539,11 +552,13 @@ const SAVE_ALL_LABEL = 'Save all open tabs';
  */
 async function saveAllTabs() {
   const button = $('save-all');
-  button.disabled = true;
-  busy(true);
   try {
-    const wanted = { permissions: ['tabs'] };
-    const allowed = (await api.permissions.contains(wanted)) || (await api.permissions.request(wanted).catch(() => false));
+    // Firefox accepts a permission request only as the first thing a click does: any wait
+    // before it (even checking whether it is already granted) makes Firefox refuse. Asking
+    // again when it is already granted simply answers yes, with no prompt.
+    const allowed = await api.permissions.request({ permissions: ['tabs'] }).catch(() => false);
+    button.disabled = true;
+    busy(true);
     if (!allowed) {
       button.textContent = 'Not allowed to read this window’s tabs';
       return;
@@ -630,7 +645,11 @@ async function init() {
     return;
   }
 
-  $('tags').oninput = renderTagSuggest;
+  $('note').oninput = paintSaveState;
+  $('tags').oninput = () => {
+    renderTagSuggest();
+    paintSaveState();
+  };
   for (const id of ['note', 'tags']) {
     $(id).onkeydown = (event) => {
       if (event.key === 'Enter') saveActiveTab();

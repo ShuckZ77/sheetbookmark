@@ -27,6 +27,7 @@ const DEFAULTS = {
   reviewDismissed: false,
   lastTab: null, // { sheetId, tabId } of the tab this install wrote to before Disconnect
   sheetTrashed: false,
+  starInBrowser: false, // also add a browser bookmark when saving with the button
 };
 
 const SEEN_KEY = 'seenUrls';

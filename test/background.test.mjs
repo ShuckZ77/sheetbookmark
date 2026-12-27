@@ -174,6 +174,13 @@ function installFetch() {
     }
     if (url.includes(':batchUpdate')) {
       const body = JSON.parse(init.body);
+      const rename = body.requests?.[0]?.updateSheetProperties?.properties;
+      if (rename) {
+        const old = sheetTabs.find((tab) => tab.sheetId === rename.sheetId)?.title;
+        sheetTabs = sheetTabs.map((tab) => (tab.sheetId === rename.sheetId ? { ...tab, title: rename.title } : tab));
+        if (old && tabValues[old]) { tabValues[rename.title] = tabValues[old]; delete tabValues[old]; }
+        return reply({});
+      }
       const title = body.requests?.[0]?.addSheet?.properties?.title ?? 'Added';
       sheetTabs = [...sheetTabs, { sheetId: 55, title }];
       return reply({ replies: [{ addSheet: { properties: { sheetId: 55, title } } }] });
@@ -1201,4 +1208,58 @@ test('a sheet in Drive’s trash is reported, and the report clears when it is r
 
   driveTrashed = false;
   assert.equal((await send({ type: 'listRows', force: true })).sheetTrashed, false);
+});
+
+// --- 2.0.0: naming this browser, and the optional browser star ---------------
+
+test('a new profile label renames this browser’s tab and is used for new rows', async () => {
+  await send({ type: 'saveTab', tab: { title: 'Old', url: 'https://old.example/' } });
+  await send({ type: 'listRows', force: true });
+
+  const result = await send({ type: 'setLabel', label: '  Firefox — Home PC  ' });
+  assert.deepEqual(result, { ok: true, tabName: 'Firefox — Home PC', renamed: true });
+  assert.deepEqual(sheetTabs, [{ sheetId: 7, title: 'Firefox — Home PC' }]);
+  const stored = await chrome.storage.local.get(['tabName', 'profileLabel', 'tabId', 'rowCache']);
+  assert.deepEqual([stored.tabName, stored.profileLabel, stored.tabId], ['Firefox — Home PC', 'Firefox — Home PC', 7]);
+  assert.equal(stored.rowCache.rows[0].tab, 'Firefox — Home PC', 'cached rows point at the renamed tab');
+
+  await send({ type: 'saveTab', tab: { title: 'New', url: 'https://new.example/' } });
+  const write = requests.filter((request) => request.url.includes(':append')).at(-1);
+  assert.ok(decodeURIComponent(write.url).includes("'Firefox — Home PC'!A:J"));
+  assert.equal(appended.at(-1)[COLUMN.profile], 'Firefox — Home PC');
+});
+
+test('a label that another tab already uses is refused, and nothing is renamed', async () => {
+  sheetTabs = [{ sheetId: 7, title: 'Test' }, { sheetId: 8, title: 'Chrome — Office' }];
+  const result = await send({ type: 'setLabel', label: 'Chrome — Office' });
+  assert.equal(result.ok, false);
+  assert.match(result.error, /already named/);
+  assert.equal(sheetTabs[0].title, 'Test');
+  assert.equal((await chrome.storage.local.get('tabName')).tabName, 'Test');
+});
+
+test('before connecting, a label is only remembered', async () => {
+  await chrome.storage.local.set({ sheetId: '', tabId: null });
+  const result = await send({ type: 'setLabel', label: 'Work laptop' });
+  assert.equal(result.ok, true);
+  assert.equal(requests.length, 0);
+  assert.equal((await chrome.storage.local.get('profileLabel')).profileLabel, 'Work laptop');
+});
+
+test('the browser star is off by default, and when on it adds one bookmark without a second row', async () => {
+  await send({ type: 'saveTab', tab: { title: 'Plain', url: 'https://plain.example/' } });
+  assert.equal(createdBookmarks.length, 0, 'off by default');
+
+  await chrome.storage.local.set({ starInBrowser: true });
+  await send({ type: 'saveTab', tab: { title: 'Starred', url: 'https://starred.example/' } });
+  assert.deepEqual(createdBookmarks, [{ title: 'Starred', url: 'https://starred.example/' }]);
+
+  // The browser reports the bookmark it was just asked to create; that must not be saved again.
+  await listeners.created('bm1', { title: 'Starred', url: 'https://starred.example/' });
+  await settle();
+  assert.equal(urlsOf().filter((url) => url === 'https://starred.example/').length, 1);
+
+  bookmarkSearchResults = [{ id: 'x', url: 'https://twice.example/' }];
+  await send({ type: 'saveTab', tab: { title: 'Twice', url: 'https://twice.example/' } });
+  assert.equal(createdBookmarks.length, 1, 'a page already bookmarked in the browser is left alone');
 });

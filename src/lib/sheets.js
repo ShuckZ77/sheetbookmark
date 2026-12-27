@@ -182,6 +182,16 @@ export async function ensureOwnTab(token, sheetId, title) {
   return { tabId: props.sheetId ?? 0, title };
 }
 
+/** Renames a tab by its numeric id, which is what every later write keys on. */
+export async function renameTab(token, sheetId, tabId, title) {
+  await request(token, `${BASE}/${sheetId}:batchUpdate`, {
+    method: 'POST',
+    body: JSON.stringify({
+      requests: [{ updateSheetProperties: { properties: { sheetId: tabId, title }, fields: 'title' } }],
+    }),
+  });
+}
+
 /** The current title of a tab, or null if the user deleted it. */
 export async function resolveTabTitle(token, sheetId, tabId) {
   const tabs = await listTabs(token, sheetId);

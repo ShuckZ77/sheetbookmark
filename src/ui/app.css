@@ -1389,3 +1389,19 @@ body.popup {
 .panel > .list:empty {
   display: none;
 }
+
+/* The site name keeps its room in a row; a long note gives way instead. */
+.row-meta .host {
+  flex: 0 1 auto;
+  max-width: 55%;
+}
+
+.row-meta .note {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.row-meta .when,
+.row-meta .dim {
+  flex: none;
+}
