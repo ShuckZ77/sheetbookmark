@@ -13,6 +13,8 @@
 - **New name:** SheetBookmark: Bookmark Manager in Sheets.
 - A one-time "Rate it" line after 20 saves and a week of use. It never appears again.
 - An optional form can open when the extension is removed (off until an address is set).
+- Wording: the screens now say "upload" where they said "sync", because the extension saves
+  links to the sheet and does not mirror edits and deletions.
 
 ## 1.0.5 — small safe fixes
 

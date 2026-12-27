@@ -315,7 +315,7 @@ async function loadRows({ force = false } = {}) {
       if (state.authNotice) {
         state.authNotice = false;
         $('notice').classList.add('hidden');
-        setPill('Synced', 'ok');
+        setPill('Up to date', 'ok');
       }
     } else if (result?.needsAuth) {
       showSignIn();
@@ -342,7 +342,7 @@ async function authorize() {
       return;
     }
     $('notice').classList.add('hidden');
-    setPill('Synced', 'ok');
+    setPill('Up to date', 'ok');
     await loadRows({ force: true });
   } finally {
     button.disabled = false;
@@ -438,7 +438,7 @@ async function saveActiveTab() {
       },
     });
     if (result?.ok) {
-      label.textContent = result.deduped ? 'Already saved' : result.queued ? 'Saved — will sync' : 'Saved ✓';
+      label.textContent = result.deduped ? 'Already saved' : result.queued ? 'Saved — will upload' : 'Saved ✓';
       button.classList.add('pop');
       setTimeout(() => button.classList.remove('pop'), 400);
       alreadySaved = true;
@@ -519,7 +519,7 @@ async function init() {
   if (!status?.connected) {
     setPill('Not set up');
     $('open-sheet').classList.add('hidden');
-    showNotice('Connect Google Sheets to start syncing bookmarks.', 'Open setup', () => api.runtime.openOptionsPage());
+    showNotice('Connect Google Sheets to start saving bookmarks.', 'Open setup', () => api.runtime.openOptionsPage());
     return;
   }
 
@@ -549,7 +549,7 @@ async function init() {
   if (status.needsAuth) {
     showSignIn();
   } else {
-    setPill(status.queued ? `${status.queued} pending` : 'Synced', status.queued ? '' : 'ok');
+    setPill(status.queued ? `${status.queued} pending` : 'Up to date', status.queued ? '' : 'ok');
   }
 
   await Promise.all([showActiveTabState(), loadRows()]);

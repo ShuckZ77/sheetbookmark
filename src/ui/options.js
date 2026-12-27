@@ -17,10 +17,10 @@ function setStatus(id, text, tone = '') {
 function agoText(when) {
   if (!when) return '';
   const minutes = Math.round((Date.now() - when) / 60000);
-  if (minutes < 1) return 'Synced just now';
-  if (minutes < 60) return `Synced ${minutes} min ago`;
+  if (minutes < 1) return 'Uploaded just now';
+  if (minutes < 60) return `Uploaded ${minutes} min ago`;
   const hours = Math.round(minutes / 60);
-  return hours < 24 ? `Synced ${hours} h ago` : `Synced ${Math.round(hours / 24)} d ago`;
+  return hours < 24 ? `Uploaded ${hours} h ago` : `Uploaded ${Math.round(hours / 24)} d ago`;
 }
 
 /**
@@ -122,12 +122,12 @@ async function syncNow() {
   const button = $('sync-now');
   button.disabled = true;
   try {
-    setStatus('sync-status', 'Syncing…');
+    setStatus('sync-status', 'Uploading…');
     const result = await send({ type: 'syncNow' });
-    if (!result?.ok) return setStatus('sync-status', result?.error ?? 'Sync failed.', 'err');
+    if (!result?.ok) return setStatus('sync-status', result?.error ?? 'Upload failed.', 'err');
     setStatus(
       'sync-status',
-      result.written ? `Synced ${result.written} bookmark${result.written === 1 ? '' : 's'}.` : 'Already up to date.',
+      result.written ? `Uploaded ${result.written} bookmark${result.written === 1 ? '' : 's'}.` : 'Already up to date.',
       'ok',
     );
   } finally {
@@ -180,7 +180,7 @@ async function reauth() {
   try {
     const result = await send({ type: 'authorize' });
     if (result?.ok) {
-      setStatus('status', 'Signed in — syncing resumed.', 'ok');
+      setStatus('status', 'Signed in — uploading resumed.', 'ok');
       await refresh();
     } else {
       setStatus('status', result?.error ?? 'Sign-in did not complete.', 'err');
@@ -212,7 +212,7 @@ async function buildDiagnostics() {
   const recent = log.slice(-8).map((entry) => `- ${entry.at} [${entry.context}] ${entry.message}`);
   return [
     `SheetBookmark v${manifest.version} — ${browser} · ${os}`,
-    `connected: ${Boolean(settings.sheetId)} · sync: ${settings.syncMode} · capture ⌘D: ${settings.captureNative}`,
+    `connected: ${Boolean(settings.sheetId)} · upload: ${settings.syncMode} · capture ⌘D: ${settings.captureNative}`,
     recent.length ? `recent errors:\n${recent.join('\n')}` : 'recent errors: none',
   ].join('\n');
 }
@@ -231,7 +231,7 @@ async function copyDiagnostics() {
 async function reset() {
   const { queued = 0 } = (await send({ type: 'status' })) ?? {};
   const loss = queued ? ` ${queued} bookmark${queued === 1 ? '' : 's'} not yet uploaded will be deleted.` : '';
-  if (!confirm(`Sign this browser out and clear its local sync record? Your sheet in Drive is not touched.${loss}`)) return;
+  if (!confirm(`Sign this browser out and clear what it stored on this device? Your sheet in Drive is not touched.${loss}`)) return;
   await send({ type: 'disconnect' });
   await api.storage.local.clear();
   location.reload();

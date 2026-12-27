@@ -24,7 +24,7 @@ const CACHE_TTL_MS = 60_000;
 const IMPORT_FOLDER = 'SheetBookmark';
 const REVIEW_AFTER_SAVES = 20;
 const REVIEW_AFTER_MS = 7 * 24 * 3600e3;
-const OFFLINE_MESSAGE = 'You appear to be offline — changes are queued and will sync automatically.';
+const OFFLINE_MESSAGE = 'You appear to be offline — changes are queued and will upload automatically.';
 
 /** Interval modes run a standing alarm; instant mode schedules one only while the queue is non-empty. */
 const ALARM_MINUTES = { 15: 15, 60: 60, 480: 480, 1440: 1440 };
@@ -124,7 +124,7 @@ async function callSheets(operation, { interactive = false, choose = false } = {
         await updateBadge();
         throw new SheetsError(
           'Your bookmark sheet is no longer reachable — it may have been deleted in Drive. ' +
-            'Open settings and press Connect; pending bookmarks are kept and will sync after.',
+            'Open settings and press Connect; pending bookmarks are kept and will upload after.',
           404,
         );
       }
@@ -534,7 +534,7 @@ async function handleSyncNow() {
 
 async function handleSetSync({ syncMode }) {
   if (syncMode !== 'instant' && syncMode !== 'manual' && !(syncMode in ALARM_MINUTES)) {
-    return { ok: false, error: 'Unknown sync mode' };
+    return { ok: false, error: 'Unknown upload timing' };
   }
   await store.setSettings({ syncMode });
   await configureAlarm();
@@ -694,7 +694,7 @@ async function toErrorResponse(error) {
   await store.logError('handler', error);
   let message = error.message;
   if (error instanceof SheetsError && error.status === 429) {
-    message = 'Google’s rate limit was reached — everything is queued and will sync automatically.';
+    message = 'Google’s rate limit was reached — everything is queued and will upload automatically.';
   } else if (error?.transient || /fetch|network/i.test(String(error?.message))) {
     message = OFFLINE_MESSAGE;
   }

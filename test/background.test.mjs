@@ -754,7 +754,7 @@ test('a 429 surfaces as a friendly queued-and-retrying message', async () => {
   const result = await send({ type: 'listRows', force: true });
 
   assert.equal(result.ok, false);
-  assert.match(result.error, /rate limit.*sync automatically/i);
+  assert.match(result.error, /rate limit.*upload automatically/i);
 });
 
 test('a consent where the checkbox was skipped is rejected with usable guidance', async () => {

@@ -134,7 +134,7 @@ test('Copy diagnostics assembles version, environment and settings', async () =>
   await doc.getElementById('copy-diag').onclick();
 
   assert.match(ctx.clipboard, /SheetBookmark v1\.0\.0 — Chrome · macOS/);
-  assert.match(ctx.clipboard, /sync: instant/);
+  assert.match(ctx.clipboard, /upload: instant/);
   assert.match(ctx.clipboard, /recent errors: none/);
 });
 

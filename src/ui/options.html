@@ -98,9 +98,9 @@
 
       <div class="cards-row">
         <section class="card glass" style="--i: 0" id="sync-card">
-          <h2>Sync</h2>
+          <h2>Uploading</h2>
 
-          <label for="sync-mode">When should bookmarks sync to the sheet?</label>
+          <label for="sync-mode">When should bookmarks upload to the sheet?</label>
           <select id="sync-mode">
             <option value="instant">Instantly — recommended</option>
             <option value="15">Every 15 minutes</option>
@@ -111,17 +111,17 @@
           </select>
           <p class="hint">
             The toolbar button always writes immediately. In Manual mode, Ctrl/Cmd&nbsp;+&nbsp;D bookmarks wait for
-            Sync now — the toolbar icon shows how many are queued.
+            Upload now — the toolbar icon shows how many are waiting.
           </p>
 
           <label class="checkbox">
             <input id="capture-native" type="checkbox" />
-            <span>Sync bookmarks made the normal way — Ctrl/Cmd&nbsp;+&nbsp;D, or the star icon</span>
+            <span>Also save bookmarks made the normal way — Ctrl/Cmd&nbsp;+&nbsp;D, or the star icon</span>
           </label>
 
 
           <div class="actions actions-spaced">
-            <button id="sync-now" type="button" class="btn-ghost">Sync now ↑</button>
+            <button id="sync-now" type="button" class="btn-ghost">Upload now ↑</button>
             <button id="export-mine" type="button" class="btn-ghost">Export my browser bookmarks ↑</button>
             <button id="import-others" type="button" class="btn-ghost">Get bookmarks from other browsers ↓</button>
           </div>
@@ -143,7 +143,7 @@
             e.g. <em>Chrome — MacBook Pro</em>.
           </p>
           <p class="hint">
-            Rename the sheet, its tabs, or move it anywhere in Drive — sync follows the file, not the name.
+            Rename the sheet, its tabs, or move it anywhere in Drive — saving follows the file, not the name.
           </p>
         </section>
       </div>
@@ -166,7 +166,7 @@
         <summary>Advanced</summary>
         <div class="advanced-body">
           <p class="hint">
-            Reset signs this browser out and clears its local sync record. Your sheet in Drive is left untouched.
+            Reset signs this browser out and clears what it stored on this device. Your sheet in Drive is left untouched.
           </p>
           <button id="reset" type="button" class="btn-danger">Reset this install</button>
         </div>
