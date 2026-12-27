@@ -59,3 +59,81 @@ export function topTags(rows, limit = 8) {
     .slice(0, limit)
     .map(([tag]) => tag);
 }
+
+// --- Smart suggestions: no AI, nothing leaves the device --------------------------------
+
+/** A small table of well-known sites and the tag most people would give them. */
+const SITE_TAGS = {
+  'github.com': 'code', 'gitlab.com': 'code', 'stackoverflow.com': 'code', 'npmjs.com': 'code', 'developer.mozilla.org': 'code',
+  'youtube.com': 'video', 'vimeo.com': 'video', 'netflix.com': 'video',
+  'wikipedia.org': 'reference', 'arxiv.org': 'research', 'scholar.google.com': 'research',
+  'medium.com': 'reading', 'substack.com': 'reading',
+  'amazon.com': 'shopping', 'ebay.com': 'shopping', 'etsy.com': 'shopping', 'flipkart.com': 'shopping',
+  'booking.com': 'travel', 'airbnb.com': 'travel', 'tripadvisor.com': 'travel', 'skyscanner.com': 'travel',
+  'linkedin.com': 'work', 'indeed.com': 'jobs',
+  'reddit.com': 'discussion', 'news.ycombinator.com': 'tech',
+  'x.com': 'social', 'twitter.com': 'social', 'instagram.com': 'social', 'facebook.com': 'social',
+  'figma.com': 'design', 'dribbble.com': 'design',
+  'spotify.com': 'music', 'soundcloud.com': 'music', 'imdb.com': 'movies',
+  'coursera.org': 'learning', 'udemy.com': 'learning', 'khanacademy.org': 'learning',
+  'docs.google.com': 'docs', 'notion.so': 'notes',
+};
+
+const TWO_PART_ENDINGS = /\.(co|com|org|net|gov|ac|edu)\.[a-z]{2}$/;
+
+const hostOf = (url) => {
+  try {
+    return new URL(url).hostname.toLowerCase().replace(/^www\./, '');
+  } catch {
+    return '';
+  }
+};
+
+/** "docs.github.com" → "github", "news.bbc.co.uk" → "bbc". Empty for addresses with no usable name. */
+export function siteNameOf(url) {
+  const host = hostOf(url);
+  if (!host || !host.includes('.') || /^[\d.:]+$/.test(host)) return '';
+  const labels = host.split('.');
+  const name = labels[labels.length - (TWO_PART_ENDINGS.test(host) ? 3 : 2)] ?? '';
+  return name.length >= 3 && WHOLE_TAG.test(name) ? name : '';
+}
+
+/**
+ * Tags worth offering for a page that is about to be saved, best first:
+ *   1. tags the user already gave to other links from the same site,
+ *   2. the user's own tags that appear as a word in this page's title or address,
+ *   3. a common tag for a well-known site,
+ *   4. the site's own name.
+ * It works only from the user's saved rows and a fixed table: no AI, no network.
+ */
+export function suggestTags({ url, title = '', rows = [], limit = 4 }) {
+  const host = hostOf(url);
+  const site = siteNameOf(url);
+  if (!host) return [];
+  const picks = [];
+  const add = (tag) => {
+    if (tag && !picks.includes(tag)) picks.push(tag);
+  };
+
+  // 1. Same site: by how often the user used each tag there.
+  const here = new Map();
+  for (const row of rows) {
+    const other = hostOf(row.url);
+    if (!other || (other !== host && siteNameOf(row.url) !== site)) continue;
+    for (const tag of tagsOf(row.note)) if (!/^tabs-\d{4}-\d{2}-\d{2}$/.test(tag)) here.set(tag, (here.get(tag) ?? 0) + 1);
+  }
+  [...here].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).forEach(([tag]) => add(tag));
+
+  // 2. The user's own tags that this page mentions.
+  const words = new Set(`${title} ${url}`.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter((word) => word.length >= 3));
+  for (const tag of topTags(rows, 200)) if (words.has(tag)) add(tag);
+
+  // 3. A well-known site.
+  const known = Object.keys(SITE_TAGS).find((domain) => host === domain || host.endsWith(`.${domain}`));
+  if (known) add(SITE_TAGS[known]);
+
+  // 4. The site's own name.
+  add(site);
+
+  return picks.slice(0, limit);
+}

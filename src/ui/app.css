@@ -1406,3 +1406,8 @@ body.popup {
 .row-meta .dim {
   flex: none;
 }
+
+/* Suggestions that fit the page being saved are shown at once, not only while typing tags. */
+.tag-group.has-smart .tag-suggest {
+  display: flex;
+}

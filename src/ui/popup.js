@@ -1,7 +1,7 @@
 import { api, isSyncable } from '../lib/browser.js';
 import { matchesQuery } from '../lib/search.js';
 import { normalizeUrl } from '../lib/store.js';
-import { canonicalNote, hasTag, joinNote, parseTagInput, splitNote, topTags } from '../lib/tags.js';
+import { canonicalNote, hasTag, joinNote, parseTagInput, splitNote, suggestTags, topTags } from '../lib/tags.js';
 
 const $ = (id) => document.getElementById(id);
 const send = (message) => api.runtime.sendMessage(message);
@@ -10,7 +10,7 @@ const RENDER_CHUNK = 60;
 
 const state = {
   rows: [], query: '', browser: null, sheetId: '', renderLimit: RENDER_CHUNK,
-  tabName: '', activeUrl: '', tag: null, savedRow: null, // savedRow: this install's row for the open page, if any
+  tabName: '', activeUrl: '', activeTitle: '', tag: null, savedRow: null, // savedRow: this install's row for the open page, if any
 };
 
 const RELATIVE_UNITS = [
@@ -142,7 +142,13 @@ function renderTagChips() {
 /** Tags used before, offered under the tag box; a click adds one. */
 function renderTagSuggest() {
   const typed = parseTagInput($('tags').value);
-  const offers = topTags(state.rows, 12).filter((tag) => !typed.includes(tag)).slice(0, 5);
+  // For a page not saved yet, tags that fit THIS page come first: ones you used on the same
+  // site, your tags that its title mentions, then the site's usual tag and name. When there
+  // are any, the row shows without having to click into the tag box.
+  const smart = alreadySaved ? [] : suggestTags({ url: state.activeUrl, title: state.activeTitle, rows: state.rows });
+  const fresh = smart.filter((tag) => !typed.includes(tag));
+  $('tag-group').classList.toggle('has-smart', fresh.length > 0);
+  const offers = [...new Set([...fresh, ...topTags(state.rows, 12)])].filter((tag) => !typed.includes(tag)).slice(0, 5);
   $('tag-suggest').replaceChildren(
     ...offers.map((tag) =>
       Object.assign(
@@ -601,6 +607,7 @@ async function showActiveTabState() {
   $('save-sub').textContent = tab?.title ?? '';
   if (!tab?.url) return;
   state.activeUrl = tab.url;
+  state.activeTitle = tab.title ?? '';
 
   const [saved, page] = await Promise.all([send({ type: 'isSaved', url: tab.url }), readPageDetails(tab.id)]);
   alreadySaved = Boolean(saved?.saved);
@@ -690,6 +697,7 @@ async function init() {
 
   await Promise.all([showActiveTabState(), loadRows()]);
   applySavedRow();
+  renderTagSuggest(); // now that both the page and the saved links are known
 }
 
 init();

@@ -21,6 +21,10 @@ Everything below this entry, from 1.0.4 to 1.3.0, ships together as 2.0.0, with 
   lands with a green wash, for a new save and for saved changes.
 - **Firefox:** "Save all open tabs" asks for the tabs permission as the first action of the
   click, and declares the optional "browsing activity" consent that Mozilla requires for it.
+- **Smart tag suggestions.** For a page you have not saved yet, the popup offers tags that fit
+  it: tags you used on the same site, your tags that its title mentions, a common tag for a
+  well-known site, and the site's name. No AI and no network: it works from your own saved
+  links and a small built-in table.
 - **Optional browser star.** A setting, off by default, also adds a browser bookmark when you
   save with the SheetBookmark button.
 

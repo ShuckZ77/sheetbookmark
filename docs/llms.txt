@@ -10,6 +10,7 @@
 - Keeps one Google Sheet per Google account. Chrome, Firefox and Edge each write to their own tab. It also runs on Brave and Vivaldi.
 - The popup searches the links saved from every browser.
 - Every link can carry a note and tags. The note is pre-filled from the text highlighted on the page; tags are stored in the note as #words, so the sheet's columns do not change.
+- Suggests tags for a new page from the user's own earlier tags on the same site and the site's name. This uses no AI and no network.
 - Follows the sheet's header row, so the user can move columns or add their own.
 - On first connection it copies the browser's existing bookmarks into the sheet. This is a way to export Chrome, Firefox or Edge bookmarks to a spreadsheet, which Google Sheets can then download as Excel or CSV.
 - "Get bookmarks from other browsers" copies links saved elsewhere into this browser. It only adds and never deletes.

@@ -374,7 +374,7 @@ test('the most-used tags filter the list, and used tags are offered under the ta
   const labels = (id) => doc.getElementById(id).children.map((chip) => chip.textContent);
 
   assert.deepEqual(labels('tag-chips'), ['#work', '#travel']);
-  assert.deepEqual(labels('tag-suggest'), ['+ work', '+ travel']);
+  assert.deepEqual(labels('tag-suggest'), ['+ sample', '+ work', '+ travel'], 'the site’s name first, then the most-used tags');
   assert.equal(doc.getElementById('list').children.length, 3);
 
   doc.getElementById('tag-chips').children[1].onclick();
@@ -384,9 +384,9 @@ test('the most-used tags filter the list, and used tags are offered under the ta
   doc.getElementById('tag-chips').children[1].onclick();
   assert.equal(doc.getElementById('list').children.length, 3, 'clicking the active tag clears it');
 
-  doc.getElementById('tag-suggest').children[0].onclick();
+  doc.getElementById('tag-suggest').children[1].onclick();
   assert.equal(doc.getElementById('tags').value, 'work');
-  assert.deepEqual(labels('tag-suggest'), ['+ travel'], 'a tag already in the box is not offered again');
+  assert.deepEqual(labels('tag-suggest'), ['+ sample', '+ travel'], 'a tag already in the box is not offered again');
 });
 
 test('the review line appears only when asked for, and either answer dismisses it for good', async () => {
@@ -468,4 +468,29 @@ test('in Firefox the tab question also asks consent for browsing activity; elsew
   } finally {
     delete globalThis.chrome.runtime.getBrowserInfo;
   }
+});
+
+test('a new page is offered tags that fit it, without clicking into the tag box', async () => {
+  const rows = [row('one', 'x #reading', { url: 'https://sample.example/other' }), row('two', '#work', { url: 'https://elsewhere.example/' })];
+  installGlobals(page('popup.html'), { status: connected, rows });
+  await script('popup.js');
+  await settle(40);
+  const doc = globalThis.document;
+  const offers = () => doc.getElementById('tag-suggest').children.map((chip) => chip.textContent);
+
+  assert.equal(doc.getElementById('tag-group').classList.contains('has-smart'), true, 'shown at once');
+  assert.deepEqual(offers(), ['+ reading', '+ sample', '+ work'], 'same-site tag, site name, then other used tags');
+
+  doc.getElementById('tag-suggest').children[0].onclick();
+  assert.equal(doc.getElementById('tags').value, 'reading');
+  assert.deepEqual(offers(), ['+ sample', '+ work']);
+});
+
+test('a page that is already saved gets no page suggestions pushed at it', async () => {
+  const saved = row('sample', 'kept #reading', { url: 'https://sample.example/' });
+  const ctx = installGlobals(page('popup.html'), { status: connected, rows: [saved] });
+  ctx.savedState = true;
+  await script('popup.js');
+  await settle(40);
+  assert.equal(globalThis.document.getElementById('tag-group').classList.contains('has-smart'), false);
 });
