@@ -50,7 +50,7 @@ const environment = () =>
 async function buildRow({ title, url, note = '', folder = '', source, timestamp }) {
   const [{ browser, os }, { profileLabel }] = await Promise.all([environment(), store.getSettings()]);
   return {
-    timestamp: timestamp ?? store.toISTStamp(),
+    timestamp: timestamp ?? store.toStamp(),
     title,
     note,
     folder,
@@ -438,7 +438,7 @@ async function importExistingBookmarks() {
     url: bookmark.url,
     folder: bookmark.folder,
     source: 'import',
-    timestamp: bookmark.dateAdded ? store.toISTStamp(bookmark.dateAdded) : undefined,
+    timestamp: bookmark.dateAdded ? store.toStamp(bookmark.dateAdded) : undefined,
   }));
 
   const { added } = await record(candidates);
@@ -637,9 +637,10 @@ async function handleSetNote({ tab, id, note }) {
 async function handleDisconnect() {
   await invalidateToken();
   await store.setSettings({ sheetId: '', tabId: null, needsAuth: false, account: '' });
+  const queued = await withLock(() => store.clearSyncRecord());
   await api.alarms.clear(SYNC_ALARM);
   await api.action.setBadgeText({ text: '' });
-  return { ok: true };
+  return { ok: true, queued };
 }
 
 const HANDLERS = {

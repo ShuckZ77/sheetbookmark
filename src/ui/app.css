@@ -966,3 +966,37 @@ code {
 .btn-google svg {
   flex: none;
 }
+
+/* Connect button with its one-line consent hint underneath. */
+#disconnected-state {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.connect-hint {
+  margin: 8px 0 0;
+  max-width: 36ch;
+  text-align: right;
+}
+
+@media (max-width: 760px) {
+  /* Give the status block its own row; with a zero basis it was squeezed off the edge. */
+  .hero-status {
+    flex-basis: 100%;
+  }
+
+  #disconnected-state {
+    align-items: flex-start;
+  }
+
+  .connect-hint {
+    text-align: left;
+  }
+}
+
+/* Keep the Connect label on one line, so a narrow window wraps the whole block under the
+   title instead of squeezing the button. */
+#disconnected-state .btn-google {
+  white-space: nowrap;
+}

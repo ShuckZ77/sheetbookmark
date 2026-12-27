@@ -121,6 +121,7 @@ const stableChrome = {
       if (msg.type === 'status') return ctx.status;
       if (msg.type === 'listRows') return { ok: true, rows: ctx.rows };
       if (msg.type === 'connect') return ctx.connectResult;
+      if (msg.type === 'disconnect') return ctx.disconnectResult ?? { ok: true };
       if (msg.type === 'isSaved') return { ok: true, saved: ctx.savedState ?? false };
       if (msg.type === 'saveTab') return { ok: true, row: { ...msg.tab, tab: 'Test', id: 'new-id', timestamp: '2026-07-23T10:00:00+05:30', browser: 'Chrome' } };
       if (msg.type === 'setNote') return { ok: true, note: String(msg.note ?? '').trim() };

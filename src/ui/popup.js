@@ -1,11 +1,15 @@
 import { api, isSyncable } from '../lib/browser.js';
+import { normalizeUrl } from '../lib/store.js';
 
 const $ = (id) => document.getElementById(id);
 const send = (message) => api.runtime.sendMessage(message);
 
 const RENDER_CHUNK = 60;
 
-const state = { rows: [], query: '', browser: null, sheetId: '', renderLimit: RENDER_CHUNK };
+const state = {
+  rows: [], query: '', browser: null, sheetId: '', renderLimit: RENDER_CHUNK,
+  tabName: '', activeUrl: '', savedRow: null, // savedRow: this install's row for the open page, if any
+};
 
 const RELATIVE_UNITS = [
   ['year', 365 * 24 * 3600e3],
@@ -47,7 +51,8 @@ const busy = (isBusy) => $('mark').classList.toggle('busy', isBusy);
 
 let alreadySaved = false;
 
-const saveLabelText = () => (alreadySaved ? '✓ Already saved' : 'Save this tab');
+const saveLabelText = () =>
+  state.savedRow ? '✓ Saved · Update note' : alreadySaved ? '✓ Already saved' : 'Save this tab';
 
 function paintSaveState() {
   $('save-label').textContent = saveLabelText();
@@ -253,6 +258,7 @@ async function loadRows({ force = false } = {}) {
     if (result?.ok) {
       state.rows = result.rows.sort((a, b) => (Date.parse(b.timestamp) || 0) - (Date.parse(a.timestamp) || 0));
       render();
+      applySavedRow();
       // Access evidently works, so a warning left over from an earlier failure is stale.
       if (state.authNotice) {
         state.authNotice = false;
@@ -317,6 +323,42 @@ async function readPageDetails(tabId) {
   }
 }
 
+const prefillFromPage = () => ((pageDetails.selection || pageDetails.description) ?? '').trim().slice(0, 500);
+
+/**
+ * On a page this install already saved, the note box shows the SAVED note and the button
+ * updates it — never a silent overwrite with the auto-filled description. If the row
+ * cannot be found (hand-added, list unavailable) the old "Already saved" path remains.
+ */
+function applySavedRow() {
+  if (!alreadySaved || !state.activeUrl) return;
+  const key = normalizeUrl(state.activeUrl);
+  state.savedRow =
+    state.rows.find((row) => row.id && row.tab === state.tabName && row.url && normalizeUrl(row.url) === key) ?? null;
+  if (!$('note').value) $('note').value = state.savedRow ? (state.savedRow.note ?? '') : prefillFromPage();
+  paintSaveState();
+}
+
+async function updateSavedNote(label) {
+  const note = $('note').value.trim().slice(0, 500);
+  if (note === (state.savedRow.note ?? '')) {
+    label.textContent = '✓ Already saved';
+    return;
+  }
+  const result = await send({ type: 'setNote', tab: state.savedRow.tab, id: state.savedRow.id, note });
+  if (result?.ok) {
+    state.savedRow.note = result.note;
+    label.textContent = 'Note updated ✓';
+    render();
+  } else if (result?.needsAuth) {
+    label.textContent = 'Sign in needed';
+    showSignIn();
+  } else {
+    label.textContent = 'Note not saved';
+    $('note').title = result?.error ?? 'Could not save note';
+  }
+}
+
 async function saveActiveTab() {
   const button = $('save-tab');
   const label = $('save-label');
@@ -324,6 +366,8 @@ async function saveActiveTab() {
   busy(true);
 
   try {
+    if (state.savedRow) return await updateSavedNote(label);
+
     const [tab] = await api.tabs.query({ active: true, currentWindow: true });
     if (!tab?.url) {
       label.textContent = 'No tab to save';
@@ -349,7 +393,9 @@ async function saveActiveTab() {
         render();
       }
       if (result.queued) setPill('1 pending', 'warn');
-      $('note').value = '';
+      // The page is now saved: further clicks edit this row's note, so keep it in the box.
+      state.savedRow = result.row?.id ? result.row : null;
+      $('note').value = state.savedRow?.note ?? '';
     } else if (result?.needsAuth) {
       label.textContent = 'Sign in needed';
       showSignIn();
@@ -373,12 +419,13 @@ async function showActiveTabState() {
   const [tab] = await api.tabs.query({ active: true, currentWindow: true });
   $('save-sub').textContent = tab?.title ?? '';
   if (!tab?.url) return;
+  state.activeUrl = tab.url;
 
   const [saved, page] = await Promise.all([send({ type: 'isSaved', url: tab.url }), readPageDetails(tab.id)]);
   alreadySaved = Boolean(saved?.saved);
   paintSaveState();
   pageDetails = page;
-  if (!$('note').value) $('note').value = ((page.selection || page.description) ?? '').trim().slice(0, 500);
+  if (!alreadySaved && !$('note').value) $('note').value = prefillFromPage();
 }
 
 async function init() {
@@ -409,6 +456,7 @@ async function init() {
 
   const status = await send({ type: 'status' });
   state.sheetId = status?.sheetId ?? '';
+  state.tabName = status?.tabName ?? '';
   $('open-sheet').onclick = () => {
     if (state.sheetId) api.tabs.create({ url: `https://docs.google.com/spreadsheets/d/${state.sheetId}` });
   };
@@ -430,6 +478,7 @@ async function init() {
   }
 
   await Promise.all([showActiveTabState(), loadRows()]);
+  applySavedRow();
 }
 
 init();

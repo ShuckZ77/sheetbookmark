@@ -19,7 +19,8 @@ kind. Your bookmarks travel directly from your browser to your own Google accoun
 | The note you write, pre-filled from your text selection or the page's meta description (read only when you open the popup on that page; the page's content is never read) | Saved into that bookmark's row | The same spreadsheet |
 | A Google OAuth access token | To authorize writing to that one spreadsheet | Held in your browser's **session memory only**. Never written to disk, never transmitted anywhere except to Google |
 | The email address of the Google account that owns your sheet | To renew access to that same account without asking you to choose again | Stored **locally in your browser**, and sent only to Google as part of sign-in. Cleared by Disconnect |
-| Your settings, an upload queue, and a list of already-synced URLs | To work offline and avoid duplicate rows | Stored **locally in your browser** (`storage.local`). Never transmitted |
+| Your settings, an upload queue, a list of already-saved URLs, and a copy of your sheet's rows (so the popup opens instantly) | To work offline, avoid duplicate rows and show your list quickly | Stored **locally in your browser** (`storage.local`). Never transmitted |
+| A short error log (last 50 entries, with web addresses, emails and tokens removed) | So you can copy diagnostics into a bug report if you choose to | Stored **locally in your browser**. Sent nowhere unless you paste it yourself |
 
 ## What the extension does *not* do
 
@@ -52,8 +53,11 @@ purpose, and is prominent in its user interface.
 
 ## Deleting your data
 
-- **Disconnect** or **Reset this install** in the extension's options clears the stored token, the
-  sheet reference, and the local sync record on that browser.
+- **Disconnect** in the extension's options clears the stored token, the account email, the sheet
+  reference, the list of already-saved URLs and the local copy of your rows on that browser.
+  Bookmarks still waiting to upload are kept, so they are not lost, and upload when you reconnect.
+- **Reset this install** clears everything the extension stored on that browser, including
+  waiting bookmarks and the error log.
 - The spreadsheet is yours. Delete it from Google Drive at any time, like any other file.
 - Revoke the extension's access entirely at
   [myaccount.google.com/permissions](https://myaccount.google.com/permissions).

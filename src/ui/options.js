@@ -170,10 +170,13 @@ async function reauth() {
 }
 
 async function disconnect() {
-  await send({ type: 'disconnect' });
+  const result = await send({ type: 'disconnect' });
   showConnected(false);
   $('connect-label').textContent = 'Reconnect Google Sheets';
-  setStatus('status', 'Signed out on this browser. Your sheet is untouched.');
+  const waiting = result?.queued
+    ? ` ${result.queued} bookmark${result.queued === 1 ? ' is' : 's are'} waiting and will upload when you reconnect.`
+    : '';
+  setStatus('status', `Signed out on this browser. Your sheet is untouched.${waiting}`);
 }
 
 async function openSheet() {
@@ -205,7 +208,9 @@ async function copyDiagnostics() {
 }
 
 async function reset() {
-  if (!confirm('Sign this browser out and clear its local sync record? Your sheet in Drive is not touched.')) return;
+  const { queued = 0 } = (await send({ type: 'status' })) ?? {};
+  const loss = queued ? ` ${queued} bookmark${queued === 1 ? '' : 's'} not yet uploaded will be deleted.` : '';
+  if (!confirm(`Sign this browser out and clear its local sync record? Your sheet in Drive is not touched.${loss}`)) return;
   await send({ type: 'disconnect' });
   await api.storage.local.clear();
   location.reload();

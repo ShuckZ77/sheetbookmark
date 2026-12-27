@@ -89,7 +89,7 @@ globalThis.chrome = chrome;
 // The OAuth client id is baked at build time; inject one so getToken doesn't short-circuit.
 globalThis.__BOOKMARK_CLIENT_ID__ = 'test-client.apps.googleusercontent.com';
 await import('../src/background.js');
-const { toISTStamp } = await import('../src/lib/store.js');
+const { toStamp, setCache, getCache } = await import('../src/lib/store.js');
 
 const HEADER_ORDER = ['timestamp', 'id', 'folder', 'browser', 'profile', 'os', 'source', 'title', 'url', 'note'];
 const COLUMN = Object.fromEntries(HEADER_ORDER.map((name, index) => [name, index]));
@@ -375,7 +375,7 @@ test('connect with no existing sheet creates one with this install’s tab and i
   const alpha = appended.find((row) => row[COLUMN.url] === 'https://alpha.example/');
   assert.equal(alpha[COLUMN.folder], 'Bookmarks Bar');
   assert.equal(alpha[COLUMN.source], 'import');
-  assert.equal(alpha[COLUMN.timestamp], toISTStamp(1700000000000));
+  assert.equal(alpha[COLUMN.timestamp], toStamp(1700000000000));
 });
 
 test('connect reuses the app’s sheet even after the user renamed it', async () => {
@@ -819,4 +819,56 @@ test('disconnect clears the connection but keeps preferences', async () => {
 
   const { accessToken } = await chrome.storage.session.get('accessToken');
   assert.equal(accessToken, undefined, 'the cached token is dropped');
+});
+
+// --- 1.0.5 ------------------------------------------------------------------
+
+test('disconnect forgets the sheet contents but keeps bookmarks waiting to upload', async () => {
+  const waiting = { id: 'w1', url: 'https://waiting.example/', title: 'W', note: '' };
+  await chrome.storage.local.set({
+    queue: [waiting],
+    seenUrls: ['https://old-one.example', 'https://old-two.example'],
+    echoSuppress: { 'https://x.example': Date.now() + 60_000 },
+  });
+  await store_setCache([{ id: 'c1', url: 'https://old-one.example' }]);
+
+  const result = await send({ type: 'disconnect' });
+
+  assert.deepEqual(result, { ok: true, queued: 1 });
+  const left = await chrome.storage.local.get(null);
+  assert.deepEqual(left.queue, [waiting], 'nothing waiting is lost');
+  assert.deepEqual(left.seenUrls, ['https://waiting.example'], 'only the waiting bookmark is remembered');
+  assert.equal(left.rowCache, undefined, 'cached rows are gone');
+  assert.equal(left.echoSuppress, undefined);
+});
+
+test('timestamps are local wall-clock time with the matching UTC offset', () => {
+  const when = 1700000000000;
+  const stamp = toStamp(when);
+  assert.match(stamp, /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2}$/);
+  assert.equal(Date.parse(stamp), when, 'the stamp is the exact instant');
+  const local = new Date(when);
+  assert.equal(Number(stamp.slice(11, 13)), local.getHours(), 'shows the local clock hour');
+});
+
+test('the row cache keeps the newest rows by date when over its cap', async () => {
+  const old = Array.from({ length: 5000 }, (_, i) => ({ id: `o${i}`, timestamp: '2020-01-01T00:00:00+05:30' }));
+  await setCache([{ id: 'newest', timestamp: '2026-12-01T10:00:00+01:00' }, ...old]);
+  const { rows } = await getCache();
+  assert.equal(rows.length, 5000);
+  assert.equal(rows[0].id, 'newest', 'today’s bookmark survives the cut');
+});
+
+test('the UTC offset is formatted correctly west of Greenwich and for half-hour zones', () => {
+  const real = Date.prototype.getTimezoneOffset;
+  try {
+    Date.prototype.getTimezoneOffset = () => 300; // New York in winter
+    assert.match(toStamp(1700000000000), /-05:00$/);
+    Date.prototype.getTimezoneOffset = () => -345; // Kathmandu
+    assert.match(toStamp(1700000000000), /\+05:45$/);
+    Date.prototype.getTimezoneOffset = () => 0; // UTC
+    assert.match(toStamp(1700000000000), /\+00:00$/);
+  } finally {
+    Date.prototype.getTimezoneOffset = real;
+  }
 });

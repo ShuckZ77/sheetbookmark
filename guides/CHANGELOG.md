@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.0.5 — small safe fixes
+
+- **Disconnect really clears local data** (saved-URL list and cached rows), as the privacy
+  policy says. Bookmarks still waiting to upload are kept and upload when you reconnect.
+- **Notes on already-saved pages**: the popup shows the saved note and the button updates it.
+- **The newest bookmarks always show** in the popup, even above 5,000 rows.
+- **Hint next to Connect** about the checkbox on Google's screen.
+- **Timestamps use your local time** with its UTC offset. Older rows keep +05:30.
+- Reset warns when bookmarks not yet uploaded would be deleted.
+- The settings page no longer squeezes the Connect button off the edge in a narrow window.
+- Privacy policy lists the local copy of rows and the error log.
+
 ## 1.0.4 — stays signed in
 
 - **Several Google accounts no longer sign you out.** The account that owns the sheet is

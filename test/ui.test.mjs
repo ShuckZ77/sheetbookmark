@@ -211,3 +211,62 @@ test('popup.js shows the setup notice when not connected', async () => {
   assert.equal(doc.getElementById('main').classList.contains('hidden'), true, 'main panel stays hidden');
   assert.equal(typeof doc.getElementById('notice-action').onclick, 'function', 'setup CTA wired');
 });
+
+// --- 1.0.5 ------------------------------------------------------------------
+
+test('options shows the consent hint, and Disconnect says how many bookmarks are waiting', async () => {
+  const ctx = installGlobals(page('options.html'), { status: { ok: true, connected: true, tabName: 'T' } });
+  ctx.disconnectResult = { ok: true, queued: 2 };
+
+  await script('options.js');
+  await settle();
+  const doc = globalThis.document;
+  // The DOM stand-in does not parse text, so read the hint from the page source.
+  assert.match(page('options.html'), /id="connect-hint">\s*On Google’s screen, tick the box/);
+  assert.ok(doc.getElementById('connect-hint'), 'hint element exists');
+
+  await doc.getElementById('disconnect').onclick();
+  assert.match(doc.getElementById('status').textContent, /2 bookmarks are waiting and will upload when you reconnect/);
+});
+
+// Popup tests come last: saveActiveTab repaints its label on a 1.5 s timer, which must
+// still find the popup page installed.
+test('on an already-saved page the popup shows the saved note and the button updates it', async () => {
+  const status = { ok: true, connected: true, needsAuth: false, profile: 'W', sheetId: 'S', tabName: 'Test', queued: 0 };
+  const saved = { id: 'r1', tab: 'Test', url: 'https://www.sample.example/?utm_source=x', title: 'Sample', note: 'for project X', timestamp: '2026-07-23T10:00:00+05:30' };
+  const other = { id: 'r2', tab: 'Firefox', url: 'https://sample.example/', title: 'Sample', note: 'someone else', timestamp: '2026-07-22T10:00:00+05:30' };
+  const ctx = installGlobals(page('popup.html'), { status, rows: [other, saved] });
+  ctx.savedState = true;
+
+  await script('popup.js');
+  await settle(40);
+
+  const doc = globalThis.document;
+  assert.equal(doc.getElementById('note').value, 'for project X', 'the saved note, not the page description');
+  assert.equal(doc.getElementById('save-label').textContent, '✓ Saved · Update note');
+
+  await doc.getElementById('save-tab').onclick();
+  assert.equal(ctx.messages.some((m) => m.type === 'setNote' || m.type === 'saveTab'), false, 'unchanged note sends nothing');
+
+  doc.getElementById('note').value = 'for project X and Y';
+  await doc.getElementById('save-tab').onclick();
+  const update = ctx.messages.find((m) => m.type === 'setNote');
+  assert.deepEqual({ tab: update.tab, id: update.id, note: update.note }, { tab: 'Test', id: 'r1', note: 'for project X and Y' });
+  assert.equal(ctx.messages.some((m) => m.type === 'saveTab'), false, 'never re-saved');
+});
+
+test('after a fresh save the next click updates that row’s note instead of clearing it', async () => {
+  const status = { ok: true, connected: true, needsAuth: false, profile: 'W', sheetId: 'S', tabName: 'Test', queued: 0 };
+  const ctx = installGlobals(page('popup.html'), { status, rows: [] });
+
+  await script('popup.js');
+  await settle(40);
+  const doc = globalThis.document;
+  doc.getElementById('note').value = 'first note';
+  await doc.getElementById('save-tab').onclick();
+  assert.equal(doc.getElementById('note').value, 'first note', 'the box keeps showing what is saved');
+
+  await doc.getElementById('save-tab').onclick();
+  assert.equal(ctx.messages.filter((m) => m.type === 'saveTab').length, 1);
+  assert.equal(ctx.messages.some((m) => m.type === 'setNote'), false, 'no accidental note wipe');
+});
