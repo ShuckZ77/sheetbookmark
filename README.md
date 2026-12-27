@@ -24,6 +24,8 @@
 - 🔁 **Bring links in** — copy what your other browsers saved into this one (it only adds, never deletes)
 - 🪶 **Light** — no content scripts, no background polling; it does nothing until you save a link
 
+**New in 2.0:** address-bar search, tags, right-click save, save all open tabs, and a fix for repeated sign-in. [See what's new](https://shuckz77.github.io/sheetbookmark/changelog.html).
+
 ## Why a spreadsheet?
 
 Because you own it. Sort, filter, add columns, export, grep — your bookmarks are a normal file in **your** Drive, not rows in someone's database. The extension uses Google's narrow `drive.file` scope: it *cannot* see anything in your Drive except the one sheet it creates.

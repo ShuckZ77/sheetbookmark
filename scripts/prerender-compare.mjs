@@ -4,7 +4,7 @@
  * the same data into the page as plain HTML (the script redraws it on load), and rebuilds
  * the FAQ structured data from the FAQ that is actually visible.
  *
- *   node scripts/prerender-compare.mjs     → run after editing COMP or the FAQ
+ *   node scripts/prerender-compare.mjs     → run after editing COMP or either page's FAQ
  */
 import { readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
@@ -40,4 +40,22 @@ const data = JSON.stringify({ '@context': 'https://schema.org', '@type': 'FAQPag
 html = html.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/, `<script type="application/ld+json">\n${data}\n</script>`);
 
 await writeFile(file, html);
+
+// The home page's FAQ gets the same treatment: structured data built from what is visible.
+const home = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../docs/index.html');
+let homeHtml = await readFile(home, 'utf8');
+const homeFaq = homeHtml.match(/<section id="faq"[^>]*>([\s\S]*?)<\/section>/)?.[1] ?? '';
+const homeQuestions = [...homeFaq.matchAll(/<details><summary>([\s\S]*?)<\/summary><p>([\s\S]*?)<\/p><\/details>/g)].map(([, q, a]) => ({
+  '@type': 'Question',
+  name: text(q),
+  acceptedAnswer: { '@type': 'Answer', text: text(a) },
+}));
+if (!homeQuestions.length) throw new Error('No FAQ entries found on the home page');
+const homeData = JSON.stringify({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: homeQuestions });
+homeHtml = homeHtml.replace(
+  /<!-- faq-ld:start -->[\s\S]*?<!-- faq-ld:end -->/,
+  `<!-- faq-ld:start -->\n<script type="application/ld+json">\n${homeData}\n</script>\n<!-- faq-ld:end -->`,
+);
+await writeFile(home, homeHtml);
+console.log(`Prerendered ${homeQuestions.length} FAQ entries into docs/index.html`);
 console.log(`Prerendered ${COMP.rows.length} rows and ${questions.length} FAQ entries into docs/compare.html`);

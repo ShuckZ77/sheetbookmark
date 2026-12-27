@@ -27,6 +27,10 @@
 - It uses Google's drive.file permission, so it can open only the spreadsheet it creates and nothing else in the user's Drive.
 - Free, with no paid plan. Licence: AGPL-3.0.
 
+## Version
+
+Current version: 2.0.0. Release notes in plain words: https://shuckz77.github.io/sheetbookmark/changelog.html
+
 ## Links
 
 - Site: https://shuckz77.github.io/sheetbookmark/

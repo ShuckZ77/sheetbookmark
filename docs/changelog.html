@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="color-scheme" content="light" />
+<title>What’s new in SheetBookmark – release notes</title>
+<meta name="description" content="Release notes for SheetBookmark, the free bookmark manager in a Google Sheet you own. Version 2.0 adds address-bar search, tags, right-click save and more." />
+<link rel="canonical" href="https://shuckz77.github.io/sheetbookmark/changelog.html" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="SheetBookmark" />
+<meta property="og:title" content="What’s new in SheetBookmark – release notes" />
+<meta property="og:description" content="Version 2.0 adds address-bar search, tags, right-click save and save all open tabs." />
+<meta property="og:url" content="https://shuckz77.github.io/sheetbookmark/changelog.html" />
+<meta property="og:image" content="https://shuckz77.github.io/sheetbookmark/preview.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" type="image/svg+xml" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><path fill="%23047857" d="M13 4h22a2.5 2.5 0 0 1 2.5 2.5V44l-13.5-9L10.5 44V6.5A2.5 2.5 0 0 1 13 4z"/><g fill="%23fdfcf9"><rect x="16.5" y="10" width="6.5" height="6.5" rx="1.2"/><rect x="25.5" y="10" width="6.5" height="6.5" rx="1.2"/><rect x="16.5" y="19" width="6.5" height="6.5" rx="1.2"/><rect x="25.5" y="19" width="6.5" height="6.5" rx="1.2"/></g></svg>' />
+<style>
+/* Same paper, ink and green as the home page: one look across the site. */
+:root{
+  --paper:#fdfcf9; --card:#ffffff;
+  --ink:#1a2d4f; --ink-soft:#51617d; --ink-faint:#5f6e88;
+  --blue:#1d4ed8; --blue-soft:#eaf0fd;
+  --green:#047857; --green-soft:#e8f5ef;
+  --amber:#b45309; --amber-soft:#fdf1dc;
+  --line:rgba(26,45,79,.09); --line-strong:rgba(26,45,79,.18);
+  --grid:rgba(26,45,79,.05);
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{
+  font:16px/1.68 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);
+  background:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px),var(--paper);
+  background-size:32px 32px,32px 32px,auto;
+}
+.wrap{max-width:860px;margin:0 auto;padding:0 24px}
+a{color:var(--blue);text-decoration:none}
+a:hover{text-decoration:underline}
+h1,h2{font-family:var(--serif);font-weight:600;letter-spacing:-.01em}
+nav{position:sticky;top:0;z-index:10;background:rgba(253,252,249,.9);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.nav-inner{max-width:1020px;display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:13px;padding-bottom:13px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;color:var(--ink)}
+.brand:hover{text-decoration:none}
+.brand svg{width:25px;height:25px;color:var(--green)}
+.nav-links{display:flex;align-items:center;gap:22px;font-size:14.5px;font-weight:500}
+.nav-links a{color:var(--ink-soft)}
+.nav-links a:hover,.nav-links a[aria-current]{color:var(--blue);text-decoration:none}
+@media(max-width:680px){.nav-links{flex:1;min-width:0;gap:16px;overflow-x:auto;white-space:nowrap;scrollbar-width:none;font-size:13.5px}.nav-links::-webkit-scrollbar{display:none}}
+
+header{padding:56px 0 6px}
+h1{font-size:clamp(28px,4vw,38px);line-height:1.16}
+.sub{color:var(--ink-soft);max-width:60ch;margin:14px 0 0}
+
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:28px 0 8px;position:sticky;top:54px;z-index:5;padding:10px 0;background:linear-gradient(var(--paper) 78%,transparent)}
+.filters button{font:inherit;font-size:13.5px;font-weight:600;padding:6px 15px;border-radius:999px;border:1px solid var(--line-strong);background:var(--card);color:var(--ink-soft);cursor:pointer;transition:border-color .12s,color .12s,background .12s}
+.filters button:hover{border-color:var(--blue);color:var(--blue)}
+.filters button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.filters button:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.count{color:var(--ink-faint);font-size:13.5px;margin-bottom:6px}
+
+.release{background:var(--card);border:1px solid var(--line-strong);border-radius:10px;margin:14px 0;overflow:hidden}
+.release summary{position:relative;list-style:none;cursor:pointer;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;padding:16px 52px 16px 20px}
+.release summary::-webkit-details-marker{display:none}
+.release summary::after{content:"+";position:absolute;right:20px;top:17px;color:var(--ink-faint);font-weight:400;font-size:20px;line-height:1}
+.release[open] summary::after{content:"–"}
+.ver{font:600 14px/1 ui-monospace,Consolas,monospace;color:var(--green);background:var(--green-soft);padding:5px 9px;border-radius:6px}
+.release h2{font-size:20px}
+.release .what{flex-basis:100%;color:var(--ink-soft);font-size:15px}
+.release.latest{border-color:var(--green);box-shadow:0 12px 30px rgba(4,120,87,.1)}
+.release.is-landed{animation:landed 1.8s ease-out}
+@keyframes landed{from{background:#c8ecd9}}
+
+.items{list-style:none;padding:0;border-top:1px solid var(--line)}
+.items li{display:grid;grid-template-columns:74px 1fr;gap:14px;padding:11px 20px;border-bottom:1px solid var(--line);font-size:15px;align-items:start}
+.items li:last-child{border-bottom:0}
+.items b{font-weight:600}
+.items span{color:var(--ink-soft)}
+.kind{justify-self:start;font-size:11.5px;font-weight:650;text-transform:uppercase;letter-spacing:.04em;padding:3px 8px;border-radius:5px;margin-top:3px}
+.kind.new{background:var(--green-soft);color:var(--green)}
+.kind.fixed{background:var(--blue-soft);color:var(--blue)}
+.kind.safety{background:var(--amber-soft);color:var(--amber)}
+.kind.design{background:#eef0f4;color:var(--ink-soft)}
+@media(max-width:520px){.items li{grid-template-columns:1fr;gap:4px}}
+[hidden]{display:none !important}
+
+.cta{display:inline-block;margin:26px 0 8px;background:var(--green);color:#fff;font-weight:650;padding:12px 22px;border-radius:9px}
+.cta:hover{text-decoration:none;background:#036249}
+footer{border-top:1px solid var(--line);margin-top:48px;padding:26px 0 38px;font-size:14px;color:var(--ink-faint)}
+footer a{margin-right:16px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none !important;animation:none !important}}
+</style>
+</head>
+<body>
+
+<nav><div class="wrap nav-inner">
+  <a class="brand" href="./">
+    <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="currentColor" d="M13 4h22a2.5 2.5 0 0 1 2.5 2.5V44l-13.5-9L10.5 44V6.5A2.5 2.5 0 0 1 13 4z"/><g fill="#fdfcf9"><rect x="16.5" y="10" width="6.5" height="6.5" rx="1.2"/><rect x="25.5" y="10" width="6.5" height="6.5" rx="1.2"/><rect x="16.5" y="19" width="6.5" height="6.5" rx="1.2"/><rect x="25.5" y="19" width="6.5" height="6.5" rx="1.2"/></g></svg>
+    SheetBookmark
+  </a>
+  <div class="nav-links"><a href="./">Home</a><a href="./#try">Try it</a><a href="./#specs">Specs</a><a href="changelog.html" aria-current="page">What’s new</a><a href="compare.html">Compare</a><a href="https://github.com/ShuckZ77/sheetbookmark">GitHub</a></div>
+</div></nav>
+
+<header class="wrap">
+  <h1>What’s new in SheetBookmark</h1>
+  <p class="sub">Every change, in plain words. Version 2.0 is the first release after 1.0.3, and it brings all of the work below together. Pick a kind of change to see only those.</p>
+</header>
+
+<main class="wrap">
+  <div class="filters" id="filters" role="group" aria-label="Show">
+    <button type="button" data-kind="all" aria-pressed="true">Everything</button>
+    <button type="button" data-kind="new" aria-pressed="false">New</button>
+    <button type="button" data-kind="fixed" aria-pressed="false">Fixed</button>
+    <button type="button" data-kind="safety" aria-pressed="false">Safety</button>
+    <button type="button" data-kind="design" aria-pressed="false">Design</button>
+  </div>
+  <p class="count" id="count" aria-live="polite"></p>
+
+  <details class="release latest" id="v2-0-0" open>
+    <summary><span class="ver">2.0.0</span><h2>Find it, save faster, keep it safe</h2><span class="what">The current version. It contains everything on this page.</span></summary>
+    <ul class="items">
+      <li data-kind="new"><span class="kind new">New</span><div><b>Find links from the address bar.</b> <span>Type <b>sb</b>, a space and a few words. It searches every browser’s links, even offline.</span></div></li>
+      <li data-kind="new"><span class="kind new">New</span><div><b>Tags.</b> <span>A tag box under the note, with suggestions from tags you used before. Filter by tag in the popup, or type <b>sb #tag</b>.</span></div></li>
+      <li data-kind="new"><span class="kind new">New</span><div><b>Right-click save.</b> <span>Save a link without opening it. Text you selected becomes the note.</span></div></li>
+      <li data-kind="new"><span class="kind new">New</span><div><b>Keyboard shortcut.</b> <span>Alt + Shift + S saves the page you are on.</span></div></li>
+      <li data-kind="new"><span class="kind new">New</span><div><b>Save all open tabs.</b> <span>One click saves every tab in the window and tags the set with the date.</span></div></li>
+      <li data-kind="new"><span class="kind new">New</span><div><b>Name each browser.</b> <span>Change the profile label, for example “Firefox — Home PC”, and its tab in your sheet is renamed too.</span></div></li>
+      <li data-kind="fixed"><span class="kind fixed">Fixed</span><div><b>You stay signed in.</b> <span>With several Google accounts in one browser, the extension used to ask you to sign in every hour. You now choose your account once.</span></div></li>
+      <li data-kind="safety"><span class="kind safety">Safety</span><div><b>Your sheet, your layout.</b> <span>Move columns or add your own. Saves follow the header row, so nothing lands in the wrong column.</span></div></li>
+      <li data-kind="design"><span class="kind design">Design</span><div><b>A calmer, clearer popup.</b> <span>It fits the browser window, faint text is readable, and a saved link lands in the list with a green wash.</span></div></li>
+    </ul>
+  </details>
+
+  <details class="release" id="v1-3-0">
+    <summary><span class="ver">1.3.0</span><h2>Data safety</h2><span class="what">Part of 2.0.</span></summary>
+    <ul class="items">
+      <li data-kind="safety"><span class="kind safety">Safety</span><div><b>Rows follow the header row.</b> <span>Every read and write goes by column name, not position. A cleared header row is put back, and a tab that lost a needed column is not written into: the link waits.</span></div></li>
+      <li data-kind="safety"><span class="kind safety">Safety</span><div><b>Two computers no longer share a tab by accident.</b> <span>Joining a sheet that already has a tab with this browser’s name asks once whose tab it is. Another computer gets its own.</span></div></li>
+      <li data-kind="safety"><span class="kind safety">Safety</span><div><b>Large libraries export in parts.</b> <span>Thousands of bookmarks go up 2,000 at a time, so a full browser storage cannot lose any.</span></div></li>
+      <li data-kind="safety"><span class="kind safety">Safety</span><div><b>A sheet in Drive’s trash is reported.</b> <span>The popup tells you and links to the trash, before Google deletes it.</span></div></li>
+    </ul>
+  </details>
+
+  <details class="release" id="v1-2-0">
+    <summary><span class="ver">1.2.0</span><h2>Save faster</h2><span class="what">Part of 2.0.</span></summary>
+    <ul class="items">
+      <li data-kind="new"><span class="kind new">New</span><div><b>Right-click save.</b> <span>“Save link to SheetBookmark” on any link, and “Save this page” on a page.</span></div></li>
+      <li data-kind="new"><span class="kind new">New</span><div><b>Keyboard shortcut.</b> <span>Alt + Shift + S. You can change the keys in your browser’s shortcut settings.</span></div></li>
+      <li data-kind="new"><span class="kind new">New</span><div><b>Save all open tabs.</b> <span>Pages already saved are skipped. The browser asks permission to read your tabs only when you first click it.</span></div></li>
+      <li data-kind="new"><span class="kind new">New</span><div><b>An answer on the toolbar icon.</b> <span>A tick when a quick save worked, an exclamation mark when it did not.</span></div></li>
+    </ul>
+  </details>
+
+  <details class="release" id="v1-1-0">
+    <summary><span class="ver">1.1.0</span><h2>Find it</h2><span class="what">Part of 2.0.</span></summary>
+    <ul class="items">
+      <li data-kind="new"><span class="kind new">New</span><div><b>Address-bar search.</b> <span>It searches a copy on your device, so it is instant and works offline.</span></div></li>
+      <li data-kind="new"><span class="kind new">New</span><div><b>Tags.</b> <span>Stored inside the note as #words, so the sheet’s columns do not change and a tag typed in the sheet works the same way.</span></div></li>
+      <li data-kind="new"><span class="kind new">New</span><div><b>Export my browser bookmarks.</b> <span>A button in settings copies the bookmarks already in this browser into your sheet, skipping any that are there.</span></div></li>
+      <li data-kind="design"><span class="kind design">Design</span><div><b>Plainer words.</b> <span>The screens say “upload” where they said “sync”, because the extension saves links and does not mirror edits and deletions.</span></div></li>
+    </ul>
+  </details>
+
+  <details class="release" id="v1-0-5">
+    <summary><span class="ver">1.0.5</span><h2>Small fixes</h2><span class="what">Part of 2.0.</span></summary>
+    <ul class="items">
+      <li data-kind="fixed"><span class="kind fixed">Fixed</span><div><b>Disconnect really clears local data.</b> <span>The list of saved addresses and the copy of your rows are removed. Links still waiting to upload are kept.</span></div></li>
+      <li data-kind="fixed"><span class="kind fixed">Fixed</span><div><b>Notes on saved pages.</b> <span>The popup shows the saved note, and the button says “Save changes” when you edit it.</span></div></li>
+      <li data-kind="fixed"><span class="kind fixed">Fixed</span><div><b>The newest links always show.</b> <span>Even with more than 5,000 rows.</span></div></li>
+      <li data-kind="fixed"><span class="kind fixed">Fixed</span><div><b>Timestamps in your local time.</b> <span>Earlier rows keep the time they were written with.</span></div></li>
+      <li data-kind="design"><span class="kind design">Design</span><div><b>A hint next to Connect.</b> <span>It reminds you to tick the box on Google’s screen.</span></div></li>
+    </ul>
+  </details>
+
+  <details class="release" id="v1-0-4">
+    <summary><span class="ver">1.0.4</span><h2>Stay signed in</h2><span class="what">Part of 2.0.</span></summary>
+    <ul class="items">
+      <li data-kind="fixed"><span class="kind fixed">Fixed</span><div><b>Several Google accounts no longer sign you out.</b> <span>The account that owns the sheet is remembered on your device and named each time access is renewed.</span></div></li>
+      <li data-kind="safety"><span class="kind safety">Safety</span><div><b>Choosing the wrong account never forgets your sheet.</b> <span>The message names the account to use instead.</span></div></li>
+      <li data-kind="fixed"><span class="kind fixed">Fixed</span><div><b>A dropped connection is not a sign-out.</b> <span>It is retried, and your links wait.</span></div></li>
+      <li data-kind="fixed"><span class="kind fixed">Fixed</span><div><b>A new, empty sheet gets your existing bookmarks.</b> <span>And a sign-in that expires during a large upload no longer creates duplicate rows.</span></div></li>
+    </ul>
+  </details>
+
+  <details class="release" id="v1-0-3">
+    <summary><span class="ver">1.0.3</span><h2>The earlier store version</h2><span class="what">August 2026. What 2.0 builds on.</span></summary>
+    <ul class="items">
+      <li data-kind="new"><span class="kind new">New</span><div><b>One Google Sheet, a tab per browser.</b> <span>Save with the button or Ctrl/Cmd + D, add a note, and search every browser’s links in the popup.</span></div></li>
+      <li data-kind="new"><span class="kind new">New</span><div><b>Bring links in.</b> <span>Copy what your other browsers saved into this one. It only adds and never deletes.</span></div></li>
+    </ul>
+  </details>
+
+  <a class="cta" href="./#get">Get SheetBookmark — free</a>
+  <p class="sub" style="margin-top:6px">The full technical list is in the <a href="https://github.com/ShuckZ77/sheetbookmark/blob/main/guides/CHANGELOG.md">changelog on GitHub</a>.</p>
+</main>
+
+<footer><div class="wrap">
+  <a href="./">Home</a><a href="compare.html">Compare</a><a href="PRIVACY.html">Privacy</a><a href="https://github.com/ShuckZ77/sheetbookmark">GitHub</a>
+  <p style="margin-top:8px">SheetBookmark — no server, no tracking, your sheet.</p>
+</div></footer>
+
+<script>
+// Filters: every item is plain HTML, so the page reads the same without scripts.
+(() => {
+  const buttons = [...document.querySelectorAll('#filters button')];
+  const releases = [...document.querySelectorAll('.release')];
+  const count = document.getElementById('count');
+
+  function show(kind) {
+    let shown = 0;
+    for (const release of releases) {
+      let inRelease = 0;
+      for (const item of release.querySelectorAll('.items li')) {
+        const match = kind === 'all' || item.dataset.kind === kind;
+        item.hidden = !match;
+        if (match) inRelease += 1;
+      }
+      release.hidden = inRelease === 0;
+      if (kind !== 'all' && inRelease) release.open = true;
+      shown += inRelease;
+    }
+    for (const button of buttons) button.setAttribute('aria-pressed', String(button.dataset.kind === kind));
+    count.textContent = kind === 'all' ? `${shown} changes` : `${shown} of them: ${buttons.find((b) => b.dataset.kind === kind).textContent.toLowerCase()}`;
+  }
+
+  for (const button of buttons) button.onclick = () => show(button.dataset.kind);
+  show('all');
+
+  // A link such as changelog.html#v1-3-0 opens that release and lets it land.
+  const target = /^#v[\d-]+$/.test(location.hash) ? document.querySelector(location.hash) : null;
+  if (target) {
+    target.open = true;
+    target.classList.add('is-landed');
+  }
+})();
+</script>
+</body>
+</html>
