@@ -476,6 +476,7 @@ async function updateSavedNote(label) {
   if (result?.ok) {
     state.savedRow.note = result.note;
     label.textContent = 'Changes saved ✓';
+    $('save-tab').classList.add('is-done', 'is-new-save'); // the same sheen as a new save
     render();
   } else if (result?.needsAuth) {
     label.textContent = 'Sign in needed';
@@ -556,7 +557,11 @@ async function saveAllTabs() {
     // Firefox accepts a permission request only as the first thing a click does: any wait
     // before it (even checking whether it is already granted) makes Firefox refuse. Asking
     // again when it is already granted simply answers yes, with no prompt.
-    const allowed = await api.permissions.request({ permissions: ['tabs'] }).catch(() => false);
+    const wanted = { permissions: ['tabs'] };
+    // Firefox asks, in the same question, for consent to send those addresses to the sheet
+    // (Mozilla calls it "browsing activity"). Other browsers do not know this key.
+    if (typeof api.runtime.getBrowserInfo === 'function') wanted.data_collection = ['browsingActivity'];
+    const allowed = await api.permissions.request(wanted).catch(() => false);
     button.disabled = true;
     busy(true);
     if (!allowed) {

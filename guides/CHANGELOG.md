@@ -17,6 +17,10 @@ Everything below this entry, from 1.0.4 to 1.3.0, ships together as 2.0.0, with 
   sheet as well, so "Firefox — Home PC" and "Chrome — Office" are easy to tell apart.
 - **One clear button.** On a saved page it reads "✓ Saved", and turns into "Save changes" the
   moment you edit the note or tags. Enter saves too.
+- **Save feedback you can see.** A bright band crosses the Save button once and the saved row
+  lands with a green wash, for a new save and for saved changes.
+- **Firefox:** "Save all open tabs" asks for the tabs permission as the first action of the
+  click, and declares the optional "browsing activity" consent that Mozilla requires for it.
 - **Optional browser star.** A setting, off by default, also adds a browser bookmark when you
   save with the SheetBookmark button.
 

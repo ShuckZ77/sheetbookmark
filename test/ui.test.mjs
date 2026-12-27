@@ -450,3 +450,22 @@ test('the popup warns when the sheet is in Drive’s trash', async () => {
   assert.match(doc.getElementById('notice-text').textContent, /Drive’s trash/);
   assert.equal(doc.getElementById('notice-action').textContent, 'Open trash');
 });
+
+test('in Firefox the tab question also asks consent for browsing activity; elsewhere it does not', async () => {
+  let ctx = installGlobals(page('popup.html'), { status: connected, rows: [] });
+  await script('popup.js');
+  await settle(40);
+  await globalThis.document.getElementById('save-all').onclick();
+  assert.deepEqual(ctx.requested, { permissions: ['tabs'] }, 'Chromium is asked for the tabs permission only');
+
+  ctx = installGlobals(page('popup.html'), { status: connected, rows: [] });
+  globalThis.chrome.runtime.getBrowserInfo = async () => ({ name: 'Firefox' });
+  try {
+    await script('popup.js');
+    await settle(40);
+    await globalThis.document.getElementById('save-all').onclick();
+    assert.deepEqual(ctx.requested, { permissions: ['tabs'], data_collection: ['browsingActivity'] });
+  } finally {
+    delete globalThis.chrome.runtime.getBrowserInfo;
+  }
+});

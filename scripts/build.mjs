@@ -55,6 +55,9 @@ const TARGETS = {
         // Google Sheet. Nothing ever reaches the developer.
         data_collection_permissions: {
           required: ['bookmarksInfo', 'websiteContent'],
+          // "Save all open tabs" sends the addresses of open tabs to the user's sheet.
+          // Asked for only when that button is first clicked, never at install.
+          optional: ['browsingActivity'],
         },
       },
       // Android floor is separate: the consent key arrived there in 142. This only
