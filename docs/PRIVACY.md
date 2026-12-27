@@ -22,6 +22,22 @@ kind. Your bookmarks travel directly from your browser to your own Google accoun
 | Your settings, an upload queue, a list of already-saved URLs, and a copy of your sheet's rows (so the popup opens instantly) | To work offline, avoid duplicate rows and show your list quickly | Stored **locally in your browser** (`storage.local`). Never transmitted |
 | A short error log (last 50 entries, with web addresses, emails and tokens removed) | So you can copy diagnostics into a bug report if you choose to | Stored **locally in your browser**. Sent nowhere unless you paste it yourself |
 
+## When the extension reads something
+
+| When | What it reads |
+| --- | --- |
+| You open the popup on a page | That page's title, address, meta description and any text you have selected, to pre-fill the note |
+| You right-click and choose "Save link" or "Save this page" | The link's or page's address and title, and any text you selected |
+| You press the keyboard shortcut | The title and address of the page you are on |
+| You click "Save all open tabs" | The titles and addresses of the tabs in that window. The browser asks your permission the first time, and you can refuse |
+| You type `sb` in the address bar | The words you type after it, to search the copy of your list on your device. They are sent nowhere |
+
+Nothing is read in the background, and no page's content is read.
+
+The extension also keeps two small numbers on your device: how many links you have saved by
+hand and the date you first used it. They decide when to show a one-time "Rate it" line, and
+they never leave your browser.
+
 ## What the extension does *not* do
 
 - It does **not** send any data to the developer, or to any third-party server.

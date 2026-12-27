@@ -1,5 +1,19 @@
 # Changelog
 
+## 2.0.0 — the first release after 1.0.3
+
+Everything below this entry, from 1.0.4 to 1.3.0, ships together as 2.0.0, with a design pass.
+
+- **Stay signed in** with several Google accounts (1.0.4).
+- **Find it:** address-bar search (`sb`), tags, Export my browser bookmarks (1.1.0).
+- **Save faster:** right-click save, Alt+Shift+S, save all open tabs (1.2.0).
+- **Data safety:** rows follow the header row, each computer gets its own tab, large
+  libraries export in parts, a sheet in Drive's trash is reported (1.3.0).
+- **Design:** the popup fits the browser's height limit; faint text is readable; the save
+  button confirms at full strength and the new row lands with a green wash; rows no longer
+  re-animate while you search; notes show in the list; loading shows placeholder rows.
+- New name: SheetBookmark: Bookmark Manager in Sheets. The screens say "upload", not "sync".
+
 ## 1.3.0 — data safety
 
 - **Rows follow the header.** Every read and write now goes by the header row's column

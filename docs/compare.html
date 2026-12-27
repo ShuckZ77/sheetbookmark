@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="color-scheme" content="light" />
 <title>SheetBookmark vs Raindrop, floccus, Pocket and browser sync</title>
 <meta name="description" content="An honest comparison of bookmark managers: SheetBookmark, floccus, Raindrop.io, Pocket (discontinued) and built-in browser sync. Data ownership, browsers, price and open source." />
 <link rel="canonical" href="https://shuckz77.github.io/sheetbookmark/compare.html" />
@@ -115,6 +116,12 @@ footer{border-top:1px solid var(--line);padding:28px 0 44px;font-size:14px;color
 .sw-tab{font:inherit;font-size:12.5px;font-weight:600;padding:6px 14px;border:1px solid transparent;border-radius:7px 7px 0 0;background:none;color:var(--ink-faint);cursor:pointer;white-space:nowrap}
 .sw-tab:hover{color:var(--blue)}
 .sw-tab.on{background:var(--card);color:var(--green);border-color:var(--line);border-bottom-color:var(--card)}
+
+/* --- 2.0 design pass ------------------------------------------------------ */
+:root{--ink-faint:#5f6e88}
+h1{line-height:1.16}
+.cta:hover{background:#036249}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none !important}}
 </style>
 </head>
 <body>
@@ -275,7 +282,7 @@ const grid = document.getElementById('grid');
 const fxbar = document.getElementById('fxbar');
 const tabsEl = document.getElementById('tabs');
 const VIEWS = [
-  { id:'overview', label:'\u2b50 Overview', cols:['us','floccus','raindrop','pocket','sync'], ov:true },
+  { id:'overview', label:'Overview', cols:['us','floccus','raindrop','pocket','sync'], ov:true },
   { id:'vs-floccus', label:'vs floccus', cols:['us','floccus'] },
   { id:'vs-raindrop', label:'vs Raindrop', cols:['us','raindrop'] },
   { id:'vs-pocket', label:'vs Pocket', cols:['us','pocket'] },
@@ -308,7 +315,7 @@ function render(view) {
     // order columns: us first then them — swap to match header order (us, other)
   }
   grid.innerHTML = html;
-  fxbar.textContent = `=COMPARE("${view.label.replace('\u2b50 ', '')}")`;
+  fxbar.textContent = `=COMPARE("${view.label}")`;
 }
 
 function select(id, push) {

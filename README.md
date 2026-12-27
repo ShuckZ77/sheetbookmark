@@ -17,12 +17,12 @@
 
 ## What it does
 
-- 📑 **One Google Sheet, a tab per browser** — Chrome, Firefox, Edge, Brave, Vivaldi each write to their own tab; nothing overlaps, rename anything freely
-- ⚡ **Saved in seconds** — `Ctrl/Cmd+D` or one click, row appears in seconds (or batch every 15 min / hour / day / manual)
-- 🔎 **Search everything from anywhere** — the popup shows the union of all browsers' bookmarks
-- ✍️ **Notes on every bookmark** — pre-filled from your highlighted text; edit any row's note later with its ✎, from any browser
+- ⚡ **Saved in seconds** — one click, `Ctrl/Cmd+D`, a right-click on any link, or `Alt+Shift+S`; or save every open tab at once
+- 🔎 **Find it from the address bar** — type `sb`, a space and a few words; it searches every browser's links, even offline
+- ✍️ **Notes and tags** — the note fills itself from your highlighted text; tags are plain `#words` you can filter by
+- 📑 **One Google Sheet, a tab per browser** — Chrome, Firefox, Edge, Brave, Vivaldi each write to their own tab; rename, move columns, add your own
 - 🔁 **Bring links in** — copy what your other browsers saved into this one (it only adds, never deletes)
-- 🪶 **Feather-light** — no content scripts, no background polling, zero idle wakeups
+- 🪶 **Light** — no content scripts, no background polling; it does nothing until you save a link
 
 ## Why a spreadsheet?
 
