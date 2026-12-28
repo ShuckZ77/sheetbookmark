@@ -49,7 +49,7 @@
   </tr>
 </table>
 
-> Version 2.0 adds address-bar search, tags, right-click save, save all open tabs and a fix for repeated sign-in. It reaches each store as soon as that store approves it. [Release notes](https://shuckz77.github.io/sheetbookmark/changelog.html).
+> Version 2.0 adds address-bar search, tags, right-click save, save all open tabs and a fix for repeated sign-in. It is live in the Chrome, Firefox and Edge stores. [Release notes](https://shuckz77.github.io/sheetbookmark/changelog.html).
 
 ## Get started
 
